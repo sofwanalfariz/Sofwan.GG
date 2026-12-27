@@ -1,0 +1,41 @@
+{
+  "build_id": "1-initial",
+  "updated_at": "2026-12-27T18:27:58Z",
+  "universal": [
+    {
+      "path": "features/universal/day_lock.lua",
+      "name": "day_lock"
+    },
+    {
+      "path": "features/universal/movement_hub.lua",
+      "name": "movement_hub"
+    },
+    {
+      "path": "features/universal/noclip.lua",
+      "name": "noclip"
+    }
+  ],
+  "games": [],
+  "external": [
+    {
+      "path": "features/external/ak_admin.txt",
+      "name": "ak_admin",
+      "group": "Loaded Scripts"
+    },
+    {
+      "path": "features/external/infinite_yield.txt",
+      "name": "infinite_yield",
+      "group": "Loaded Scripts"
+    },
+    {
+      "path": "features/external/speed_hub_x.txt",
+      "name": "speed_hub_x",
+      "group": "Loaded Scripts"
+    },
+    {
+      "path": "features/external/talentless.txt",
+      "name": "talentless",
+      "group": "Loaded Scripts"
+    }
+  ]
+}
