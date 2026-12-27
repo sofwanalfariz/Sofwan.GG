@@ -1,0 +1,67 @@
+--[[
+    features/universal/_template_universal.lua.example
+    Copy this file and rename it to <feature_name>.lua (without leading underscore)
+    to auto-register a universal feature across all Roblox games.
+]]
+
+return {
+    Name = "Example Universal Feature",
+    Tab = "Universal",
+    TabIcon = "sparkles",
+    Order = 100,
+    Enabled = true,
+    PlaceIds = {}, -- Optional: restrict even if placed in universal/
+    GameIds = {},  -- Optional: restrict even if placed in universal/
+
+    Init = function(ctx)
+        -- Runs once when module loads. Register persistent connections on ctx.Maid.
+        ctx.Logger:Info(ctx.ModuleName, "Initialized!")
+    end,
+
+    Elements = {
+        {
+            Type = "Toggle",
+            Section = "Example Section",
+            Title = "Example Loop Toggle",
+            Desc = "Demonstrates clean Maid-scoped RunService binding",
+            Order = 10,
+            Default = false,
+            Callback = function(enabled, ctx)
+                if not enabled then
+                    return
+                end
+
+                local RunService = game:GetService("RunService")
+                local conn = RunService.Heartbeat:Connect(function()
+                    -- Automatically disconnected when toggle turns OFF or UI unloads
+                end)
+                ctx.Maid:GiveTask(conn)
+            end,
+        },
+        {
+            Type = "Slider",
+            Section = "Example Section",
+            Title = "Example Intensity",
+            Desc = "Adjust numeric setting",
+            Order = 20,
+            Min = 0,
+            Max = 100,
+            Default = 50,
+            Step = 5,
+            Suffix = "%",
+            Callback = function(value, ctx)
+                ctx.State:Set("ExampleIntensity", value)
+            end,
+        },
+        {
+            Type = "Button",
+            Section = "Example Section",
+            Title = "Test Notification",
+            Desc = "Triggers a Sofwan.gg glass notification",
+            Order = 30,
+            Callback = function(ctx)
+                ctx.Notify("Example", "Button triggered!", 2.5)
+            end,
+        },
+    },
+}

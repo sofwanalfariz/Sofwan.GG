@@ -1,0 +1,36 @@
+-- @placeid: 123456789
+-- @gameid: 987654321
+--[[
+    features/games/_template_game.lua.example
+    Place game-specific modules inside features/games/<PlaceIdOrGameId>/<feature>.lua
+    or annotate the top 15 lines with `-- @placeid: ...` / `-- @gameid: ...`.
+    Remove `.example` and the leading underscore when activating.
+]]
+
+return {
+    Name = "Example Game Module",
+    GameName = "Sample Experience",
+    -- Tab = "Game: Sample Experience", -- Optional; auto-generated if omitted
+    TabIcon = "gamepad-2",
+    Order = 10,
+    Enabled = true,
+    PlaceIds = { 123456789 },
+    GameIds = { 987654321 },
+
+    Init = function(ctx)
+        ctx.Logger:Info(ctx.ModuleName, "Loaded for PlaceId " .. tostring(game.PlaceId))
+    end,
+
+    Elements = {
+        {
+            Type = "Button",
+            Section = "Game Actions",
+            Title = "Sample Action",
+            Desc = "Only visible in matching PlaceId / GameId",
+            Order = 10,
+            Callback = function(ctx)
+                ctx.Notify("Game Module", "Executed inside matching game!", 3)
+            end,
+        },
+    },
+}

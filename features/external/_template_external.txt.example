@@ -1,0 +1,19 @@
+# External Script Template (features/external/_template_external.txt.example)
+#
+# Rename to `<script_name>.lua` or `<script_name>.txt` (no leading `_`).
+# Subfolders inside `features/external/` automatically become Section names
+# in the "External Scripts" tab (e.g., `features/external/Admin/my_script.txt`).
+#
+# Supported formats (Smart Content Sniffer):
+#
+# 1) Single-line raw URL (.txt or .lua):
+#    https://raw.githubusercontent.com/example/repo/main/script.lua
+#    -> Creates a safe click-to-run Button in "External Scripts".
+#
+# 2) Raw Lua / loadstring snippet (no module table return):
+#    loadstring(game:HttpGet("https://example.com/hub.lua"))()
+#    -> Wrapped safely behind a manual execute Button (never auto-runs at startup).
+#
+# 3) Standard module table (.lua):
+#    return { Name = "My Hub", Elements = { ... } }
+#    -> Rendered completely as native Sofwan.gg controls.
