@@ -1,50 +1,39 @@
-# Sofwan.gg — Modular Plug-and-Play Roblox GUI Framework
+# Sofwan.gg — Closed-Source Modular Roblox GUI Framework
 
-**Sofwan.gg** adalah framework GUI Roblox berbasis Luau dengan desain **iOS Glassmorphism** (menggunakan [Footagesus/WindUI](https://github.com/Footagesus/WindUI) + tema kustom `SofwanGlass`, transparansi acrylic, serta kontrol topbar gaya Mac), dilengkapi sistem:
+Repository ini bersifat **Private / Closed-Source** dan mengelola source code modular **Sofwan.gg** beserta build produksi white-label di `dist/Sofwan.gg.lua`.
 
-- **Auto-Discovery (`manifest.json` + GitHub Actions)** — Tambah file ke `features/`, push ke GitHub, dan fitur otomatis terdaftar tanpa menyentuh `main.lua`.
-- **Smart Content Sniffer** — Mendukung modul tabel standar, fungsi tunggal (`Smart Fallback`), URL skrip eksternal 1 baris, hingga raw Lua snippet secara aman.
-- **Lifecycle Management (`Maid`)** — Setiap modul dan setiap `Toggle` memiliki `Maid` terisolasi. Mematikan toggle, `Hot-Reload`, atau `Unload UI` membersihkan seluruh koneksi `RunService`, thread, dan memulihkan properti (`CanCollide`, `Lighting`) tanpa sisa.
-- **Per-Game Config Persistence** — Menyimpan otomatis setting Toggle, Slider, Dropdown, Input, dan Keybind per `game.GameId` dengan fallback memori untuk Roblox Studio.
-- **Error Sandboxing & Diagnostics** — Kegagalan di satu modul tidak menghentikan modul lain dan langsung tercatat di tab `Diagnostics` lengkap dengan tombol **Copy Error Log**.
+## Prinsip Privasi & White-Label
+- **Zero-Leak UI Policy:** Tidak ada URL repository, website, username, link eksternal, nama UI library pihak ketiga, watermark, detail logika internal, maupun istilah internal (`AGENTS`, `inbox`, `manifest`, `GitHub`, `AI`) pada UI, notifikasi, maupun log Diagnostics.
+- **Pemisahan Produksi (`dist/`):** Seluruh dokumen internal (`AGENTS.md`, `inbox/`, `README.md`, `_template_*`, dan komentar planning) dikecualikan dari hasil build `dist/Sofwan.gg.lua`.
 
----
+## Release Gate & Keamanan
+- `.github/workflows/auto-register.yml` memvalidasi semua file `.lua` / `.luau` dengan `luau-compile --binary` setiap ada perubahan di `features/`, `core/`, `main.lua`, `tools/`, atau workflow.
+- Jika lolos, CI menulis `build_id` dan `commit` (`github.sha`) ke `manifest.json` lalu membangun `dist/Sofwan.gg.lua`.
+- `main.lua` memuat `core/` dan `features/` dari **commit SHA** yang tercatat di `manifest.json`, mendukung retry 3x, menunggu `game.Loaded` untuk autoexec, menampilkan notifikasi jika gagal start, dan melakukan **Hot-Reload** secara atomik (prefetch cache baru dulu, baru `Destroy` instance lama).
+- Aktifkan **2FA** pada akun hosting repository untuk melindungi gerbang rilis.
+- Untuk rollback, kembalikan field `commit` dan `build_id` di `manifest.json` ke rilis sehat sebelumnya.
 
-## Cara Menjalankan (Loader)
+## Validasi & Build Produksi Lokal
 
-```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/sofwanalfariz/Sofwan.GG/main/main.lua", true))()
+```bash
+# Validasi saja (tanpa menulis output)
+python tools/build_dist.py --check --strict-external
+
+# Build manifest.json dan dist/Sofwan.gg.lua
+python tools/build_dist.py
 ```
 
----
+Jika `luau-compile` terpasang lokal, `build_dist.py` otomatis menjalankannya pada seluruh file `.lua`/`.luau` aktif.
 
-## Struktur Repository
-
-```text
-.
-├── .github/workflows/auto-register.yml  # Auto-scan features/ dan update manifest.json
-├── core/
-│   ├── maid.lua                         # Lifecycle & connection cleanup manager
-│   ├── logger.lua                       # Centralized log & clipboard/textbox reporter
-│   ├── state.lua                        # Runtime registry & module stats
-│   ├── config.lua                       # Auto-save/load per GameId (dengan fallback Studio)
-│   ├── ui_adapter.lua                   # Wrapper WindUI dengan tema iOS Glassmorphism
-│   └── loader.lua                       # Auto-discovery, smart parser, & built-in tabs
-├── features/
-│   ├── universal/                       # Aktif di semua game
-│   ├── games/                           # Aktif hanya jika PlaceId / GameId cocok
-│   └── external/                        # URL eksternal / script pihak ketiga
-├── inbox/                               # Tempat menaruh ide mentah untuk diproses AI Agent
-├── manifest.json                        # Daftar modul otomatis untuk loader
-├── main.lua                             # Single entry point + single-instance guard
-└── AGENTS.md                            # Aturan permanen AI Agent
-```
-
----
-
-## Cara Menambah Fitur Baru
-
-1. **Fitur Universal:** Buat file `.lua` di `features/universal/` mengikuti format `features/universal/_template_universal.lua.example`.
-2. **Fitur Khusus Game:** Buat folder berisi ID game di `features/games/<PlaceIdOrGameId>/nama_fitur.lua` (atau tambahkan `-- @placeid: 12345` di 15 baris awal). Lihat `features/games/_template_game.lua.example`.
-3. **Skrip Eksternal:** Buat file `.txt` berisi URL raw di `features/external/nama_script.txt` (atau `.lua` untuk modul/snippet). Subfolder di bawah `features/external/` otomatis menjadi `Section`.
-4. **Push ke `main`:** GitHub Actions akan memperbarui `manifest.json` secara otomatis. Tekan **Hot-Reload Modules** di tab **Settings** tanpa perlu restart game.
+## Menambah Fitur Baru
+- Cepat lewat CLI:
+  ```bash
+  python tools/build_dist.py --new universal nama_fitur
+  python tools/build_dist.py --new game 123456789 nama_fitur
+  python tools/build_dist.py --new external Admin nama_addon https://...
+  ```
+- Atau salin manual dari template:
+  - **Universal:** `features/universal/_template_universal.lua.example` (`Tab`, `TabIcon`, dan `Type` kontrol bisa otomatis ditebak).
+  - **Khusus game:** `features/games/_template_game.lua.example` -> `features/games/<PlaceId>/<nama_fitur>.lua`.
+  - **Addon eksternal:** `features/external/_template_external.txt.example` -> dukung header `-- @title:`, `-- @group:`, `-- @placeid:`, `-- @gameid:`. Addon dinamis/non-pinned tetap didukung (otomatis dibungkus dialog konfirmasi *tidak bisa di-unload*, guard klik ganda, dan byte-encoding URL di `dist/`).
+- Lihat `AGENTS.md` untuk kontrak lengkap modul, isi `ctx`, `Id`, dan `Requires`.

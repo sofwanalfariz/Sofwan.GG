@@ -1,6 +1,7 @@
 {
-  "build_id": "1-initial",
-  "updated_at": "2026-12-27T18:27:58Z",
+  "build_id": "1-local",
+  "commit": "local",
+  "updated_at": "2026-12-29T14:20:07Z",
   "universal": [
     {
       "path": "features/universal/day_lock.lua",
@@ -20,22 +21,30 @@
     {
       "path": "features/external/ak_admin.txt",
       "name": "ak_admin",
-      "group": "Loaded Scripts"
+      "group": "Admin",
+      "pinned": false,
+      "title": "AK Admin"
     },
     {
       "path": "features/external/infinite_yield.txt",
       "name": "infinite_yield",
-      "group": "Loaded Scripts"
+      "group": "Admin",
+      "pinned": true,
+      "title": "Infinite Yield"
     },
     {
       "path": "features/external/speed_hub_x.txt",
       "name": "speed_hub_x",
-      "group": "Loaded Scripts"
+      "group": "Hubs",
+      "pinned": true,
+      "title": "Speed Hub X"
     },
     {
       "path": "features/external/talentless.txt",
       "name": "talentless",
-      "group": "Loaded Scripts"
+      "group": "Utility",
+      "pinned": false,
+      "title": "Talentless"
     }
   ]
 }
