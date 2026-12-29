@@ -95,13 +95,25 @@ function Config.new(logger)
     return self
 end
 
+function Config.MakeLegacyKey(moduleName, elementDef)
+    local mod = tostring(moduleName or "Global")
+    local title = tostring(elementDef.Title or elementDef.Type or "Control")
+    return mod .. "::" .. title
+end
+
 function Config.MakeKey(moduleName, elementDef)
     if elementDef.Flag and tostring(elementDef.Flag) ~= "" then
         return tostring(elementDef.Flag)
     end
     local mod = tostring(moduleName or "Global")
-    local title = tostring(elementDef.Title or elementDef.Type or "Control")
-    return mod .. "::" .. title
+    if elementDef.Id and tostring(elementDef.Id) ~= "" then
+        return mod .. "::" .. tostring(elementDef.Id)
+    end
+    return Config.MakeLegacyKey(mod, elementDef)
+end
+
+function Config:Has(key)
+    return key ~= nil and self._data[key] ~= nil
 end
 
 function Config:IsPersistent()

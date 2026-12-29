@@ -19,9 +19,9 @@ return {
     Elements = {
         {
             Type = "Toggle",
-            Section = "Physics & Collision",
-            Title = "Noclip (Stepped)",
-            Desc = "Walk through solid objects while preserving tool collisions on unequip",
+            Id = "noclip_enabled",
+            Section = "Collision",
+            Title = "Noclip",
             Order = 10,
             Default = false,
             Callback = function(enabled, ctx)

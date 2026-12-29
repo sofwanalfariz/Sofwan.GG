@@ -12,10 +12,12 @@ return {
     GameName = "Sample Experience",
     -- Tab = "Game: Sample Experience", -- Optional; auto-generated if omitted
     TabIcon = "gamepad-2",
+    Section = "Game Actions",
     Order = 10,
     Enabled = true,
     PlaceIds = { 123456789 },
     GameIds = { 987654321 },
+    -- Requires = "filesystem", -- Optional executor capability check
 
     Init = function(ctx)
         ctx.Logger:Info(ctx.ModuleName, "Loaded for PlaceId " .. tostring(game.PlaceId))
@@ -24,10 +26,11 @@ return {
     Elements = {
         {
             Type = "Button",
-            Section = "Game Actions",
+            Id = "sample_game_action", -- Stable config key (fallback: Title)
             Title = "Sample Action",
             Desc = "Only visible in matching PlaceId / GameId",
             Order = 10,
+            Save = false,
             Callback = function(ctx)
                 ctx.Notify("Game Module", "Executed inside matching game!", 3)
             end,

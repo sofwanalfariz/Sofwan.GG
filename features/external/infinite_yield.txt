@@ -1,1 +1,3 @@
-https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source
+-- @title: Infinite Yield
+-- @group: Admin
+https://raw.githubusercontent.com/EdgeIY/infiniteyield/cfa1a893920f7d55b920a21c33a87a823de996f7/source

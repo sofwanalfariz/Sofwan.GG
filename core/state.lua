@@ -1,16 +1,10 @@
---[[
-    core/state.lua
-    Runtime state store & active module registry for Sofwan.gg.
-]]
-
 local State = {}
 State.__index = State
 
-function State.new(repoInfo)
+function State.new()
     return setmetatable({
         _values = {},
-        _repo = repoInfo or {},
-        _buildId = "unknown",
+        _buildId = "1.0.0",
         Loaded = {
             universal = {},
             games = {},
@@ -35,15 +29,11 @@ function State:Set(key, value)
 end
 
 function State:SetBuildId(buildId)
-    self._buildId = tostring(buildId or "unknown")
+    self._buildId = tostring(buildId or "1.0.0")
 end
 
 function State:GetBuildId()
     return self._buildId
-end
-
-function State:GetRepoInfo()
-    return self._repo
 end
 
 function State:RecordLoaded(category, entry)
@@ -58,7 +48,7 @@ end
 function State:RecordFailed(category, source, errMessage)
     table.insert(self.Failed, {
         category = tostring(category or "unknown"),
-        source = tostring(source or "unknown"),
+        source = tostring(source or "module"),
         error = tostring(errMessage or "unknown error"),
     })
 end
@@ -66,7 +56,7 @@ end
 function State:RecordSkipped(category, source, reason)
     table.insert(self.Skipped, {
         category = tostring(category or "unknown"),
-        source = tostring(source or "unknown"),
+        source = tostring(source or "module"),
         reason = tostring(reason or ""),
     })
 end

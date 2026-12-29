@@ -8,10 +8,12 @@ return {
     Name = "Example Universal Feature",
     Tab = "Universal",
     TabIcon = "sparkles",
+    Section = "Example Section",
     Order = 100,
     Enabled = true,
     PlaceIds = {}, -- Optional: restrict even if placed in universal/
     GameIds = {},  -- Optional: restrict even if placed in universal/
+    -- Requires = "metahook", -- Optional: "metahook" | "filesystem" | "clipboard" | "http" | { "funcName" }
 
     Init = function(ctx)
         -- Runs once when module loads. Register persistent connections on ctx.Maid.
@@ -21,9 +23,9 @@ return {
     Elements = {
         {
             Type = "Toggle",
-            Section = "Example Section",
+            Id = "example_loop_enabled", -- Optional stable config key (fallback: Title)
             Title = "Example Loop Toggle",
-            Desc = "Demonstrates clean Maid-scoped RunService binding",
+            Desc = "Keep example loop active",
             Order = 10,
             Default = false,
             Callback = function(enabled, ctx)
@@ -40,7 +42,7 @@ return {
         },
         {
             Type = "Slider",
-            Section = "Example Section",
+            Id = "example_intensity",
             Title = "Example Intensity",
             Desc = "Adjust numeric setting",
             Order = 20,
@@ -55,10 +57,11 @@ return {
         },
         {
             Type = "Button",
-            Section = "Example Section",
+            Id = "example_notify",
             Title = "Test Notification",
-            Desc = "Triggers a Sofwan.gg glass notification",
+            Desc = "Trigger a notification",
             Order = 30,
+            Save = false,
             Callback = function(ctx)
                 ctx.Notify("Example", "Button triggered!", 2.5)
             end,

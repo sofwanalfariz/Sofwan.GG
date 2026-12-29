@@ -115,9 +115,9 @@ return {
     Elements = {
         {
             Type = "Toggle",
+            Id = "day_lock_enabled",
             Section = "Day Lock",
-            Title = "Enable Day Lock",
-            Desc = "Locks client ClockTime and removes darkness/night stars per frame",
+            Title = "Day Lock",
             Order = 10,
             Default = true,
             Callback = function(enabled, ctx)
@@ -134,9 +134,9 @@ return {
         },
         {
             Type = "Slider",
+            Id = "day_lock_clock_time",
             Section = "Day Lock",
             Title = "Clock Time",
-            Desc = "Target time of day (12 = Noon)",
             Order = 20,
             Min = 0,
             Max = 24,
@@ -152,9 +152,9 @@ return {
         },
         {
             Type = "Toggle",
+            Id = "day_lock_adjust_look",
             Section = "Day Lock",
-            Title = "Adjust Brightness & Fog",
-            Desc = "Override ambient brightness, shadows, and clear fog",
+            Title = "Lighting & Fog",
             Order = 30,
             Default = true,
             Callback = function(enabled)
@@ -175,9 +175,9 @@ return {
         },
         {
             Type = "Slider",
+            Id = "day_lock_brightness",
             Section = "Day Lock",
             Title = "Brightness",
-            Desc = "Target Lighting.Brightness when adjustment is active",
             Order = 40,
             Min = 0,
             Max = 10,
@@ -192,9 +192,9 @@ return {
         },
         {
             Type = "Slider",
+            Id = "day_lock_fog_end",
             Section = "Day Lock",
             Title = "Fog End",
-            Desc = "Visibility distance (100000 disables near fog)",
             Order = 50,
             Min = 500,
             Max = 100000,

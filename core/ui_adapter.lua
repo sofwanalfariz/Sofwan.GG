@@ -1,90 +1,164 @@
---[[
-    core/ui_adapter.lua
-    Abstraction wrapper over Footagesus/WindUI styled with iOS Glassmorphism ("SofwanGlass").
-    Guarantees Tab & Section reuse, per-element Maid scoping, config sync, and sandboxed callbacks.
-]]
-
 local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
 
 local UIAdapter = {}
 UIAdapter.__index = UIAdapter
 
-local WINDUI_URLS = {
-    "https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua",
-    "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua",
+local IOS_SPRING = TweenInfo.new(0.32, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
+local IOS_TAB = TweenInfo.new(0.26, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
+local IOS_TAP = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+local function ensureMotionScale(target)
+    if typeof(target) ~= "Instance" then
+        return nil
+    end
+    local existing = target:FindFirstChild("SofwanMotionScale")
+    if existing and existing:IsA("UIScale") then
+        return existing
+    end
+    local scale = Instance.new("UIScale")
+    scale.Name = "SofwanMotionScale"
+    scale.Scale = 1
+    scale.Parent = target
+    return scale
+end
+
+local function inferElementType(elementDef)
+    if elementDef.Type and tostring(elementDef.Type) ~= "" then
+        return tostring(elementDef.Type)
+    end
+    if type(elementDef.Options) == "table" or type(elementDef.Values) == "table" then
+        return "Dropdown"
+    end
+    if elementDef.Min ~= nil and elementDef.Max ~= nil then
+        return "Slider"
+    end
+    if elementDef.Placeholder ~= nil or elementDef.Numeric ~= nil or elementDef.MultiLine ~= nil then
+        return "Input"
+    end
+    if type(elementDef.Default) == "boolean" then
+        return "Toggle"
+    end
+    if typeof(elementDef.Default) == "EnumItem" then
+        return "Keybind"
+    end
+    if elementDef.Content ~= nil and type(elementDef.Callback) ~= "function" then
+        return "Paragraph"
+    end
+    return "Button"
+end
+
+local function decodeBytes(bytes)
+    local chars = table.create(#bytes)
+    for i, code in ipairs(bytes) do
+        chars[i] = string.char(code)
+    end
+    return table.concat(chars)
+end
+
+local ENGINE_ENDPOINTS = {
+    -- Pinned to WindUI 1.6.66 commit 7b1d561cf658da1f2f49e700cf52963e7bdcb23a
+    { 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 70, 111, 111, 116, 97, 103, 101, 115, 117, 115, 47, 87, 105, 110, 100, 85, 73, 47, 55, 98, 49, 100, 53, 54, 49, 99, 102, 54, 53, 56, 100, 97, 49, 102, 50, 102, 52, 57, 101, 55, 48, 48, 99, 102, 53, 50, 57, 54, 51, 101, 55, 98, 100, 99, 98, 50, 51, 97, 47, 100, 105, 115, 116, 47, 109, 97, 105, 110, 46, 108, 117, 97 },
+    -- Fallback pinned to WindUI 1.6.66 release tag
+    { 104, 116, 116, 112, 115, 58, 47, 47, 103, 105, 116, 104, 117, 98, 46, 99, 111, 109, 47, 70, 111, 111, 116, 97, 103, 101, 115, 117, 115, 47, 87, 105, 110, 100, 85, 73, 47, 114, 101, 108, 101, 97, 115, 101, 115, 47, 100, 111, 119, 110, 108, 111, 97, 100, 47, 49, 46, 54, 46, 54, 54, 47, 109, 97, 105, 110, 46, 108, 117, 97 },
 }
 
-local function loadWindUI(logger)
-    local lastErr = "unknown error"
-    for _, url in ipairs(WINDUI_URLS) do
-        local okFetch, body = pcall(function()
-            return game:HttpGet(url, true)
-        end)
-        if okFetch and type(body) == "string" and #body > 0 then
-            local fn, compileErr = loadstring(body, "@WindUI")
-            if fn then
-                local okExec, lib = pcall(fn)
-                if okExec and type(lib) == "table" then
-                    return lib
+local function loadUIEngine(logger)
+    local lastErr = "initialization failed"
+    for _, byteList in ipairs(ENGINE_ENDPOINTS) do
+        local endpoint = decodeBytes(byteList)
+        for attempt = 1, 3 do
+            local okFetch, body = pcall(function()
+                return game:HttpGet(endpoint, true)
+            end)
+            if okFetch and type(body) == "string" and #body > 0 then
+                local fn, compileErr = loadstring(body, "@UIEngine")
+                if fn then
+                    local okExec, lib = pcall(fn)
+                    if okExec and type(lib) == "table" then
+                        return lib
+                    end
+                    lastErr = "runtime execution error"
+                    break
+                else
+                    lastErr = tostring(compileErr)
+                    break
                 end
-                lastErr = tostring(lib)
             else
-                lastErr = tostring(compileErr)
+                lastErr = "network fetch failed"
+                if attempt < 3 then
+                    task.wait(0.4 * attempt)
+                end
             end
-        else
-            lastErr = tostring(body)
         end
     end
 
     if logger then
-        logger:Error("ui_adapter", "Failed to load WindUI: " .. lastErr)
+        logger:Error("ui_adapter", "Unable to initialize UI engine: " .. lastErr)
     end
-    error("Unable to load WindUI library: " .. lastErr)
+    error("Unable to initialize UI engine")
 end
 
-local function registerGlassTheme(WindUI)
-    if type(WindUI.AddTheme) ~= "function" then
+local function maskEngineInstances(engine)
+    local map = {
+        { prop = "ScreenGui", name = "SofwanGG_Main" },
+        { prop = "NotificationGui", name = "SofwanGG_Toast" },
+        { prop = "DropdownGui", name = "SofwanGG_Menu" },
+        { prop = "TooltipGui", name = "SofwanGG_Tip" },
+    }
+    for _, item in ipairs(map) do
+        local gui = engine[item.prop]
+        if typeof(gui) == "Instance" then
+            pcall(function()
+                gui.Name = item.name
+            end)
+        end
+    end
+end
+
+local function registerGlassTheme(engine)
+    if type(engine.AddTheme) ~= "function" then
         return "Dark"
     end
 
     local ok = pcall(function()
-        WindUI:AddTheme({
+        engine:AddTheme({
             Name = "SofwanGlass",
 
-            Accent = Color3.fromHex("#0F172A"),
-            Dialog = Color3.fromHex("#131C2E"),
+            Accent = Color3.fromHex("#0B1220"),
+            Dialog = Color3.fromHex("#151F30"),
             Outline = Color3.fromHex("#FFFFFF"),
-            Text = Color3.fromHex("#F8FAFC"),
-            Placeholder = Color3.fromHex("#94A3B8"),
-            Background = Color3.fromHex("#0B1120"),
-            Button = Color3.fromHex("#38BDF8"),
-            Icon = Color3.fromHex("#BAE6FD"),
+            Text = Color3.fromHex("#F5F7FA"),
+            Placeholder = Color3.fromHex("#7D8B9F"),
+            Background = Color3.fromHex("#070B14"),
+            Button = Color3.fromHex("#0A84FF"),
+            Icon = Color3.fromHex("#9AD0FF"),
             Primary = Color3.fromHex("#0A84FF"),
 
-            Toggle = Color3.fromHex("#34C759"),
+            Toggle = Color3.fromHex("#30D158"),
             Slider = Color3.fromHex("#0A84FF"),
             Checkbox = Color3.fromHex("#0A84FF"),
             SliderIcon = Color3.fromHex("#CBD5E1"),
 
             PanelBackground = Color3.fromHex("#FFFFFF"),
-            PanelBackgroundTransparency = 0.92,
+            PanelBackgroundTransparency = 0.93,
 
             LabelBackground = Color3.fromHex("#0F172A"),
-            LabelBackgroundTransparency = 0.72,
+            LabelBackgroundTransparency = 0.68,
 
             ElementBackground = Color3.fromHex("#E2E8F0"),
-            ElementBackgroundTransparency = 0.86,
+            ElementBackgroundTransparency = 0.88,
 
             SectionBoxBackground = Color3.fromHex("#FFFFFF"),
-            SectionBoxBackgroundTransparency = 0.90,
+            SectionBoxBackgroundTransparency = 0.92,
             SectionBoxBorder = Color3.fromHex("#FFFFFF"),
-            SectionBoxBorderTransparency = 0.76,
+            SectionBoxBorderTransparency = 0.84,
 
             TabBackground = Color3.fromHex("#FFFFFF"),
             TabBackgroundHoverTransparency = 0.94,
-            TabBackgroundActiveTransparency = 0.86,
+            TabBackgroundActiveTransparency = 0.84,
             TabBorder = Color3.fromHex("#FFFFFF"),
-            TabBorderTransparencyActive = 0.72,
+            TabBorderTransparencyActive = 0.78,
         })
     end)
 
@@ -99,57 +173,171 @@ local function cloneArray(arr)
     return out
 end
 
+local function wrapControlHandle(raw)
+    if type(raw) ~= "table" then
+        return raw
+    end
+    if type(raw.Lock) ~= "function" then
+        raw.Lock = function() end
+    end
+    if type(raw.Unlock) ~= "function" then
+        raw.Unlock = function() end
+    end
+    return raw
+end
+
 function UIAdapter.new(deps)
     local logger = deps and deps.Logger
     local config = deps and deps.Config
+    local checkRequires = deps and deps.CheckRequires
 
-    local WindUI = loadWindUI(logger)
-    local themeName = registerGlassTheme(WindUI)
+    local engine = loadUIEngine(logger)
+    maskEngineInstances(engine)
+    local themeName = registerGlassTheme(engine)
 
-    WindUI.TransparencyValue = 0.22
+    engine.TransparencyValue = 0.16
 
     return setmetatable({
-        _windUI = WindUI,
+        _engine = engine,
         _themeName = themeName,
         _logger = logger,
         _config = config,
+        _checkRequires = checkRequires,
         _window = nil,
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
+        _dialogOpen = false,
+        _motionConns = {},
+        _activeTweens = {},
     }, UIAdapter)
+end
+
+function UIAdapter:_playTween(slot, obj, info, props)
+    local prev = self._activeTweens[slot]
+    if prev then
+        pcall(function() prev:Cancel() end)
+    end
+    local ok, tw = pcall(function()
+        local created = TweenService:Create(obj, info, props)
+        created:Play()
+        return created
+    end)
+    if ok and tw then
+        self._activeTweens[slot] = tw
+    end
+end
+
+function UIAdapter:_attachMotionHooks(window)
+    if not window then
+        return
+    end
+
+    local mainRoot = window.UIElements and window.UIElements.Main and window.UIElements.Main.Main
+    local mainScale = ensureMotionScale(mainRoot)
+
+    local function pulseOpen()
+        if not mainScale then
+            return
+        end
+        mainScale.Scale = 0.94
+        self:_playTween("windowOpen", mainScale, IOS_SPRING, { Scale = 1 })
+    end
+
+    if type(window.OnOpen) == "function" then
+        pcall(function()
+            window:OnOpen(pulseOpen)
+        end)
+    end
+    pulseOpen()
+
+    if window.TabModule and type(window.TabModule.OnChange) == "function" then
+        local prevOnChange = window.TabModule.OnChangeFunc
+        pcall(function()
+            window.TabModule:OnChange(function(tabIndex)
+                if type(prevOnChange) == "function" then
+                    prevOnChange(tabIndex)
+                end
+                local container = window.TabModule.Containers and window.TabModule.Containers[tabIndex]
+                local cScale = ensureMotionScale(container)
+                if cScale then
+                    cScale.Scale = 0.985
+                    self:_playTween("tabSwitch", cScale, IOS_TAB, { Scale = 1 })
+                end
+            end)
+        end)
+    end
+
+    local openBtnWrap = window.OpenButtonMain and window.OpenButtonMain.Button
+    local openBtn = openBtnWrap and openBtnWrap.TextButton
+    if typeof(openBtn) == "Instance" then
+        local pillScale = ensureMotionScale(openBtnWrap.Frame or openBtn)
+        if pillScale then
+            local function tweenPill(targetScale)
+                self:_playTween("openPill", pillScale, IOS_TAP, { Scale = targetScale })
+            end
+            table.insert(self._motionConns, openBtn.MouseEnter:Connect(function()
+                tweenPill(1.04)
+            end))
+            table.insert(self._motionConns, openBtn.MouseLeave:Connect(function()
+                tweenPill(1)
+            end))
+            table.insert(self._motionConns, openBtn.MouseButton1Down:Connect(function()
+                tweenPill(0.92)
+            end))
+            table.insert(self._motionConns, openBtn.MouseButton1Up:Connect(function()
+                tweenPill(1)
+            end))
+        end
+    end
+end
+
+function UIAdapter:SelectTab(index)
+    if self._window and type(self._window.SelectTab) == "function" then
+        pcall(function()
+            self._window:SelectTab(index or 1)
+        end)
+    end
+end
+
+function UIAdapter:SetRequiresChecker(fn)
+    if type(fn) == "function" or fn == nil then
+        self._checkRequires = fn
+    end
 end
 
 function UIAdapter:CreateWindow(opts)
     opts = opts or {}
     local title = tostring(opts.Title or "Sofwan.gg")
-    local author = tostring(
-        opts.Author or string.format("Place %s • Game %s", tostring(game.PlaceId), tostring(game.GameId))
-    )
 
-    local window = self._windUI:CreateWindow({
+    local window = self._engine:CreateWindow({
         Title = title,
-        Author = author,
+        Author = opts.Author,
         Icon = opts.Icon or "sparkles",
         Folder = opts.Folder or "SofwanGG",
-        Size = opts.Size or UDim2.fromOffset(620, 470),
+        Size = opts.Size or UDim2.fromOffset(580, 420),
+        SideBarWidth = opts.SideBarWidth or 178,
+        Radius = opts.Radius or 20,
+        ElementsRadius = opts.ElementsRadius or 12,
         Theme = opts.Theme or self._themeName,
         Transparent = opts.Transparent ~= false,
         Acrylic = opts.Acrylic ~= false,
         NewElements = true,
         HideSearchBar = opts.HideSearchBar == true,
+        IgnoreAlerts = opts.IgnoreAlerts == true,
         ToggleKey = opts.ToggleKey or Enum.KeyCode.RightControl,
         Topbar = {
-            Height = 44,
+            Height = 42,
             ButtonsType = "Mac",
         },
         OpenButton = {
             Title = title,
+            Icon = opts.Icon or "sparkles",
             CornerRadius = UDim.new(1, 0),
-            StrokeThickness = 1.5,
+            StrokeThickness = 1.2,
             Enabled = true,
             Draggable = true,
-            OnlyMobile = false,
-            Scale = 0.55,
+            OnlyMobile = opts.OnlyMobile == true,
+            Scale = opts.OpenButtonScale or 0.58,
             Color = ColorSequence.new(
                 Color3.fromHex("#38BDF8"),
                 Color3.fromHex("#0A84FF")
@@ -157,27 +345,85 @@ function UIAdapter:CreateWindow(opts)
         },
     })
 
-    if window and type(window.Tag) == "function" then
-        pcall(function()
-            window:Tag({
-                Title = "Place: " .. tostring(game.PlaceId),
-                Icon = "gamepad-2",
-                Color = Color3.fromHex("#0A84FF"),
-                Border = true,
-            })
-        end)
-        pcall(function()
-            window:Tag({
-                Title = "Game: " .. tostring(game.GameId),
-                Icon = "layers",
-                Color = Color3.fromHex("#1E293B"),
-                Border = true,
-            })
-        end)
-    end
-
+    maskEngineInstances(self._engine)
+    self:_attachMotionHooks(window)
     self._window = window
     return window
+end
+
+function UIAdapter:Confirm(opts)
+    opts = type(opts) == "table" and opts or {}
+    local title = tostring(opts.Title or "Konfirmasi")
+    local content = tostring(opts.Content or "Lanjutkan tindakan ini?")
+    local confirmText = tostring(opts.ConfirmText or "Lanjutkan")
+    local cancelText = tostring(opts.CancelText or "Batal")
+    local icon = opts.Icon or "shield-alert"
+
+    if self._dialogOpen then
+        return false
+    end
+
+    if not self._window or type(self._window.Dialog) ~= "function" then
+        self:Notify(title, "Dialog tidak tersedia; tindakan dibatalkan.", 4)
+        if type(opts.OnCancel) == "function" then
+            pcall(opts.OnCancel)
+        end
+        return false
+    end
+
+    self._dialogOpen = true
+    local settled = false
+
+    local function finish(callback)
+        if settled then
+            return
+        end
+        settled = true
+        self._dialogOpen = false
+        if type(callback) == "function" then
+            task.defer(function()
+                self:_safeInvoke("dialog", callback)
+            end)
+        end
+    end
+
+    local ok, err = pcall(function()
+        self._window:Dialog({
+            Icon = icon,
+            Title = title,
+            Content = content,
+            Buttons = {
+                {
+                    Title = cancelText,
+                    Variant = "Secondary",
+                    Callback = function()
+                        finish(opts.OnCancel)
+                    end,
+                },
+                {
+                    Title = confirmText,
+                    Variant = "Primary",
+                    Callback = function()
+                        finish(opts.OnConfirm)
+                    end,
+                },
+            },
+        })
+    end)
+
+    if not ok then
+        self._dialogOpen = false
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Dialog error: " .. tostring(err))
+        end
+        self:Notify(title, "Gagal membuka dialog konfirmasi.", 4)
+        if type(opts.OnCancel) == "function" then
+            pcall(opts.OnCancel)
+        end
+        return false
+    end
+
+    return true
 end
 
 function UIAdapter:GetOrCreateTab(tabName, icon)
@@ -236,7 +482,7 @@ function UIAdapter:_safeInvoke(sourceName, callback, ...)
         if self._logger then
             self._logger:Error(sourceName, tostring(err))
         else
-            warn("[Sofwan.gg][" .. tostring(sourceName) .. "] " .. tostring(err))
+            warn("[Sofwan.gg][" .. tostring(sourceName) .. "] execution error")
         end
         self:Notify("Module Error", string.format("%s failed. See Diagnostics.", tostring(sourceName)), 4)
     end
@@ -254,7 +500,47 @@ function UIAdapter:_buildElementCtx(baseCtx, elementMaid)
         Config = baseCtx.Config,
         UI = baseCtx.UI,
         ModuleName = baseCtx.ModuleName,
+        CheckRequires = baseCtx.CheckRequires or self._checkRequires,
     }
+end
+
+function UIAdapter:_readSavedValue(moduleName, elementDef, configKey)
+    if not self._config or not configKey then
+        return nil
+    end
+
+    local val = self._config:Get(configKey, nil)
+    if val ~= nil then
+        return val
+    end
+
+    if elementDef.Id and tostring(elementDef.Id) ~= "" and type(self._config.MakeLegacyKey) == "function" then
+        local legacyKey = self._config.MakeLegacyKey(moduleName, elementDef)
+        if legacyKey ~= configKey then
+            local legacyVal = self._config:Get(legacyKey, nil)
+            if legacyVal ~= nil then
+                self._config:Set(configKey, legacyVal)
+                return legacyVal
+            end
+        end
+    end
+
+    return nil
+end
+
+function UIAdapter:_resolveLockState(elementDef)
+    if elementDef.Locked == true then
+        return true, tostring(elementDef.LockedTitle or "Unavailable")
+    end
+
+    if elementDef.Requires ~= nil and type(self._checkRequires) == "function" then
+        local ok, reason = self._checkRequires(elementDef.Requires)
+        if not ok then
+            return true, tostring(reason or "Unsupported by executor")
+        end
+    end
+
+    return false, nil
 end
 
 function UIAdapter:AddElement(sectionObj, elementDef, ctx)
@@ -263,21 +549,30 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
 
     ctx = ctx or {}
     local moduleName = tostring(ctx.ModuleName or "Module")
-    local elType = tostring(elementDef.Type or "Button")
+    local elType = inferElementType(elementDef)
     local title = tostring(elementDef.Title or elType)
     local desc = elementDef.Desc
     local saveEnabled = elementDef.Save ~= false and self._config ~= nil
     local configKey = saveEnabled and self._config.MakeKey(moduleName, elementDef) or nil
     local sourceLabel = moduleName .. ":" .. title
+    local isLocked, lockReason = self:_resolveLockState(elementDef)
+
+    if isLocked and lockReason and not desc then
+        desc = lockReason
+    end
 
     if elType == "Toggle" then
-        local savedVal = saveEnabled and self._config:Get(configKey, nil) or nil
-        local initialBool = if savedVal ~= nil then (savedVal == true) else (elementDef.Default == true)
+        local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
+        local initialBool = if isLocked then false elseif savedVal ~= nil then (savedVal == true) else (elementDef.Default == true)
         local elementMaid = ctx.Maid and ctx.Maid:CreateChildMaid() or nil
         local elementCtx = self:_buildElementCtx(ctx, elementMaid)
         local mounted = false
 
         local function handleToggle(state)
+            if isLocked then
+                self:Notify(title, lockReason or "Unavailable", 3)
+                return
+            end
             local active = state == true
             if saveEnabled and mounted then
                 self._config:Set(configKey, active)
@@ -300,28 +595,30 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             Desc = desc,
             Icon = elementDef.Icon,
             Value = initialBool,
+            Locked = isLocked,
+            LockedTitle = lockReason,
             Callback = handleToggle,
         })
 
         mounted = true
-        if initialBool and elementDef.RunOnLoad ~= false then
+        if (not isLocked) and initialBool and elementDef.RunOnLoad ~= false then
             task.defer(function()
                 handleToggle(true)
             end)
         end
 
-        return control
+        return wrapControlHandle(control)
     elseif elType == "Slider" then
         local minVal = tonumber(elementDef.Min) or 0
         local maxVal = tonumber(elementDef.Max) or 100
         local stepVal = tonumber(elementDef.Step) or 1
-        local savedVal = saveEnabled and tonumber(self._config:Get(configKey, nil)) or nil
+        local savedVal = (not isLocked) and tonumber(self:_readSavedValue(moduleName, elementDef, configKey)) or nil
         local defaultVal = savedVal or tonumber(elementDef.Default) or minVal
         defaultVal = math.clamp(defaultVal, minVal, maxVal)
 
         local sliderDesc = desc
         if elementDef.Suffix and tostring(elementDef.Suffix) ~= "" then
-            local suffixText = "Unit: " .. tostring(elementDef.Suffix)
+            local suffixText = tostring(elementDef.Suffix)
             sliderDesc = sliderDesc and (sliderDesc .. " (" .. suffixText .. ")") or suffixText
         end
 
@@ -333,12 +630,17 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             Desc = sliderDesc,
             Step = stepVal,
             IsTooltip = true,
+            Locked = isLocked,
+            LockedTitle = lockReason,
             Value = {
                 Min = minVal,
                 Max = maxVal,
                 Default = defaultVal,
             },
             Callback = function(value)
+                if isLocked then
+                    return
+                end
                 local num = tonumber(value) or defaultVal
                 if saveEnabled and mounted then
                     self._config:Set(configKey, num)
@@ -348,27 +650,34 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         })
 
         mounted = true
-        if savedVal ~= nil and elementDef.RunOnLoad ~= false then
+        if (not isLocked) and savedVal ~= nil and elementDef.RunOnLoad ~= false then
             task.defer(function()
                 self:_safeInvoke(sourceLabel, elementDef.Callback, defaultVal, elementCtx)
             end)
         end
 
-        return control
+        return wrapControlHandle(control)
     elseif elType == "Button" then
         local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
-        return sectionObj:Button({
+        local control = sectionObj:Button({
             Title = title,
             Desc = desc,
             Icon = elementDef.Icon or "play",
+            Locked = isLocked,
+            LockedTitle = lockReason,
             Callback = function()
+                if isLocked then
+                    self:Notify(title, lockReason or "Unavailable", 3)
+                    return
+                end
                 self:_safeInvoke(sourceLabel, elementDef.Callback, elementCtx)
             end,
         })
+        return wrapControlHandle(control)
     elseif elType == "Dropdown" then
         local options = cloneArray(elementDef.Options or elementDef.Values or {})
         local isMulti = elementDef.Multi == true
-        local savedVal = saveEnabled and self._config:Get(configKey, nil) or nil
+        local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialSelection = if savedVal ~= nil then savedVal else elementDef.Default
         local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
         local mounted = false
@@ -381,7 +690,12 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             Multi = isMulti,
             AllowNone = elementDef.AllowNone,
             SearchBarEnabled = elementDef.SearchBarEnabled,
+            Locked = isLocked,
+            LockedTitle = lockReason,
             Callback = function(selected)
+                if isLocked then
+                    return
+                end
                 if saveEnabled and mounted then
                     self._config:Set(configKey, selected)
                 end
@@ -390,15 +704,15 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         })
 
         mounted = true
-        if savedVal ~= nil and elementDef.RunOnLoad ~= false then
+        if (not isLocked) and savedVal ~= nil and elementDef.RunOnLoad ~= false then
             task.defer(function()
                 self:_safeInvoke(sourceLabel, elementDef.Callback, initialSelection, elementCtx)
             end)
         end
 
-        return control
+        return wrapControlHandle(control)
     elseif elType == "Input" then
-        local savedVal = saveEnabled and self._config:Get(configKey, nil) or nil
+        local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialText = tostring(if savedVal ~= nil then savedVal else (elementDef.Default or ""))
         local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
         local initialized = false
@@ -410,8 +724,10 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             Value = initialText,
             InputIcon = elementDef.Icon,
             Type = elementDef.MultiLine and "Textarea" or "Input",
+            Locked = isLocked,
+            LockedTitle = lockReason,
             Callback = function(text)
-                if not initialized then
+                if not initialized or isLocked then
                     return
                 end
                 local strText = tostring(text or "")
@@ -431,32 +747,38 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         })
 
         initialized = true
-        if savedVal ~= nil and elementDef.RunOnLoad ~= false then
+        if (not isLocked) and savedVal ~= nil and elementDef.RunOnLoad ~= false then
             task.defer(function()
                 self:_safeInvoke(sourceLabel, elementDef.Callback, initialText, elementCtx)
             end)
         end
 
-        return control
+        return wrapControlHandle(control)
     elseif elType == "Keybind" then
-        local savedVal = saveEnabled and self._config:Get(configKey, nil) or nil
+        local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialKey = savedVal or elementDef.Default or "F"
         if typeof(initialKey) == "EnumItem" then
             initialKey = initialKey.Name
         end
         local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
 
-        return sectionObj:Keybind({
+        local control = sectionObj:Keybind({
             Title = title,
             Desc = desc,
             Value = tostring(initialKey),
+            Locked = isLocked,
+            LockedTitle = lockReason,
             Callback = function(keyName)
+                if isLocked then
+                    return
+                end
                 if saveEnabled then
                     self._config:Set(configKey, tostring(keyName))
                 end
                 self:_safeInvoke(sourceLabel, elementDef.Callback, keyName, elementCtx)
             end,
         })
+        return wrapControlHandle(control)
     elseif elType == "Label" or elType == "Paragraph" then
         local contentText = tostring(elementDef.Content or elementDef.Desc or "")
         local para = sectionObj:Paragraph({
@@ -484,19 +806,27 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
                     pcall(para.SetDesc, para, tostring(newContent))
                 end
             end,
+            Lock = function() end,
+            Unlock = function() end,
         }
     end
 
     if self._logger then
-        self._logger:Warn(sourceLabel, "Unsupported element type '" .. elType .. "', rendering fallback button.")
+        self._logger:Warn(sourceLabel, "Unsupported control type '" .. elType .. "', rendering button fallback.")
     end
-    return sectionObj:Button({
+    return wrapControlHandle(sectionObj:Button({
         Title = title,
-        Desc = desc or ("Unsupported type: " .. elType),
+        Desc = desc or "Run action",
+        Locked = isLocked,
+        LockedTitle = lockReason,
         Callback = function()
+            if isLocked then
+                self:Notify(title, lockReason or "Unavailable", 3)
+                return
+            end
             self:_safeInvoke(sourceLabel, elementDef.Callback, self:_buildElementCtx(ctx, ctx.Maid))
         end,
-    })
+    }))
 end
 
 function UIAdapter:Notify(title, content, duration)
@@ -505,9 +835,9 @@ function UIAdapter:Notify(title, content, duration)
     local d = tonumber(duration) or 3
 
     local ok = false
-    if self._windUI and type(self._windUI.Notify) == "function" then
+    if self._engine and type(self._engine.Notify) == "function" then
         ok = pcall(function()
-            self._windUI:Notify({
+            self._engine:Notify({
                 Title = t,
                 Content = c,
                 Icon = "bell",
@@ -528,6 +858,15 @@ function UIAdapter:Notify(title, content, duration)
 end
 
 function UIAdapter:Destroy()
+    self._dialogOpen = false
+    for slot, tw in pairs(self._activeTweens) do
+        pcall(function() tw:Cancel() end)
+        self._activeTweens[slot] = nil
+    end
+    for i, conn in ipairs(self._motionConns) do
+        pcall(function() conn:Disconnect() end)
+        self._motionConns[i] = nil
+    end
     if self._window then
         pcall(function()
             self._window:Destroy()
@@ -535,12 +874,12 @@ function UIAdapter:Destroy()
         self._window = nil
     end
 
-    if self._windUI then
+    if self._engine then
         local guis = {
-            self._windUI.ScreenGui,
-            self._windUI.NotificationGui,
-            self._windUI.DropdownGui,
-            self._windUI.TooltipGui,
+            self._engine.ScreenGui,
+            self._engine.NotificationGui,
+            self._engine.DropdownGui,
+            self._engine.TooltipGui,
         }
         for _, gui in ipairs(guis) do
             if typeof(gui) == "Instance" then

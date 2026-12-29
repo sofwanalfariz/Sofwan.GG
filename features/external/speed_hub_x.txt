@@ -1,1 +1,3 @@
-https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua
+-- @title: Speed Hub X
+-- @group: Hubs
+https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/f5ea6cca14cbe9709ef7271864d1b72a72f97fa1/Speed%20Hub%20X.lua

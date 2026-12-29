@@ -1,1 +1,3 @@
+-- @title: Talentless
+-- @group: Utility
 https://hellohellohell0.com/talentless-raw/TALENTLESS.lua

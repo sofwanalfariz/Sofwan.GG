@@ -115,9 +115,9 @@ return {
     Elements = {
         {
             Type = "Toggle",
-            Section = "WalkSpeed (Hybrid v3.2)",
-            Title = "Enable WalkSpeed Lock",
-            Desc = "Locks Humanoid WalkSpeed with automatic SmartCheck & MetaHook fallback",
+            Id = "walkspeed_enabled",
+            Section = "WalkSpeed",
+            Title = "WalkSpeed",
             Order = 10,
             Default = false,
             Callback = function(enabled, ctx)
@@ -209,9 +209,9 @@ return {
         },
         {
             Type = "Slider",
-            Section = "WalkSpeed (Hybrid v3.2)",
-            Title = "WalkSpeed",
-            Desc = "Target character walk speed",
+            Id = "walkspeed_value",
+            Section = "WalkSpeed",
+            Title = "Speed",
             Order = 20,
             Min = 16,
             Max = 300,
@@ -230,17 +230,18 @@ return {
         },
         {
             Type = "Toggle",
-            Section = "WalkSpeed (Hybrid v3.2)",
-            Title = "Force MetaHook Mode",
-            Desc = "Force __newindex WalkSpeed hook if supported by your executor",
+            Id = "walkspeed_force_compat",
+            Section = "WalkSpeed",
+            Title = "Compat Mode",
             Order = 30,
             Default = false,
+            Requires = "metahook",
             Callback = function(enabled, ctx)
                 SpeedConfig.ForceMetaHook = enabled
                 if enabled then
                     local ok = installMetaHook(ctx.Logger)
                     if not ok then
-                        ctx.Notify("WalkSpeed", "MetaHook is unsupported in this environment.", 3)
+                        ctx.Notify("WalkSpeed", "Unsupported here.", 2.5)
                     else
                         SpeedConfig.UseMetaHook = true
                     end
@@ -251,9 +252,9 @@ return {
         },
         {
             Type = "Toggle",
-            Section = "Movement Utilities",
+            Id = "infinite_jump",
+            Section = "Utilities",
             Title = "Infinite Jump",
-            Desc = "Allows jumping repeatedly mid-air via JumpRequest",
             Order = 40,
             Default = false,
             Callback = function(enabled, ctx)
@@ -275,9 +276,9 @@ return {
         },
         {
             Type = "Toggle",
-            Section = "Movement Utilities",
+            Id = "anti_afk",
+            Section = "Utilities",
             Title = "Anti-AFK",
-            Desc = "Prevents idle kick using VirtualUser on LocalPlayer.Idled",
             Order = 50,
             Default = true,
             Callback = function(enabled, ctx)

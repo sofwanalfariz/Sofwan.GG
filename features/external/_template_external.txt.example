@@ -1,19 +1,17 @@
-# External Script Template (features/external/_template_external.txt.example)
+# External Addon Template (features/external/_template_external.txt.example)
 #
 # Rename to `<script_name>.lua` or `<script_name>.txt` (no leading `_`).
-# Subfolders inside `features/external/` automatically become Section names
-# in the "External Scripts" tab (e.g., `features/external/Admin/my_script.txt`).
+# Optional header tags (first 15 lines):
+#   -- @title: Display Name
+#   -- @group: Section Name (or use subfolders under features/external/<Group>/)
+#   -- @placeid: 123456789
+#   -- @gameid: 987654321
 #
-# Supported formats (Smart Content Sniffer):
+# Supported formats:
+# 1) Single-line URL (prefer 40-char commit SHA pin when available):
+#    -- @title: My Addon
+#    -- @group: Admin
+#    https://raw.githubusercontent.com/<owner>/<repo>/<40-hex-commit-sha>/script.lua
 #
-# 1) Single-line raw URL (.txt or .lua):
-#    https://raw.githubusercontent.com/example/repo/main/script.lua
-#    -> Creates a safe click-to-run Button in "External Scripts".
-#
-# 2) Raw Lua / loadstring snippet (no module table return):
-#    loadstring(game:HttpGet("https://example.com/hub.lua"))()
-#    -> Wrapped safely behind a manual execute Button (never auto-runs at startup).
-#
-# 3) Standard module table (.lua):
-#    return { Name = "My Hub", Elements = { ... } }
-#    -> Rendered completely as native Sofwan.gg controls.
+# 2) Raw Lua / loadstring snippet (automatically wrapped behind confirm dialog)
+# 3) Standard module table (.lua): return { Name = "My Addon", Elements = { ... } }
