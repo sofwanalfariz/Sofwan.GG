@@ -1,6 +1,6 @@
 do
     local BUNDLE_INDEX = {
-        build_id = "1-local",
+        build_id = "1-5620a28",
         source_mode = "Bundle",
         universal = {
             { path = "features/universal/day_lock.lua", name = "day_lock" },
