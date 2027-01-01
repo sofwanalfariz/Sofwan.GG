@@ -303,6 +303,7 @@ function Loader.new(deps)
         _ui = ui,
         _reloadCallback = deps.ReloadCallback,
         _unloadCallback = deps.UnloadCallback,
+        _aborted = false,
         _diagRefs = {},
         _inFlightAddons = {},
         _catalogItems = {},
@@ -315,6 +316,20 @@ function Loader.new(deps)
         },
         _catalogRefs = {},
     }, Loader)
+end
+
+function Loader:Abort()
+    self._aborted = true
+end
+
+function Loader:_isCancelled()
+    if self._aborted then
+        return true
+    end
+    if self._ui and type(self._ui.IsReady) == "function" and not self._ui:IsReady() then
+        return true
+    end
+    return false
 end
 
 function Loader:_parseMetaAndBody(source)
@@ -456,6 +471,9 @@ function Loader:_fetchPluginSource(entry, buildId)
 end
 
 function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon, meta)
+    if self:_isCancelled() then
+        return false
+    end
     local logSource = tostring((meta and meta.title) or entry.title or prettifyName(entry.name))
     local combinedIds = mergeIdLists(entry.ids, meta and meta.ids or nil)
 
@@ -580,6 +598,9 @@ function Loader:_executeRawCode(sourceCode, label)
 end
 
 function Loader:_registerScriptButton(opts)
+    if self:_isCancelled() then
+        return
+    end
     local category = opts.category or "external"
     local tabName = tostring(opts.tabName or "Addons")
     local tabIcon = opts.tabIcon or "terminal"
@@ -986,6 +1007,9 @@ function Loader:_mountModule(item)
 end
 
 function Loader:_loadExternal(entry, buildId)
+    if self:_isCancelled() then
+        return
+    end
     local pluginId = tostring(entry.id or entry.path or entry.name)
     local fallbackTitle = tostring(entry.title or prettifyName(entry.name))
     local addonKey = string.lower(tostring(entry.name or fallbackTitle)):gsub("[^%w_]+", "_")
@@ -1397,6 +1421,9 @@ function Loader:_refreshDiagnosticsLabels()
 end
 
 function Loader:BuildSystemTabs()
+    if self:_isCancelled() then
+        return
+    end
     self:BuildCatalogTab()
 
     local settingsTab = self._ui:GetOrCreateTab("Settings", "settings")
@@ -1763,6 +1790,9 @@ function Loader:LoadAll()
 
     local loadedItems = {}
     for _, entry in ipairs(resolvedEntries) do
+        if self:_isCancelled() then
+            return false
+        end
         local cat = bucketById[entry.id] or "universal"
         local item = self:_fetchModule(cat, entry, buildId)
         if item then
@@ -1772,12 +1802,22 @@ function Loader:LoadAll()
 
     -- Preserve topological order first, then explicit module Order
     for _, item in ipairs(loadedItems) do
+        if self:_isCancelled() then
+            return false
+        end
         self:_mountModule(item)
     end
 
     for _, entry in ipairs(indexData.external or {}) do
+        if self:_isCancelled() then
+            return false
+        end
         entry.id = entry.id or ("external." .. tostring(entry.name))
         self:_loadExternal(entry, buildId)
+    end
+
+    if self:_isCancelled() then
+        return false
     end
 
     -- Prune stale cached plugins no longer in active index

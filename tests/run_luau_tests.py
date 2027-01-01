@@ -780,7 +780,60 @@ assert(G.__MOCK_ENV.__MODULAR_UI_INSTANCE ~= nil, "Offline fallback booted local
 G.__MOCK_ENV.__MODULAR_UI_INSTANCE.Cleanup()
 print("  PASS")
 
-print("=== ALL 10 LUAU AUTOMATED RUNTIME TEST SUITES PASSED 100%! ===")
+-- === UNIT TEST 11: Mid-load Destroy Race Condition & CreateWindow Fallback ===
+print("[11/11] Race Condition Guard: Mid-load Destroy/Abort + CreateWindow fallback...")
+HTTP_MODE = "manifest_only"
+local Maid = loadCore("core/maid.lua")
+local State = loadCore("core/state.lua")
+local Loader = loadCore("core/loader.lua")
+local raceLog = Logger.new()
+local raceCfg = Config.new(raceLog)
+local raceUi = UIAdapter.new({ Logger = raceLog, Config = raceCfg })
+
+-- Force primary CreateWindow to return nil once, verify fallback succeeds!
+local origCW = raceUi._engine.CreateWindow
+local cwCalls = 0
+raceUi._engine.CreateWindow = function(selfEng, cfg)
+    cwCalls = cwCalls + 1
+    if cwCalls == 1 then
+        return nil
+    end
+    return origCW(selfEng, cfg)
+end
+local winFallback = raceUi:CreateWindow({ Title = "Sofwan.gg" })
+assert(winFallback ~= nil and raceUi:IsReady() == true and cwCalls == 2, "CreateWindow recovered via fallback when primary returned nil")
+
+-- Now simulate ui:Destroy() happening mid-FetchRaw (exact double-execute race condition!)
+local raceMaid = Maid.new()
+local raceState = State.new()
+local raceLoader = Loader.new({
+    FetchRaw = function(path)
+        raceUi:Destroy()
+        return MOCK_FILES[path]
+    end,
+    FetchIndex = function()
+        return {
+            build_id = "race-test",
+            universal = { { id = "universal.day_lock", path = "features/universal/day_lock.lua", name = "day_lock", validationStatus = "published" } },
+            games = {},
+            external = {},
+        }
+    end,
+    Maid = raceMaid,
+    Logger = raceLog,
+    State = raceState,
+    Config = raceCfg,
+    UI = raceUi,
+})
+local okRace, raceErr = pcall(function()
+    raceLoader:LoadAll()
+end)
+assert(okRace == true, "Mid-load ui:Destroy() must abort cleanly without throwing: " .. tostring(raceErr))
+assert_eq(#raceLog:GetEntries("ERROR"), 0, "Zero errors during mid-load abort")
+raceMaid:Destroy()
+print("  PASS")
+
+print("=== ALL 11 LUAU AUTOMATED RUNTIME TEST SUITES PASSED 100%! ===")
 """)
     return "\n".join(parts)
 

@@ -16,8 +16,8 @@ do
             { id = "Core.Discovery", path = "core/discovery.lua", version = "2.0.0", sha256 = "6d6c1210a480d3fae1833a430d4781b0d2b7be15eb145b672885b058624941fc", scope = "core" },
             { id = "Core.Dependency", path = "core/dependency.lua", version = "2.0.0", sha256 = "525879a954cedb9b23b64f73f9af6a7327ada8a5fe8ad953b746ab97a8640460", scope = "core" },
             { id = "Core.Updater", path = "core/updater.lua", version = "2.0.0", sha256 = "13ec42a787a8f46382451949f8fa39504fdc222c16ebd32cef1bda16ed72faaa", scope = "core" },
-            { id = "Core.UI", path = "core/ui_adapter.lua", version = "2.0.0", sha256 = "df5e3f30035f3f292d89137a8e562ed48d2ff7e91db3083ffe440de1c49bf924", scope = "ui" },
-            { id = "Core.Loader", path = "core/loader.lua", version = "2.0.0", sha256 = "dbf5e66431afaf3cb6a8e463c441b5c74b9dee11338b8f4867779f00847334b4", scope = "core" },
+            { id = "Core.UI", path = "core/ui_adapter.lua", version = "2.0.0", sha256 = "393ca77f03c737bd0dfc525b60ff997ee9c066b82786e12eee99fbcfc7d1e456", scope = "ui" },
+            { id = "Core.Loader", path = "core/loader.lua", version = "2.0.0", sha256 = "a685475eb3554f11488a4cb63e954cfb8a67730781475e83cc043d4e6b7e4922", scope = "core" },
         },
         plugins = {
             { id = "external.ak_admin", name = "AK Admin", description = "", category = "Admin", version = "1.0.0", author = "Sofwan.GG", type = "external_url", sourceBucket = "external", path = "features/external/ak_admin.txt", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec", "http" }, tags = { "admin", "external", "external_url" }, enabled = true, pinned = false, validationStatus = "published", sha256 = "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f" },
@@ -3450,6 +3450,7 @@ function UIAdapter.new(deps)
         _config = config,
         _checkRequires = checkRequires,
         _window = nil,
+        _destroyed = false,
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
         _mountedKeys = {},
@@ -3555,11 +3556,30 @@ function UIAdapter:SetRequiresChecker(fn)
     end
 end
 
+function UIAdapter:IsDestroyed()
+    return self._destroyed == true
+end
+
+function UIAdapter:IsReady()
+    return (self._destroyed ~= true) and (self._window ~= nil)
+end
+
 function UIAdapter:CreateWindow(opts)
     opts = opts or {}
+    if self._destroyed then
+        return nil
+    end
+    if self._window then
+        return self._window
+    end
+
     local title = tostring(opts.Title or "Sofwan.gg")
 
-    local window = self._engine:CreateWindow({
+    if type(self._engine) == "table" and self._engine.Window ~= nil then
+        self._engine.Window = nil
+    end
+
+    local primaryConfig = {
         Title = title,
         Author = opts.Author,
         Icon = opts.Icon or "sparkles",
@@ -3593,7 +3613,37 @@ function UIAdapter:CreateWindow(opts)
                 Color3.fromHex("#0A84FF")
             ),
         },
-    })
+    }
+
+    local okWin, window = pcall(function()
+        return self._engine:CreateWindow(primaryConfig)
+    end)
+
+    if (not okWin) or window == nil then
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Primary CreateWindow failed; retrying safe fallback.")
+        end
+        if type(self._engine) == "table" then
+            self._engine.Window = nil
+        end
+        local okFallback, fallbackWin = pcall(function()
+            return self._engine:CreateWindow({
+                Title = title,
+                Folder = opts.Folder or "SofwanGG",
+                Size = opts.Size or UDim2.fromOffset(580, 420),
+                Theme = "Dark",
+                Transparent = false,
+                Acrylic = false,
+                ToggleKey = opts.ToggleKey or Enum.KeyCode.RightControl,
+            })
+        end)
+        if okFallback and fallbackWin ~= nil then
+            window = fallbackWin
+        else
+            local errMsg = (not okWin and tostring(window)) or (not okFallback and tostring(fallbackWin)) or "CreateWindow returned nil"
+            error("UIAdapter: Failed to create window (" .. errMsg .. ")")
+        end
+    end
 
     maskEngineInstances(self._engine)
     self:_attachMotionHooks(window)
@@ -3698,6 +3748,10 @@ function UIAdapter:Confirm(opts)
 end
 
 function UIAdapter:GetOrCreateTab(tabName, icon)
+    if self._destroyed then
+        return nil
+    end
+
     local key = tostring(tabName or "General")
     if self._tabs[key] then
         return self._tabs[key]
@@ -3719,7 +3773,9 @@ function UIAdapter:GetOrCreateTab(tabName, icon)
 end
 
 function UIAdapter:GetOrCreateSection(tabObj, sectionName)
-    assert(tabObj ~= nil, "UIAdapter:GetOrCreateSection requires a valid tabObj")
+    if self._destroyed or tabObj == nil then
+        return nil
+    end
 
     local key = tostring(sectionName or "General")
     self._sections[tabObj] = self._sections[tabObj] or {}
@@ -4198,6 +4254,7 @@ function UIAdapter:Notify(title, content, duration)
 end
 
 function UIAdapter:Destroy()
+    self._destroyed = true
     self._dialogOpen = false
     for slot, tw in pairs(self._activeTweens) do
         pcall(function() tw:Cancel() end)
@@ -4537,6 +4594,7 @@ function Loader.new(deps)
         _ui = ui,
         _reloadCallback = deps.ReloadCallback,
         _unloadCallback = deps.UnloadCallback,
+        _aborted = false,
         _diagRefs = {},
         _inFlightAddons = {},
         _catalogItems = {},
@@ -4549,6 +4607,20 @@ function Loader.new(deps)
         },
         _catalogRefs = {},
     }, Loader)
+end
+
+function Loader:Abort()
+    self._aborted = true
+end
+
+function Loader:_isCancelled()
+    if self._aborted then
+        return true
+    end
+    if self._ui and type(self._ui.IsReady) == "function" and not self._ui:IsReady() then
+        return true
+    end
+    return false
 end
 
 function Loader:_parseMetaAndBody(source)
@@ -4687,6 +4759,9 @@ function Loader:_fetchPluginSource(entry, buildId)
 end
 
 function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon, meta)
+    if self:_isCancelled() then
+        return false
+    end
     local logSource = tostring((meta and meta.title) or entry.title or prettifyName(entry.name))
     local combinedIds = mergeIdLists(entry.ids, meta and meta.ids or nil)
 
@@ -4810,6 +4885,9 @@ function Loader:_executeRawCode(sourceCode, label)
 end
 
 function Loader:_registerScriptButton(opts)
+    if self:_isCancelled() then
+        return
+    end
     local category = opts.category or "external"
     local tabName = tostring(opts.tabName or "Addons")
     local tabIcon = opts.tabIcon or "terminal"
@@ -5215,6 +5293,9 @@ function Loader:_mountModule(item)
 end
 
 function Loader:_loadExternal(entry, buildId)
+    if self:_isCancelled() then
+        return
+    end
     local pluginId = tostring(entry.id or entry.path or entry.name)
     local fallbackTitle = tostring(entry.title or prettifyName(entry.name))
     local addonKey = string.lower(tostring(entry.name or fallbackTitle)):gsub("[^%w_]+", "_")
@@ -5625,6 +5706,9 @@ function Loader:_refreshDiagnosticsLabels()
 end
 
 function Loader:BuildSystemTabs()
+    if self:_isCancelled() then
+        return
+    end
     self:BuildCatalogTab()
 
     local settingsTab = self._ui:GetOrCreateTab("Settings", "settings")
@@ -5988,6 +6072,9 @@ function Loader:LoadAll()
 
     local loadedItems = {}
     for _, entry in ipairs(resolvedEntries) do
+        if self:_isCancelled() then
+            return false
+        end
         local cat = bucketById[entry.id] or "universal"
         local item = self:_fetchModule(cat, entry, buildId)
         if item then
@@ -5996,12 +6083,22 @@ function Loader:LoadAll()
     end
 
     for _, item in ipairs(loadedItems) do
+        if self:_isCancelled() then
+            return false
+        end
         self:_mountModule(item)
     end
 
     for _, entry in ipairs(indexData.external or {}) do
+        if self:_isCancelled() then
+            return false
+        end
         entry.id = entry.id or ("external." .. tostring(entry.name))
         self:_loadExternal(entry, buildId)
+    end
+
+    if self:_isCancelled() then
+        return false
     end
 
     if self._cache then
@@ -6811,7 +6908,9 @@ return _fn()
             local ui = UIAdapter.new({ Logger = logger, Config = config, HttpGet = httpGetWithRetry })
             local instance = {}
             local isReloading = false
+            local activeLoader = nil
             local function cleanupInstance()
+                if activeLoader and type(activeLoader.Abort) == 'function' then pcall(function() activeLoader:Abort() end) end
                 pcall(function() config:Save() end)
                 pcall(function() rootMaid:Destroy() end)
                 pcall(function() ui:Destroy() end)
@@ -6877,7 +6976,10 @@ return _fn()
                     runEntry(nextCore)
                 end,
             })
-            loader:LoadAll()
+            activeLoader = loader
+            instance.Loader = loader
+            local okLoaded = loader:LoadAll()
+            if not okLoaded or (type(ui.IsReady) == 'function' and not ui:IsReady()) then return true end
             local stats = state:GetStats()
             local totalLoaded = stats.universal + stats.games + stats.external
             local summary = string.format('Ready (Bundle) | %d loaded', totalLoaded)

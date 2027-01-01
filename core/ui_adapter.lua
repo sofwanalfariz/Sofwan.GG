@@ -270,6 +270,7 @@ function UIAdapter.new(deps)
         _config = config,
         _checkRequires = checkRequires,
         _window = nil,
+        _destroyed = false,
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
         _mountedKeys = {},
@@ -375,11 +376,31 @@ function UIAdapter:SetRequiresChecker(fn)
     end
 end
 
+function UIAdapter:IsDestroyed()
+    return self._destroyed == true
+end
+
+function UIAdapter:IsReady()
+    return (self._destroyed ~= true) and (self._window ~= nil)
+end
+
 function UIAdapter:CreateWindow(opts)
     opts = opts or {}
+    if self._destroyed then
+        return nil
+    end
+    if self._window then
+        return self._window
+    end
+
     local title = tostring(opts.Title or "Sofwan.gg")
 
-    local window = self._engine:CreateWindow({
+    -- Ensure engine singleton guard never rejects a clean window creation
+    if type(self._engine) == "table" and self._engine.Window ~= nil then
+        self._engine.Window = nil
+    end
+
+    local primaryConfig = {
         Title = title,
         Author = opts.Author,
         Icon = opts.Icon or "sparkles",
@@ -413,7 +434,37 @@ function UIAdapter:CreateWindow(opts)
                 Color3.fromHex("#0A84FF")
             ),
         },
-    })
+    }
+
+    local okWin, window = pcall(function()
+        return self._engine:CreateWindow(primaryConfig)
+    end)
+
+    if (not okWin) or window == nil then
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Primary CreateWindow failed; retrying safe fallback.")
+        end
+        if type(self._engine) == "table" then
+            self._engine.Window = nil
+        end
+        local okFallback, fallbackWin = pcall(function()
+            return self._engine:CreateWindow({
+                Title = title,
+                Folder = opts.Folder or "SofwanGG",
+                Size = opts.Size or UDim2.fromOffset(580, 420),
+                Theme = "Dark",
+                Transparent = false,
+                Acrylic = false,
+                ToggleKey = opts.ToggleKey or Enum.KeyCode.RightControl,
+            })
+        end)
+        if okFallback and fallbackWin ~= nil then
+            window = fallbackWin
+        else
+            local errMsg = (not okWin and tostring(window)) or (not okFallback and tostring(fallbackWin)) or "CreateWindow returned nil"
+            error("UIAdapter: Failed to create window (" .. errMsg .. ")")
+        end
+    end
 
     maskEngineInstances(self._engine)
     self:_attachMotionHooks(window)
@@ -518,6 +569,10 @@ function UIAdapter:Confirm(opts)
 end
 
 function UIAdapter:GetOrCreateTab(tabName, icon)
+    if self._destroyed then
+        return nil
+    end
+
     local key = tostring(tabName or "General")
     if self._tabs[key] then
         return self._tabs[key]
@@ -539,7 +594,9 @@ function UIAdapter:GetOrCreateTab(tabName, icon)
 end
 
 function UIAdapter:GetOrCreateSection(tabObj, sectionName)
-    assert(tabObj ~= nil, "UIAdapter:GetOrCreateSection requires a valid tabObj")
+    if self._destroyed or tabObj == nil then
+        return nil
+    end
 
     local key = tostring(sectionName or "General")
     self._sections[tabObj] = self._sections[tabObj] or {}
@@ -1018,6 +1075,7 @@ function UIAdapter:Notify(title, content, duration)
 end
 
 function UIAdapter:Destroy()
+    self._destroyed = true
     self._dialogOpen = false
     for slot, tw in pairs(self._activeTweens) do
         pcall(function() tw:Cancel() end)

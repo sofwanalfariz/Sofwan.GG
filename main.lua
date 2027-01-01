@@ -519,13 +519,25 @@ local function prepareReleaseCache(baseUrl, embeddedBundle, channel)
     }, nil
 end
 
-local function bootFromCache(cache, rootBaseUrl, previousSnapshot)
+local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
+    local function isSuperseded()
+        return bootGen ~= nil and env.__SOFWAN_BOOT_GEN ~= bootGen
+    end
+
+    if isSuperseded() then
+        return
+    end
+
     if env.__MODULAR_UI_INSTANCE and type(env.__MODULAR_UI_INSTANCE.Cleanup) == "function" then
         pcall(env.__MODULAR_UI_INSTANCE.Cleanup)
         task.wait(0.15)
     elseif _G.__MODULAR_UI_INSTANCE and type(_G.__MODULAR_UI_INSTANCE.Cleanup) == "function" then
         pcall(_G.__MODULAR_UI_INSTANCE.Cleanup)
         task.wait(0.15)
+    end
+
+    if isSuperseded() then
+        return
     end
 
     local function fetchRaw(path, cacheKey)
@@ -584,11 +596,17 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot)
 
     local instance = {}
     local isReloading = false
+    local activeLoader = nil
 
     local function cleanupInstance()
+        if activeLoader and type(activeLoader.Abort) == "function" then
+            pcall(function() activeLoader:Abort() end)
+        end
         pcall(function() config:Save() end)
         pcall(function() rootMaid:Destroy() end)
-        pcall(function() instance.UI:Destroy() end)
+        if instance.UI then
+            pcall(function() instance.UI:Destroy() end)
+        end
         if env.__MODULAR_UI_INSTANCE == instance then env.__MODULAR_UI_INSTANCE = nil end
         if _G.__MODULAR_UI_INSTANCE == instance then _G.__MODULAR_UI_INSTANCE = nil end
     end
@@ -610,9 +628,11 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot)
         end,
         RollbackCallback = function(snap)
             if type(snap) == "table" and snap.cache then
+                local nextGen = (tonumber(env.__SOFWAN_BOOT_GEN) or 0) + 1
+                env.__SOFWAN_BOOT_GEN = nextGen
                 cleanupInstance()
                 task.wait(0.1)
-                bootFromCache(snap.cache, rootBaseUrl, nil)
+                bootFromCache(snap.cache, rootBaseUrl, nil, nextGen)
             end
         end,
     })
@@ -626,6 +646,11 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot)
         Config = config,
         HttpGet = httpGetWithRetry,
     })
+
+    if isSuperseded() then
+        pcall(function() ui:Destroy() end)
+        return
+    end
 
     instance.Cleanup = cleanupInstance
     instance.Maid = rootMaid
@@ -683,10 +708,12 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot)
                 return
             end
             local prevSnap = { cache = cache, index = cache.index }
+            local nextGen = (tonumber(env.__SOFWAN_BOOT_GEN) or 0) + 1
+            env.__SOFWAN_BOOT_GEN = nextGen
             cleanupInstance()
             task.wait(0.1)
             local ok, bootErr = xpcall(function()
-                bootFromCache(nextCache, rootBaseUrl, prevSnap)
+                bootFromCache(nextCache, rootBaseUrl, prevSnap, nextGen)
             end, debug.traceback)
             if not ok then
                 notifyFatal("Sofwan.gg Reload Error", bootErr)
@@ -694,7 +721,13 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot)
         end,
     })
 
-    loader:LoadAll()
+    activeLoader = loader
+    instance.Loader = loader
+
+    local loadedOk = loader:LoadAll()
+    if not loadedOk or isSuperseded() or not ui:IsReady() then
+        return
+    end
 
     local stats = state:GetStats()
     local totalLoaded = stats.universal + stats.games + stats.external
@@ -711,18 +744,24 @@ end
 
 waitGameLoaded()
 
+local myBootGen = (tonumber(env.__SOFWAN_BOOT_GEN) or 0) + 1
+env.__SOFWAN_BOOT_GEN = myBootGen
+
 local okStart, startErr = xpcall(function()
     local embeddedBundle = env.__SOFWAN_BUNDLE
     local baseUrl = resolveBaseUrl()
     local initialChannel = (type(entryArg) == "table" and entryArg.Channel) or env.__SOFWAN_CHANNEL or "stable"
     local cache, err = prepareReleaseCache(baseUrl, embeddedBundle, initialChannel)
+    if env.__SOFWAN_BOOT_GEN ~= myBootGen then
+        return
+    end
     if not cache then
         if type(embeddedBundle) ~= "table" and tryRunLocalBundle() then
             return
         end
         error(err)
     end
-    bootFromCache(cache, baseUrl, nil)
+    bootFromCache(cache, baseUrl, nil, myBootGen)
 end, debug.traceback)
 
 if not okStart then
