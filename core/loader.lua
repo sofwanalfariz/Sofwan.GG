@@ -297,10 +297,12 @@ function Loader.new(deps)
         _security = deps.Security,
         _cache = deps.Cache,
         _analyzer = deps.Analyzer,
+        _smartAnalyzer = deps.SmartAnalyzer,
         _discovery = deps.Discovery,
         _dependency = deps.Dependency,
         _updater = deps.Updater,
         _ui = ui,
+        _autoUI = deps.AutoUI,
         _reloadCallback = deps.ReloadCallback,
         _unloadCallback = deps.UnloadCallback,
         _aborted = false,
@@ -423,9 +425,11 @@ function Loader:_createContext(moduleName, moduleMaid)
         Security = self._security,
         Cache = self._cache,
         Analyzer = self._analyzer,
+        SmartAnalyzer = self._smartAnalyzer,
         Dependency = self._dependency,
         Updater = self._updater,
         UI = ui,
+        AutoUI = self._autoUI,
         ModuleName = moduleName,
         CheckRequires = checkRequires,
         Notify = function(title, content, duration)
@@ -933,6 +937,36 @@ function Loader:_mountModule(item)
     end
     if item.kind == "raw_script" then
         local rawSrc = item.source
+        if self._autoUI and self._smartAnalyzer and not self:_looksLikeModuleContract(rawSrc) then
+            local analysis = self._smartAnalyzer:Analyze(rawSrc)
+            local pluginId = tostring(entry.id or (category .. "_" .. tostring(entry.name or label)))
+            local scriptSpec = {
+                pluginId = pluginId,
+                title = label,
+                source = rawSrc,
+                validationStatus = item.isUnvalidated and "unvalidated" or entry.validationStatus,
+                isPinned = entry.pinned,
+                analysis = analysis,
+            }
+            if #analysis.controls > 0 then
+                local tabObj = self._ui:GetOrCreateTab(defaultTab, defaultIcon)
+                local secObj = self._ui:GetOrCreateSection(tabObj, tostring(groupName or label))
+                local ctx = self:_createContext(label, self._maid:CreateChildMaid())
+                if self._autoUI:MountScript(secObj, scriptSpec, ctx) then
+                    self._state:RecordLoaded(category, {
+                        name = label,
+                        tab = defaultTab,
+                        id = entry.id,
+                        autoUiControls = #analysis.controls,
+                    })
+                    self._logger:Info(label, string.format("Auto-UI mounted (%d controls) in '%s'.", #analysis.controls, defaultTab))
+                    return
+                end
+            else
+                self._autoUI:RegisterScript(scriptSpec)
+            end
+        end
+
         self:_registerScriptButton({
             category = category,
             pluginId = entry.id,
@@ -1425,6 +1459,9 @@ function Loader:BuildSystemTabs()
         return
     end
     self:BuildCatalogTab()
+    if self._autoUI and type(self._autoUI.BuildManualEditorTab) == "function" then
+        self._autoUI:BuildManualEditorTab(self:_createContext("UI Editor", self._maid))
+    end
 
     local settingsTab = self._ui:GetOrCreateTab("Settings", "settings")
     local fwSection = self._ui:GetOrCreateSection(settingsTab, "System")

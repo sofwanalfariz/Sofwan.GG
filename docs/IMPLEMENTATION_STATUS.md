@@ -18,4 +18,5 @@
 | Phase 10 | Security & Trust Model | Completed | `core/security.lua` (pure-Luau SHA-256, URL/metadata checks, quarantine, consent) |
 | Phase 11 | GitHub Actions Automation | Completed | `.github/workflows/validate.yml`, `auto-register.yml`, `release.yml` (SHA-pinned) |
 | Phase 12 | Marketplace-Ready Catalog | Completed | `core/loader.lua` (**Catalog** tab: search, category/game filters, favorites, enable/disable) |
-| Phase 13 | Developer Docs & Automated Tests | Completed | `docs/QUICK_START.md`, `PLUGIN_DEVELOPMENT.md`, `PLUGIN_SCHEMA.md`, `TROUBLESHOOTING.md`, `tests/test_toolchain.py`, `tests/run_luau_tests.py` |
+| Phase 13 | Developer Docs & Automated Tests | Completed | `docs/QUICK_START.md`, `PLUGIN_DEVELOPMENT.md`, `PLUGIN_SCHEMA.md`, `TROUBLESHOOTING.md`, `tests/test_toolchain.py` (16 tests), `tests/run_luau_tests.py` (12 suites) |
+| Extension | Smart Script Analyzer, Auto UI Generator & Manual UI Editor | Completed | `tools/script_analyzer.py`, `core/smart_analyzer.lua`, `core/auto_ui.lua` (3-stage static analysis, safe non-execution, closure bridge, persistent Manual UI Editor tab) |

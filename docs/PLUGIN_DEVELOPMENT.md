@@ -102,8 +102,16 @@ All components are defined inside `Elements = { ... }` and support optional `Id`
 
 ---
 
-## 4. Adding a Text-Based Addon or Raw Lua Script
+## 4. Adding a Raw Lua Script (Smart Analyzer + Auto UI + Manual UI Editor)
 
+For simple scripts, you do **not** need to write a module table or metadata header. Just drop a plain `.lua` file into `features/universal/` or `features/games/<PlaceId>/`:
+
+1. **Stage 1 — Logic Detection (Safe Static Only):** `core/smart_analyzer.lua` and `tools/script_analyzer.py` statically inspect variables, functions, parameter flows into Roblox properties (`JumpPower`, `WalkSpeed`, `FieldOfView`, `ClockTime`, `Gravity`, etc.), loop/event guards (`if not active then return end`), and string mode comparisons (`if mode == "Normal" ... elseif mode == "Fast"`). **No code is ever executed during analysis.**
+2. **Stage 2 — Control Mapping:** Maps verified logic relationships to `Slider`, `Toggle`, `Button`, `Dropdown`, or `Input` with confidence scores and evidence. Non-control numbers (counters, retries) are ignored; ambiguous detections (e.g., an unused/print-only boolean) are flagged `uncertain = true`.
+3. **Stage 3 — Auto UI & Safe Execution:** Controls appear in the Sofwan.GG menu but **never auto-execute**; the first interaction displays an explicit confirmation dialog before activating a live closure bridge.
+4. **Manual UI Editor (`UI Editor` tab):** Rename any detected control, switch its type (`Slider`, `Toggle`, `Button`, `Dropdown`, `Input`, `Hidden`), adjust Slider `Min`/`Max`/`Step`/`Default` or Dropdown options, save overrides to `Config`, or reset to auto-detected defaults.
+
+### Text-Based Addons & Quick List
 - **Single URL (`features/external/my_hub.txt`):**
   ```text
   -- @name: My Hub
@@ -111,7 +119,6 @@ All components are defined inside `Elements = { ... }` and support optional `Id`
   -- @group: Hubs
   https://raw.githubusercontent.com/owner/repo/<40-char-commit-sha>/hub.lua
   ```
-- **Raw Lua / `loadstring` script:** Drop any `.lua` or `.txt` file into `features/external/`, `features/games/<PlaceId>/`, or `features/universal/`. The loader detects that it is not a table module and safely mounts it behind an explicit confirmation button without executing it at startup.
 - **Quick List (`features/external/quick_list.list`):** Add `Name = https://...` or `Name = https://... | PlaceId` under `[Section Name]`.
 
 ---

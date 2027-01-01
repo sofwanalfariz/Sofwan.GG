@@ -30,13 +30,20 @@ Nameless Admin = https://raw.githubusercontent.com/owner/repo/main/script.lua
 My Farm = https://example.com/farm.lua
 ```
 
-### Option B — Upload a Single URL or Raw Lua File
-Upload a file into:
-- `features/external/<my_script>.txt` — paste a URL or `loadstring(...)()` snippet.
-- `features/games/<PlaceId>/<my_script>.lua` — game-specific script (get the exact `PlaceId` from **Settings → Copy PlaceId / GameId**).
-- `features/universal/<my_feature>.lua` — runs across all games.
+### Option B — Upload a Raw Lua Script (Smart Auto UI — Zero Config!)
+Upload a raw `.lua` file directly into `features/universal/` or `features/games/<PlaceId>/` — **no module boilerplate or metadata required**:
+```lua
+-- features/universal/jump_power.lua
+local jump = 100
 
-No boilerplate required — filename becomes the display name and subfolder becomes the section.
+local function SetJump(value)
+    game.Players.LocalPlayer.Character
+        .Humanoid.JumpPower = value
+end
+```
+Sofwan.GG statically analyzes the script (without executing it), detects `JumpPower` (`Slider`, `0..300`, default `100`), renders it automatically in the **Movement** tab behind an explicit confirmation prompt, and lets you rename/adjust bounds/change control types anytime in the **UI Editor** tab.
+
+You can also upload a single URL `.txt` file into `features/external/<my_script>.txt`.
 
 ### Option C — Upload a Full SUPF UI Module (Single File)
 Upload `features/universal/auto_sprint.lua`:

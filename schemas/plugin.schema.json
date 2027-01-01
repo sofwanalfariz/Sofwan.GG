@@ -155,6 +155,9 @@
       "type": "array",
       "items": { "type": "object" }
     },
+    "autoUi": {
+      "type": "object"
+    },
     "updatedAt": {
       "type": "string",
       "minLength": 10

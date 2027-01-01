@@ -13,10 +13,12 @@ local CORE_FILES = {
     "core/security.lua",
     "core/cache.lua",
     "core/analyzer.lua",
+    "core/smart_analyzer.lua",
     "core/discovery.lua",
     "core/dependency.lua",
     "core/updater.lua",
     "core/ui_adapter.lua",
+    "core/auto_ui.lua",
     "core/loader.lua",
 }
 
@@ -570,10 +572,12 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
     local Security = execCore("core/security.lua")
     local Cache = execCore("core/cache.lua")
     local Analyzer = execCore("core/analyzer.lua")
+    local SmartAnalyzer = execCore("core/smart_analyzer.lua")
     local Discovery = execCore("core/discovery.lua")
     local Dependency = execCore("core/dependency.lua")
     local Updater = execCore("core/updater.lua")
     local UIAdapter = execCore("core/ui_adapter.lua")
+    local AutoUI = execCore("core/auto_ui.lua")
     local Loader = execCore("core/loader.lua")
 
     local rootMaid = Maid.new()
@@ -583,6 +587,7 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
     local security = Security.new({ Logger = logger })
     local localCache = Cache.new({ Logger = logger, Security = security })
     local analyzer = Analyzer.new({ Logger = logger })
+    local smartAnalyzer = SmartAnalyzer.new({ Logger = logger })
     local discovery = Discovery.new({
         Logger = logger,
         Cache = localCache,
@@ -647,6 +652,14 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
         HttpGet = httpGetWithRetry,
     })
 
+    local autoUI = AutoUI.new({
+        Logger = logger,
+        Config = config,
+        Security = security,
+        UI = ui,
+        SmartAnalyzer = smartAnalyzer,
+    })
+
     if isSuperseded() then
         pcall(function() ui:Destroy() end)
         return
@@ -660,10 +673,12 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
     instance.Security = security
     instance.Cache = localCache
     instance.Analyzer = analyzer
+    instance.SmartAnalyzer = smartAnalyzer
     instance.Discovery = discovery
     instance.Dependency = dependency
     instance.Updater = updater
     instance.UI = ui
+    instance.AutoUI = autoUI
 
     env.__MODULAR_UI_INSTANCE = instance
     _G.__MODULAR_UI_INSTANCE = instance
@@ -689,10 +704,12 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
         Security = security,
         Cache = localCache,
         Analyzer = analyzer,
+        SmartAnalyzer = smartAnalyzer,
         Discovery = discovery,
         Dependency = dependency,
         Updater = updater,
         UI = ui,
+        AutoUI = autoUI,
         UnloadCallback = cleanupInstance,
         ReloadCallback = function()
             if isReloading then

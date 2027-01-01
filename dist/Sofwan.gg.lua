@@ -13,11 +13,13 @@ do
             { id = "Core.Security", path = "core/security.lua", version = "2.0.0", sha256 = "e90bc2a1e226df8ed264e879f011cac7ef9faee73100df874e602cc78ee43259", scope = "core" },
             { id = "Core.Cache", path = "core/cache.lua", version = "2.0.0", sha256 = "752d4ff62073bad1b98f604e1d062e2764e552aed35f15634ef656812207b97c", scope = "core" },
             { id = "Core.Analyzer", path = "core/analyzer.lua", version = "2.0.0", sha256 = "b5f7120b90d0dafc182a7a0c4525436451d3657e395c4d5d2a659458179aaa70", scope = "core" },
+            { id = "Core.SmartAnalyzer", path = "core/smart_analyzer.lua", version = "2.0.0", sha256 = "ebb6cb1ea985a9e9c0ff9dc3afaca0769dc1447d054b36ea1ab094b612eca3be", scope = "core" },
             { id = "Core.Discovery", path = "core/discovery.lua", version = "2.0.0", sha256 = "6d6c1210a480d3fae1833a430d4781b0d2b7be15eb145b672885b058624941fc", scope = "core" },
-            { id = "Core.Dependency", path = "core/dependency.lua", version = "2.0.0", sha256 = "525879a954cedb9b23b64f73f9af6a7327ada8a5fe8ad953b746ab97a8640460", scope = "core" },
+            { id = "Core.Dependency", path = "core/dependency.lua", version = "2.0.0", sha256 = "2a7b4385b1a546a37afbef41a54bab0bf907cfdb4501520b4bf3d5eac335bd25", scope = "core" },
             { id = "Core.Updater", path = "core/updater.lua", version = "2.0.0", sha256 = "13ec42a787a8f46382451949f8fa39504fdc222c16ebd32cef1bda16ed72faaa", scope = "core" },
             { id = "Core.UI", path = "core/ui_adapter.lua", version = "2.0.0", sha256 = "393ca77f03c737bd0dfc525b60ff997ee9c066b82786e12eee99fbcfc7d1e456", scope = "ui" },
-            { id = "Core.Loader", path = "core/loader.lua", version = "2.0.0", sha256 = "a685475eb3554f11488a4cb63e954cfb8a67730781475e83cc043d4e6b7e4922", scope = "core" },
+            { id = "Core.AutoUI", path = "core/auto_ui.lua", version = "2.0.0", sha256 = "cd7425b719bd4ad0be00bdbd785e54eb5cbc9d7b09ce0427ac4930ef18915a4e", scope = "ui" },
+            { id = "Core.Loader", path = "core/loader.lua", version = "2.0.0", sha256 = "1c2efa0f30f7cd0b7ef5b34833a1686ecdbc0ecfd5c5450a07568701fd445142", scope = "core" },
         },
         plugins = {
             { id = "external.ak_admin", name = "AK Admin", description = "", category = "Admin", version = "1.0.0", author = "Sofwan.GG", type = "external_url", sourceBucket = "external", path = "features/external/ak_admin.txt", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec", "http" }, tags = { "admin", "external", "external_url" }, enabled = true, pinned = false, validationStatus = "published", sha256 = "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f" },
@@ -2235,6 +2237,974 @@ end
 
 return Analyzer
 ]=]
+    BUNDLE_MODULES["core/smart_analyzer.lua"] = [=[
+local SmartAnalyzer = {}
+SmartAnalyzer.__index = SmartAnalyzer
+
+local NUMERIC_PROPERTY_SPECS = {
+    jumppower = { label = "Jump Power", min = 0, max = 300, step = 1, default = 50 },
+    jumpheight = { label = "Jump Height", min = 0, max = 100, step = 0.5, default = 7.2 },
+    walkspeed = { label = "Walk Speed", min = 0, max = 300, step = 1, default = 16 },
+    fieldofview = { label = "Field of View", min = 30, max = 120, step = 1, default = 70 },
+    gravity = { label = "Gravity", min = 0, max = 400, step = 1, default = 196.2 },
+    clocktime = { label = "Clock Time", min = 0, max = 24, step = 0.5, default = 12 },
+    brightness = { label = "Brightness", min = 0, max = 10, step = 0.1, default = 2 },
+    fogend = { label = "Fog End", min = 100, max = 100000, step = 500, default = 100000 },
+    fogstart = { label = "Fog Start", min = 0, max = 50000, step = 100, default = 0 },
+    hipheight = { label = "Hip Height", min = 0, max = 50, step = 0.5, default = 0 },
+    transparency = { label = "Transparency", min = 0, max = 1, step = 0.05, default = 0 },
+    maxslopeangle = { label = "Max Slope Angle", min = 0, max = 89, step = 1, default = 89 },
+}
+
+local BOOL_PROPERTIES = {
+    cancollide = true,
+    anchored = true,
+    globalshadows = true,
+    autojumpenabled = true,
+}
+
+local CONTROL_NAME_BOUNDS = {
+    { key = "jumppower", label = "Jump Power", min = 0, max = 300, step = 1 },
+    { key = "jumpheight", label = "Jump Height", min = 0, max = 100, step = 0.5 },
+    { key = "jump", label = "Jump Power", min = 0, max = 300, step = 1 },
+    { key = "walkspeed", label = "Walk Speed", min = 0, max = 300, step = 1 },
+    { key = "flyspeed", label = "Fly Speed", min = 10, max = 300, step = 1 },
+    { key = "speed", label = "Speed", min = 0, max = 300, step = 1 },
+    { key = "fov", label = "Field of View", min = 30, max = 120, step = 1 },
+    { key = "gravity", label = "Gravity", min = 0, max = 400, step = 1 },
+    { key = "delay", label = "Delay", min = 0.05, max = 10, step = 0.05 },
+    { key = "interval", label = "Interval", min = 0.05, max = 10, step = 0.05 },
+    { key = "range", label = "Range", min = 5, max = 500, step = 5 },
+    { key = "distance", label = "Distance", min = 5, max = 500, step = 5 },
+    { key = "radius", label = "Radius", min = 5, max = 300, step = 5 },
+    { key = "multiplier", label = "Multiplier", min = 0.5, max = 10, step = 0.1 },
+    { key = "scale", label = "Scale", min = 0.1, max = 5, step = 0.1 },
+    { key = "brightness", label = "Brightness", min = 0, max = 10, step = 0.1 },
+}
+
+local INTERNAL_CONST_NAMES = {
+    i = true, j = true, k = true, n = true, idx = true, index = true, count = true,
+    len = true, length = true, tries = true, retries = true, maxretries = true,
+    max_retries = true, attempt = true, attempts = true, version = true, ver = true,
+    status = true, code = true, err = true, ok = true, res = true, result = true,
+    pos = true, offset = true, size = true, cap = true, limit = true, pi = true,
+    dt = true, tick = true, last = true, prev = true, curr = true, current = true,
+    temp = true, tmp = true,
+}
+
+local HELPER_FN_PREFIXES = {
+    "get", "find", "is", "has", "check", "calc", "compute", "format",
+    "parse", "trim", "split", "clamp", "lerp", "round", "log", "warn",
+    "debug", "helper", "util", "internal", "encode", "decode",
+}
+
+local ACTION_BODY_SIGNALS = {
+    "Humanoid", "HumanoidRootPart", "Character", "CFrame", "Velocity",
+    "AssemblyLinearVelocity", "BodyVelocity", "BodyGyro", "LinearVelocity",
+    "CanCollide", "Lighting", "Workspace", "Teleport", "Camera",
+    "FireServer", "InvokeServer", "ChangeState", "Jump", "VirtualUser",
+    "RunService", "UserInputService", "StarterGui",
+}
+
+local EVENT_LOOP_SIGNALS = {
+    "RenderStepped", "Heartbeat", "Stepped", "JumpRequest",
+    "CharacterAdded", "InputBegan", "Idled", "while ", "repeat",
+}
+
+local TEXT_INPUT_KEYWORDS = {
+    "target", "player", "name", "key", "text", "msg", "message",
+    "query", "search", "item", "weapon", "quest",
+}
+
+local function trim(s)
+    return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function escapePat(s)
+    return (tostring(s or ""):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"))
+end
+
+local function slugify(raw)
+    local s = string.lower(tostring(raw or "")):gsub("[^a-z0-9]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+    return s ~= "" and s or "ctrl"
+end
+
+local function prettifyLabel(raw)
+    local s = tostring(raw or "")
+    local prefixes = { "^[Ss][Ee][Tt]_?", "^[Tt][Oo][Gg][Gg][Ll][Ee]_?", "^[Uu][Pp][Dd][Aa][Tt][Ee]_?", "^[Cc][Hh][Aa][Nn][Gg][Ee]_?", "^[Aa][Pp][Pp][Ll][Yy]_?" }
+    for _, pref in ipairs(prefixes) do
+        local stripped = s:gsub(pref, "")
+        if stripped ~= "" and stripped ~= s then
+            s = stripped
+            break
+        end
+    end
+    s = s:gsub("([a-z0-9])([A-Z])", "%1 %2")
+    s = s:gsub("[_%-]+", " ")
+    s = trim(s)
+    if s == "" then
+        s = trim(tostring(raw or "Control"):gsub("[_%-]+", " "))
+    end
+    s = s:gsub("(%a)([%w']*)", function(a, b)
+        return string.upper(a) .. b
+    end)
+    return s ~= "" and s or "Control"
+end
+
+local function stripCommentsPreserveStrings(src)
+    local text = tostring(src or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    local out = {}
+    local i = 1
+    local n = #text
+
+    while i <= n do
+        local ch = text:sub(i, i)
+        if ch == "-" and i + 1 <= n and text:sub(i + 1, i + 1) == "-" then
+            if i + 2 <= n and text:sub(i + 2, i + 2) == "[" then
+                local j = i + 3
+                while j <= n and text:sub(j, j) == "=" do
+                    j = j + 1
+                end
+                if j <= n and text:sub(j, j) == "[" then
+                    local closeTok = "]" .. string.rep("=", j - i - 3) .. "]"
+                    local closeStart = text:find(closeTok, j + 1, true)
+                    if not closeStart then
+                        break
+                    end
+                    local seg = text:sub(i, closeStart + #closeTok - 1)
+                    local _, nlCount = seg:gsub("\n", "")
+                    if nlCount > 0 then
+                        table.insert(out, string.rep("\n", nlCount))
+                    end
+                    i = closeStart + #closeTok
+                else
+                    local nl = text:find("\n", i + 2, true)
+                    if not nl then break end
+                    i = nl
+                end
+            else
+                local nl = text:find("\n", i + 2, true)
+                if not nl then break end
+                i = nl
+            end
+        elseif ch == '"' or ch == "'" then
+            local q = ch
+            local startIdx = i
+            i = i + 1
+            while i <= n do
+                local c = text:sub(i, i)
+                if c == "\\" then
+                    i = i + 2
+                elseif c == q then
+                    i = i + 1
+                    break
+                else
+                    i = i + 1
+                end
+            end
+            table.insert(out, text:sub(startIdx, i - 1))
+        else
+            table.insert(out, ch)
+            i = i + 1
+        end
+    end
+    return table.concat(out)
+end
+
+local function parseLiteral(rawVal)
+    local t = trim(rawVal)
+    if t == "true" then return "boolean", true end
+    if t == "false" then return "boolean", false end
+    local dq = t:match('^"(.-)"$')
+    if dq ~= nil then return "string", dq end
+    local sq = t:match("^'(.-)'$")
+    if sq ~= nil then return "string", sq end
+    local num = tonumber(t)
+    if num ~= nil then return "number", num end
+    return nil, nil
+end
+
+local function containsAny(haystack, needles)
+    for _, needle in ipairs(needles) do
+        if haystack:find(needle, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+local function countWordUses(code, ident)
+    local pat = "%f[%w_]" .. escapePat(ident) .. "%f[^%w_]"
+    local count = 0
+    for _ in code:gmatch(pat) do
+        count = count + 1
+    end
+    return count
+end
+
+local function hasWord(code, ident)
+    return code:find("%f[%w_]" .. escapePat(ident) .. "%f[^%w_]") ~= nil
+end
+
+local function findClampBounds(code, ident)
+    local pat = "math%.clamp%s*%(%s*" .. escapePat(ident) .. "%s*,%s*(%-?%d+%.?%d*)%s*,%s*(%-?%d+%.?%d*)"
+    local loStr, hiStr = code:match(pat)
+    if not loStr then
+        pat = "math%.clamp%s*%(%s*tonumber%s*%(%s*" .. escapePat(ident) .. "%s*%)%s*,%s*(%-?%d+%.?%d*)%s*,%s*(%-?%d+%.?%d*)"
+        loStr, hiStr = code:match(pat)
+    end
+    local lo, hi = tonumber(loStr), tonumber(hiStr)
+    if lo and hi and hi > lo then
+        return lo, hi
+    end
+    return nil, nil
+end
+
+local function extractModeOptions(code, varRef)
+    local opts = {}
+    local seen = {}
+    local esc = escapePat(varRef)
+    local patterns = {
+        "%f[%w_]" .. esc .. "%s*==%s*\"([^\"\n]+)\"",
+        "%f[%w_]" .. esc .. "%s*==%s*'([^'\n]+)'",
+        "\"([^\"\n]+)\"%s*==%s*" .. esc .. "%f[^%w_]",
+        "'([^'\n]+)'%s*==%s*" .. esc .. "%f[^%w_]",
+    }
+    for _, pat in ipairs(patterns) do
+        for opt in code:gmatch(pat) do
+            local clean = trim(opt)
+            if clean ~= "" and not seen[clean] then
+                seen[clean] = true
+                table.insert(opts, clean)
+            end
+        end
+    end
+    return opts
+end
+
+local function detectPropertySinks(code)
+    local sinks = {}
+    for prop, rhs in code:gmatch("%.([%a_][%w_]*)%s*=%s*([^\n;]+)") do
+        local low = string.lower(prop)
+        if NUMERIC_PROPERTY_SPECS[low] or BOOL_PROPERTIES[low] then
+            table.insert(sinks, {
+                property = prop,
+                propLow = low,
+                rhs = trim(rhs),
+            })
+        end
+    end
+    return sinks
+end
+
+local function extractFunctions(code)
+    local functions = {}
+    local lines = {}
+    local lineOffsets = {}
+    local cursor = 1
+    for line in (code .. "\n"):gmatch("(.-)\n") do
+        table.insert(lines, line)
+        table.insert(lineOffsets, cursor)
+        cursor = cursor + #line + 1
+    end
+
+    local headers = {}
+    for lineIdx, line in ipairs(lines) do
+        local loc, fname, params = line:match("^[ \t]*(local%s+)function%s+([%a_][%w_%.:]*)%s*%(([^)]*)%)")
+        if not fname then
+            fname, params = line:match("^[ \t]*function%s+([%a_][%w_%.:]*)%s*%(([^)]*)%)")
+            loc = nil
+        end
+        if not fname then
+            loc, fname, params = line:match("^[ \t]*(local%s+)([%a_][%w_%.]*)%s*=%s*function%s*%(([^)]*)%)")
+        end
+        if not fname then
+            fname, params = line:match("^[ \t]*([%a_][%w_%.]*)%s*=%s*function%s*%(([^)]*)%)")
+            loc = nil
+        end
+
+        if fname then
+            local headerStart = lineOffsets[lineIdx]
+            local headerEnd = headerStart + #line
+            table.insert(headers, {
+                name = fname,
+                isLocal = loc ~= nil,
+                paramsRaw = params or "",
+                startPos = headerStart,
+                headerEnd = headerEnd,
+                line = lineIdx,
+            })
+        end
+    end
+
+    for _, h in ipairs(headers) do
+        local params = {}
+        for p in h.paramsRaw:gmatch("[^,]+") do
+            local cleanP = trim(p:gsub(":.*$", ""))
+            if cleanP ~= "" and cleanP ~= "..." then
+                table.insert(params, cleanP)
+            end
+        end
+
+        local depth = 1
+        local pendingLoopDo = 0
+        local bodyEnd = #code
+        local pos = h.headerEnd
+        while pos <= #code do
+            local s, e, word = code:find("([%a_][%w_]*)", pos)
+            if not s then
+                break
+            end
+            local prevChar = s > 1 and code:sub(s - 1, s - 1) or " "
+            if prevChar ~= "." and prevChar ~= ":" then
+                if word == "for" or word == "while" then
+                    pendingLoopDo = pendingLoopDo + 1
+                    depth = depth + 1
+                elseif word == "do" then
+                    if pendingLoopDo > 0 then
+                        pendingLoopDo = pendingLoopDo - 1
+                    else
+                        depth = depth + 1
+                    end
+                elseif word == "function" or word == "repeat" then
+                    depth = depth + 1
+                elseif word == "if" then
+                    local before = trim(code:sub(math.max(1, s - 20), s - 1))
+                    local lastCh = before:sub(-1)
+                    local isExprIf = lastCh == "=" or lastCh == "(" or lastCh == "," or lastCh == "{"
+                        or before:match("return$") ~= nil or before:match("and$") ~= nil
+                        or before:match("or$") ~= nil or before:match("not$") ~= nil
+                    if not isExprIf then
+                        depth = depth + 1
+                    end
+                elseif word == "end" or word == "until" then
+                    depth = depth - 1
+                    if depth == 0 then
+                        bodyEnd = s - 1
+                        break
+                    end
+                end
+            end
+            pos = e + 1
+        end
+
+        local body = code:sub(h.headerEnd, bodyEnd)
+        table.insert(functions, {
+            name = h.name,
+            isLocal = h.isLocal,
+            params = params,
+            body = body,
+            startPos = h.startPos,
+            endPos = bodyEnd,
+            line = h.line,
+        })
+    end
+
+    return functions
+end
+
+local function extractTopLevelVars(code, functions)
+    local function inFunction(pos)
+        for _, f in ipairs(functions) do
+            if pos >= f.startPos and pos <= f.endPos then
+                return true
+            end
+        end
+        return false
+    end
+
+    local vars = {}
+    local seen = {}
+    local cursor = 1
+    local lineNo = 0
+
+    for line in (code .. "\n"):gmatch("(.-)\n") do
+        lineNo = lineNo + 1
+        local startPos = cursor
+        cursor = cursor + #line + 1
+
+        if not inFunction(startPos) then
+            local loc, vname, rawVal = line:match("^[ \t]*(local%s+)([%a_][%w_]*)%s*=%s*(.-)[ \t]*$")
+            if not vname then
+                vname, rawVal = line:match("^[ \t]*([%a_][%w_]*)%s*=%s*(.-)[ \t]*$")
+                loc = nil
+            end
+            if vname and rawVal then
+                local vtype, parsed = parseLiteral(rawVal)
+                if vtype and not seen[vname] then
+                    seen[vname] = true
+                    table.insert(vars, {
+                        name = vname,
+                        table = nil,
+                        ref = vname,
+                        isLocal = loc ~= nil,
+                        valueType = vtype,
+                        default = parsed,
+                        line = lineNo,
+                    })
+                end
+            end
+        end
+    end
+
+    local pos = 1
+    while pos <= #code do
+        local s, e, loc, tname, tbody = code:find("\n?[ \t]*(local%s*)([%a_][%w_]*)%s*=%s*{([^{}]*)}", pos)
+        if not s then
+            break
+        end
+        if not inFunction(s) and string.lower(tname) ~= "elements" then
+            for fname, fval in tbody:gmatch("([%a_][%w_]*)%s*=%s*([^,\n}]+)") do
+                local vtype, parsed = parseLiteral(fval)
+                local ref = tname .. "." .. fname
+                if vtype and not seen[ref] then
+                    seen[ref] = true
+                    table.insert(vars, {
+                        name = fname,
+                        table = tname,
+                        ref = ref,
+                        isLocal = trim(loc) == "local",
+                        valueType = vtype,
+                        default = parsed,
+                        line = 0,
+                    })
+                end
+            end
+        end
+        pos = e + 1
+    end
+
+    return vars
+end
+
+local function inferNumericBounds(varName, fnName, defaultVal, code)
+    local hay = string.lower(tostring(varName or "") .. " " .. tostring(fnName or ""))
+    for _, spec in ipairs(CONTROL_NAME_BOUNDS) do
+        if hay:find(spec.key, 1, true) then
+            local lo, hi = spec.min, spec.max
+            if defaultVal > hi then hi = math.max(hi, math.floor(defaultVal * 2)) end
+            if defaultVal < lo then lo = math.min(lo, defaultVal) end
+            return spec.label, lo, hi, spec.step, 0.76, { "semantic:" .. spec.key }
+        end
+    end
+    local lo, hi = findClampBounds(code, varName)
+    if lo and hi then
+        local step = (hi - lo) >= 10 and 1 or 0.1
+        return prettifyLabel(varName), lo, hi, step, 0.78, { "clamp:" .. tostring(lo) .. ".." .. tostring(hi) }
+    end
+    return nil
+end
+
+local function startsWithHelperPrefix(lowName)
+    for _, pref in ipairs(HELPER_FN_PREFIXES) do
+        if lowName:sub(1, #pref) == pref then
+            return true
+        end
+    end
+    return false
+end
+
+local function hasTopLevelReturnStatement(code, functions)
+    local function inFunction(pos)
+        for _, f in ipairs(functions) do
+            if pos >= f.startPos and pos <= f.endPos then
+                return true
+            end
+        end
+        return false
+    end
+    local pos = 1
+    while pos <= #code do
+        local s, e = code:find("%f[%w_]return%f[^%w_]", pos)
+        if not s then break end
+        if not inFunction(s) then
+            return true
+        end
+        pos = e + 1
+    end
+    return false
+end
+
+function SmartAnalyzer.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    return setmetatable({
+        _logger = deps.Logger,
+    }, SmartAnalyzer)
+end
+
+function SmartAnalyzer:DetectLogic(rawSource)
+    local code = stripCommentsPreserveStrings(rawSource)
+    local functions = extractFunctions(code)
+    local variables = extractTopLevelVars(code, functions)
+    local propertySinks = detectPropertySinks(code)
+    local hasTopReturn = hasTopLevelReturnStatement(code, functions)
+
+    return {
+        code = code,
+        functions = functions,
+        variables = variables,
+        propertySinks = propertySinks,
+        hasTopLevelReturn = hasTopReturn,
+    }
+end
+
+function SmartAnalyzer:MapControls(logic)
+    local code = logic.code
+    local functions = logic.functions
+    local variables = logic.variables
+    local allSinks = logic.propertySinks
+
+    local controls = {}
+    local consumedVars = {}
+    local consumedProps = {}
+
+    for _, fn in ipairs(functions) do
+        local fname = fn.name
+        local shortName = fname:match("([^%.:]+)$") or fname
+        local lowName = string.lower(shortName)
+        local body = fn.body
+        local params = fn.params
+        local fnSinks = detectPropertySinks(body)
+        local mapped = false
+
+        if #params == 1 then
+            local param = params[1]
+            local matchedProp = nil
+            for _, sink in ipairs(fnSinks) do
+                if hasWord(sink.rhs, param) then
+                    matchedProp = sink
+                    break
+                end
+            end
+
+            if matchedProp and NUMERIC_PROPERTY_SPECS[matchedProp.propLow] then
+                local spec = NUMERIC_PROPERTY_SPECS[matchedProp.propLow]
+                local lo, hi, step = spec.min, spec.max, spec.step
+                local cLo, cHi = findClampBounds(body, param)
+                if cLo and cHi then lo, hi = cLo, cHi end
+
+                local defaultVal = spec.default
+                local linkedVar = nil
+                local evidence = { "func:" .. shortName .. "(" .. param .. ")->" .. matchedProp.property }
+
+                for _, v in ipairs(variables) do
+                    if v.valueType == "number" then
+                        local vlow = string.lower(v.name)
+                        local callsWithVar = code:find("%f[%w_]" .. escapePat(shortName) .. "%s*%(%s*" .. escapePat(v.name) .. "%s*%)") ~= nil
+                        if matchedProp.propLow:find(vlow, 1, true)
+                            or vlow:find(matchedProp.propLow, 1, true)
+                            or lowName:find(vlow, 1, true)
+                            or callsWithVar then
+                            defaultVal = v.default
+                            linkedVar = v.ref
+                            consumedVars[v.ref] = true
+                            table.insert(evidence, "var:" .. v.ref .. "=" .. tostring(defaultVal))
+                            break
+                        end
+                    end
+                end
+
+                if defaultVal > hi then hi = math.max(hi, math.floor(defaultVal * 2)) end
+                if defaultVal < lo then lo = math.min(lo, defaultVal) end
+                consumedProps[matchedProp.propLow] = true
+
+                table.insert(controls, {
+                    id = slugify(spec.label),
+                    title = spec.label,
+                    type = "Slider",
+                    min = lo,
+                    max = hi,
+                    step = step,
+                    default = defaultVal,
+                    confidence = 0.95,
+                    uncertain = false,
+                    evidence = evidence,
+                    binding = {
+                        kind = "function_param",
+                        funcName = fname,
+                        varName = linkedVar,
+                        property = matchedProp.property,
+                    },
+                })
+                mapped = true
+            end
+
+            if not mapped then
+
+                for _, v in ipairs(variables) do
+                    local assignPat = "%f[%w_]" .. escapePat(v.ref) .. "%s*=%s*" .. escapePat(param) .. "%f[^%w_]"
+                    local assignNumPat = "%f[%w_]" .. escapePat(v.ref) .. "%s*=%s*tonumber%s*%(%s*" .. escapePat(param) .. "%s*%)"
+                    if body:find(assignPat) or body:find(assignNumPat) then
+                        if v.valueType == "number" then
+                            local label, lo, hi, step, conf, ev = inferNumericBounds(v.name, shortName, v.default, code)
+                            if label then
+                                consumedVars[v.ref] = true
+                                local fullEv = { "func:" .. shortName .. "(" .. param .. ")->" .. v.ref }
+                                for _, eItem in ipairs(ev) do table.insert(fullEv, eItem) end
+                                table.insert(controls, {
+                                    id = slugify(label),
+                                    title = label,
+                                    type = "Slider",
+                                    min = lo,
+                                    max = hi,
+                                    step = step,
+                                    default = v.default,
+                                    confidence = math.min(0.92, conf + 0.1),
+                                    uncertain = conf < 0.70,
+                                    evidence = fullEv,
+                                    binding = { kind = "function_param", funcName = fname, varName = v.ref },
+                                })
+                                mapped = true
+                            end
+                        elseif v.valueType == "boolean" then
+                            local label = prettifyLabel(shortName)
+                            consumedVars[v.ref] = true
+                            table.insert(controls, {
+                                id = slugify(label),
+                                title = label,
+                                type = "Toggle",
+                                default = v.default == true,
+                                confidence = 0.90,
+                                uncertain = false,
+                                evidence = { "func:" .. shortName .. "(" .. param .. ")->bool:" .. v.ref },
+                                binding = { kind = "function_param", funcName = fname, varName = v.ref },
+                            })
+                            mapped = true
+                        elseif v.valueType == "string" then
+                            local opts = extractModeOptions(code, v.ref)
+                            if #opts >= 2 then
+                                local hasDef = false
+                                for _, o in ipairs(opts) do
+                                    if o == v.default then hasDef = true break end
+                                end
+                                if v.default ~= "" and not hasDef then
+                                    table.insert(opts, 1, v.default)
+                                end
+                                local label = prettifyLabel(shortName)
+                                consumedVars[v.ref] = true
+                                table.insert(controls, {
+                                    id = slugify(label),
+                                    title = label,
+                                    type = "Dropdown",
+                                    options = opts,
+                                    default = v.default ~= "" and v.default or opts[1],
+                                    confidence = 0.92,
+                                    uncertain = false,
+                                    evidence = { "func:" .. shortName .. "(" .. param .. ")->mode:" .. v.ref },
+                                    binding = { kind = "function_param", funcName = fname, varName = v.ref },
+                                })
+                                mapped = true
+                            end
+                        end
+                        break
+                    end
+                end
+            end
+
+            if not mapped then
+                local hasBranchOnParam = body:find("%f[%w_]if%s+" .. escapePat(param) .. "%f[^%w_]") ~= nil
+                    or body:find("%f[%w_]if%s+not%s+" .. escapePat(param) .. "%f[^%w_]") ~= nil
+                if hasBranchOnParam and containsAny(body, ACTION_BODY_SIGNALS) then
+                    local label = prettifyLabel(shortName)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Toggle",
+                        default = false,
+                        confidence = 0.80,
+                        uncertain = false,
+                        evidence = { "func:" .. shortName .. "(" .. param .. ")->branch+action" },
+                        binding = { kind = "function_param", funcName = fname },
+                    })
+                end
+            end
+        elseif #params == 0 then
+            if not startsWithHelperPrefix(lowName) then
+                if containsAny(body, ACTION_BODY_SIGNALS) or #fnSinks > 0 then
+                    local label = prettifyLabel(shortName)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Button",
+                        confidence = 0.86,
+                        uncertain = false,
+                        evidence = { "func:" .. shortName .. "()->action" },
+                        binding = { kind = "function_call", funcName = fname },
+                    })
+                end
+            end
+        end
+    end
+
+    for _, v in ipairs(variables) do
+        local vref = v.ref
+        local vlow = string.lower(v.name)
+        if not consumedVars[vref] and not INTERNAL_CONST_NAMES[vlow] then
+            local uses = countWordUses(code, vref) - 1
+            if v.table then
+                local dotUses = countWordUses(code, v.name) - 1
+                if dotUses > uses then uses = dotUses end
+            end
+
+            if v.valueType == "boolean" then
+                local esc = escapePat(vref)
+                local gatesBranch = code:find("%f[%w_]if[^\n]*%f[%w_]" .. esc .. "%f[^%w_]") ~= nil
+                    or code:find("%f[%w_]elseif[^\n]*%f[%w_]" .. esc .. "%f[^%w_]") ~= nil
+                    or code:find("%f[%w_]while[^\n]*%f[%w_]" .. esc .. "%f[^%w_]") ~= nil
+                    or code:find("%f[%w_]until[^\n]*%f[%w_]" .. esc .. "%f[^%w_]") ~= nil
+                    or code:find("%f[%w_]not%s+" .. esc .. "%f[^%w_]") ~= nil
+                local hasLoopOrEvent = containsAny(code, EVENT_LOOP_SIGNALS)
+                local setsProp = false
+                for _, s in ipairs(allSinks) do
+                    if hasWord(s.rhs, vref) then setsProp = true break end
+                end
+
+                if gatesBranch or setsProp then
+                    local conf = (hasLoopOrEvent or setsProp) and 0.90 or 0.78
+                    local ev = { "var:" .. vref .. "=bool" }
+                    if gatesBranch then table.insert(ev, "logic:branch_or_loop_guard") end
+                    if setsProp then table.insert(ev, "logic:property_sink") end
+                    if hasLoopOrEvent then table.insert(ev, "logic:event_or_loop") end
+                    local label = prettifyLabel(v.name)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Toggle",
+                        default = v.default == true,
+                        confidence = conf,
+                        uncertain = conf < 0.70,
+                        evidence = ev,
+                        binding = { kind = "variable", varName = vref },
+                    })
+                elseif uses > 0 then
+
+                    local label = prettifyLabel(v.name)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Toggle",
+                        default = v.default == true,
+                        confidence = 0.40,
+                        uncertain = true,
+                        evidence = { "var:" .. vref .. "=bool", "uncertain:no_branch_or_loop_guard" },
+                        binding = { kind = "variable", varName = vref },
+                    })
+                end
+            elseif v.valueType == "number" then
+                local linkedProp = nil
+                for _, sink in ipairs(allSinks) do
+                    if NUMERIC_PROPERTY_SPECS[sink.propLow] and hasWord(sink.rhs, vref) then
+                        linkedProp = sink
+                        break
+                    end
+                end
+                local usedInWait = code:find("wait%s*%(%s*" .. escapePat(vref) .. "%f[^%w_]") ~= nil
+                local cLo, cHi = findClampBounds(code, vref)
+                local hasNameHint = false
+                for _, spec in ipairs(CONTROL_NAME_BOUNDS) do
+                    if vlow:find(spec.key, 1, true) then hasNameHint = true break end
+                end
+                local usedInRbx = uses > 0 and containsAny(code, ACTION_BODY_SIGNALS) and hasNameHint
+
+                if linkedProp and not consumedProps[linkedProp.propLow] then
+                    local spec = NUMERIC_PROPERTY_SPECS[linkedProp.propLow]
+                    local lo, hi, step = spec.min, spec.max, spec.step
+                    if cLo and cHi then lo, hi = cLo, cHi end
+                    local val = v.default
+                    if val > hi then hi = math.max(hi, math.floor(val * 2)) end
+                    if val < lo then lo = math.min(lo, val) end
+                    consumedProps[linkedProp.propLow] = true
+                    table.insert(controls, {
+                        id = slugify(spec.label),
+                        title = spec.label,
+                        type = "Slider",
+                        min = lo,
+                        max = hi,
+                        step = step,
+                        default = val,
+                        confidence = 0.93,
+                        uncertain = false,
+                        evidence = { "var:" .. vref .. "=" .. tostring(val), "logic:assigns->" .. linkedProp.property },
+                        binding = { kind = "variable", varName = vref, property = linkedProp.property },
+                    })
+                elseif usedInWait then
+                    local val = v.default
+                    local lo = cLo or 0.05
+                    local hi = cHi or math.max(5, val * 3)
+                    local label = prettifyLabel(v.name)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Slider",
+                        min = lo,
+                        max = hi,
+                        step = 0.05,
+                        default = val,
+                        confidence = 0.85,
+                        uncertain = false,
+                        evidence = { "var:" .. vref .. "=" .. tostring(val), "logic:wait_delay" },
+                        binding = { kind = "variable", varName = vref },
+                    })
+                elseif (cLo and cHi) or usedInRbx then
+                    local label, lo, hi, step, conf, ev = inferNumericBounds(v.name, v.name, v.default, code)
+                    if label then
+                        if cLo and cHi then
+                            lo, hi = cLo, cHi
+                            conf = math.max(conf, 0.85)
+                            table.insert(ev, "logic:clamp")
+                        end
+                        table.insert(ev, 1, "var:" .. vref .. "=" .. tostring(v.default))
+                        table.insert(controls, {
+                            id = slugify(label),
+                            title = label,
+                            type = "Slider",
+                            min = lo,
+                            max = hi,
+                            step = step,
+                            default = v.default,
+                            confidence = conf,
+                            uncertain = conf < 0.70,
+                            evidence = ev,
+                            binding = { kind = "variable", varName = vref },
+                        })
+                    end
+                end
+            elseif v.valueType == "string" then
+                local opts = extractModeOptions(code, vref)
+                if #opts >= 2 then
+                    local hasDef = false
+                    for _, o in ipairs(opts) do
+                        if o == v.default then hasDef = true break end
+                    end
+                    if v.default ~= "" and not hasDef then
+                        table.insert(opts, 1, v.default)
+                    end
+                    local label = prettifyLabel(v.name)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Dropdown",
+                        options = opts,
+                        default = v.default ~= "" and v.default or opts[1],
+                        confidence = 0.92,
+                        uncertain = false,
+                        evidence = { "var:" .. vref .. "='" .. tostring(v.default) .. "'", "logic:mode_comparisons" },
+                        binding = { kind = "variable", varName = vref },
+                    })
+                elseif uses > 0 and containsAny(vlow, TEXT_INPUT_KEYWORDS) then
+                    local label = prettifyLabel(v.name)
+                    table.insert(controls, {
+                        id = slugify(label),
+                        title = label,
+                        type = "Input",
+                        default = tostring(v.default),
+                        placeholder = "Enter " .. string.lower(label) .. "...",
+                        confidence = 0.74,
+                        uncertain = false,
+                        evidence = { "var:" .. vref .. "=string", "logic:text_param" },
+                        binding = { kind = "variable", varName = vref },
+                    })
+                end
+            end
+        end
+    end
+
+    for _, sink in ipairs(allSinks) do
+        if not consumedProps[sink.propLow] and NUMERIC_PROPERTY_SPECS[sink.propLow] then
+            local numVal = tonumber(sink.rhs)
+            if numVal then
+                local spec = NUMERIC_PROPERTY_SPECS[sink.propLow]
+                local lo, hi = spec.min, spec.max
+                if numVal > hi then hi = math.max(hi, math.floor(numVal * 2)) end
+                if numVal < lo then lo = math.min(lo, numVal) end
+                consumedProps[sink.propLow] = true
+                table.insert(controls, {
+                    id = slugify(spec.label),
+                    title = spec.label,
+                    type = "Slider",
+                    min = lo,
+                    max = hi,
+                    step = spec.step,
+                    default = numVal,
+                    confidence = 0.82,
+                    uncertain = false,
+                    evidence = { "logic:direct_property->" .. sink.property .. "=" .. tostring(numVal) },
+                    binding = { kind = "property", property = sink.property },
+                })
+            end
+        end
+    end
+
+    local seenIds = {}
+    for _, ctrl in ipairs(controls) do
+        local cid = ctrl.id
+        if seenIds[cid] then
+            local idx = 2
+            while seenIds[cid .. "_" .. tostring(idx)] do
+                idx = idx + 1
+            end
+            ctrl.id = cid .. "_" .. tostring(idx)
+        end
+        seenIds[ctrl.id] = true
+    end
+
+    return controls
+end
+
+function SmartAnalyzer:Analyze(rawSource)
+    local logic = self:DetectLogic(rawSource)
+    local controls = self:MapControls(logic)
+
+    local hasUncertain = false
+    local sumConf = 0
+    for _, c in ipairs(controls) do
+        if c.uncertain then hasUncertain = true end
+        sumConf = sumConf + (tonumber(c.confidence) or 0)
+    end
+    local avgConf = #controls > 0 and (math.floor((sumConf / #controls) * 100 + 0.5) / 100) or 0
+
+    local topLocals = {}
+    local seenLoc = {}
+    local configTables = {}
+    local seenTbl = {}
+    for _, v in ipairs(logic.variables) do
+        if v.isLocal and not v.table and not seenLoc[v.name] then
+            seenLoc[v.name] = true
+            table.insert(topLocals, v.name)
+        elseif v.table and not seenTbl[v.table] then
+            seenTbl[v.table] = true
+            table.insert(configTables, v.table)
+        end
+    end
+    local fnNames = {}
+    local seenFn = {}
+    for _, f in ipairs(logic.functions) do
+        if not f.name:find(".", 1, true) and not f.name:find(":", 1, true) and not seenFn[f.name] then
+            seenFn[f.name] = true
+            table.insert(fnNames, f.name)
+        end
+    end
+
+    return {
+        controls = controls,
+        hasUncertain = hasUncertain,
+        confidence = avgConf,
+        hasTopLevelReturn = logic.hasTopLevelReturn,
+        summary = {
+            variables = #logic.variables,
+            functions = #logic.functions,
+            propertySinks = #logic.propertySinks,
+        },
+        bindings = {
+            topLevelLocals = topLocals,
+            configTables = configTables,
+            functions = fnNames,
+        },
+    }
+end
+
+return SmartAnalyzer
+]=]
     BUNDLE_MODULES["core/discovery.lua"] = [=[
 local Discovery = {}
 Discovery.__index = Discovery
@@ -2626,10 +3596,12 @@ local CORE_PROVIDERS = {
     ["Core.Security"] = "2.0.0",
     ["Core.Cache"] = "2.0.0",
     ["Core.Analyzer"] = "2.0.0",
+    ["Core.SmartAnalyzer"] = "2.0.0",
     ["Core.Discovery"] = "2.0.0",
     ["Core.Dependency"] = "2.0.0",
     ["Core.Updater"] = "2.0.0",
     ["Core.UI"] = "2.0.0",
+    ["Core.AutoUI"] = "2.0.0",
     ["Core.Loader"] = "2.0.0",
 }
 
@@ -4289,6 +5261,787 @@ end
 
 return UIAdapter
 ]=]
+    BUNDLE_MODULES["core/auto_ui.lua"] = [=[
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+
+local AutoUI = {}
+AutoUI.__index = AutoUI
+
+local OVERRIDE_CONFIG_KEY = "SofwanGG::AutoUIOverrides"
+local CONTROL_TYPES = { "Slider", "Toggle", "Button", "Dropdown", "Input", "Hidden" }
+
+local function trim(s)
+    return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function isSafeIdentifier(name)
+    return type(name) == "string" and name:match("^[%a_][%w_]*$") ~= nil
+end
+
+local function splitCsv(raw)
+    local out = {}
+    local seen = {}
+    for part in tostring(raw or ""):gmatch("[^,]+") do
+        local t = trim(part)
+        if t ~= "" and not seen[t] then
+            seen[t] = true
+            table.insert(out, t)
+        end
+    end
+    return out
+end
+
+local function cloneControl(ctrl)
+    local copy = {}
+    for k, v in pairs(ctrl) do
+        if type(v) == "table" then
+            local sub = {}
+            for sk, sv in pairs(v) do
+                sub[sk] = sv
+            end
+            copy[k] = sub
+        else
+            copy[k] = v
+        end
+    end
+    return copy
+end
+
+local function applyDirectRobloxProperty(propName, value)
+    local low = string.lower(tostring(propName or ""))
+    if low == "jumppower" or low == "jumpheight" or low == "walkspeed" or low == "hipheight" or low == "maxslopeangle" or low == "autojumpenabled" then
+        local lp = Players.LocalPlayer
+        local char = lp and lp.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            return pcall(function() hum[propName] = value end)
+        end
+        return false
+    end
+    if low == "clocktime" or low == "brightness" or low == "fogend" or low == "fogstart" or low == "globalshadows" then
+        return pcall(function() Lighting[propName] = value end)
+    end
+    if low == "gravity" then
+        return pcall(function() workspace.Gravity = value end)
+    end
+    if low == "fieldofview" then
+        return pcall(function()
+            if workspace.CurrentCamera then
+                workspace.CurrentCamera.FieldOfView = value
+            end
+        end)
+    end
+    return false
+end
+
+function AutoUI.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    return setmetatable({
+        _logger = deps.Logger,
+        _config = deps.Config,
+        _security = deps.Security,
+        _ui = deps.UI,
+        _smartAnalyzer = deps.SmartAnalyzer,
+        _scripts = {},
+        _scriptOrder = {},
+        _runtimes = {},
+        _editorState = {
+            scriptId = nil,
+            controlId = nil,
+            draftTitle = "",
+            draftType = "Slider",
+            draftMin = "",
+            draftMax = "",
+            draftStep = "",
+            draftDefault = "",
+            draftOptions = "",
+        },
+        _editorRefs = {},
+    }, AutoUI)
+end
+
+function AutoUI:_getAllOverrides()
+    if not self._config then
+        return {}
+    end
+    local saved = self._config:Get(OVERRIDE_CONFIG_KEY, {})
+    return type(saved) == "table" and saved or {}
+end
+
+function AutoUI:_saveAllOverrides(allOverrides)
+    if not self._config then
+        return false
+    end
+    self._config:Set(OVERRIDE_CONFIG_KEY, allOverrides)
+    return self._config:Save()
+end
+
+function AutoUI:GetScriptOverrides(pluginId)
+    local all = self:_getAllOverrides()
+    local ov = all[tostring(pluginId or "")]
+    return type(ov) == "table" and ov or {}
+end
+
+function AutoUI:SaveControlOverride(pluginId, controlId, patch)
+    if not pluginId or not controlId or type(patch) ~= "table" then
+        return false
+    end
+    local all = self:_getAllOverrides()
+    local key = tostring(pluginId)
+    local cid = tostring(controlId)
+    all[key] = type(all[key]) == "table" and all[key] or {}
+    local cur = type(all[key][cid]) == "table" and all[key][cid] or {}
+    for k, v in pairs(patch) do
+        cur[k] = v
+    end
+    all[key][cid] = cur
+    return self:_saveAllOverrides(all)
+end
+
+function AutoUI:ResetOverrides(pluginId)
+    local all = self:_getAllOverrides()
+    all[tostring(pluginId or "")] = nil
+    return self:_saveAllOverrides(all)
+end
+
+function AutoUI:GetEffectiveControls(pluginId, includeHidden)
+    local rec = self._scripts[tostring(pluginId or "")]
+    if not rec or type(rec.analysis) ~= "table" then
+        return {}
+    end
+    local overrides = self:GetScriptOverrides(pluginId)
+    local out = {}
+    for _, baseCtrl in ipairs(rec.analysis.controls or {}) do
+        local merged = cloneControl(baseCtrl)
+        local ov = overrides[merged.id]
+        if type(ov) == "table" then
+            if type(ov.title) == "string" and ov.title ~= "" then merged.title = ov.title end
+            if type(ov.type) == "string" and ov.type ~= "" then merged.type = ov.type end
+            if tonumber(ov.min) ~= nil then merged.min = tonumber(ov.min) end
+            if tonumber(ov.max) ~= nil then merged.max = tonumber(ov.max) end
+            if tonumber(ov.step) ~= nil and tonumber(ov.step) > 0 then merged.step = tonumber(ov.step) end
+            if ov.default ~= nil then merged.default = ov.default end
+            if type(ov.options) == "table" and #ov.options > 0 then merged.options = ov.options end
+            merged.overridden = true
+            merged.uncertain = false
+        end
+        if includeHidden or merged.type ~= "Hidden" then
+            table.insert(out, merged)
+        end
+    end
+    return out
+end
+
+function AutoUI:RegisterScript(spec)
+    local pluginId = tostring(spec.pluginId or spec.title or "script")
+    local analysis = spec.analysis
+    if not analysis and self._smartAnalyzer and type(spec.source) == "string" then
+        analysis = self._smartAnalyzer:Analyze(spec.source)
+    end
+    analysis = analysis or { controls = {}, hasUncertain = false, confidence = 0, bindings = {}, summary = {} }
+
+    if not self._scripts[pluginId] then
+        table.insert(self._scriptOrder, pluginId)
+    end
+    self._scripts[pluginId] = {
+        pluginId = pluginId,
+        title = tostring(spec.title or pluginId),
+        source = tostring(spec.source or ""),
+        validationStatus = tostring(spec.validationStatus or "published"),
+        isPinned = spec.isPinned,
+        analysis = analysis,
+    }
+    return analysis
+end
+
+function AutoUI:BuildExecutionBridge(cleanSource, analysis)
+    if type(analysis) ~= "table" or analysis.hasTopLevelReturn == true then
+        return cleanSource, false
+    end
+
+    local bindings = type(analysis.bindings) == "table" and analysis.bindings or {}
+    local localsList = bindings.topLevelLocals or {}
+    local tablesList = bindings.configTables or {}
+    local fnsList = bindings.functions or {}
+
+    if #localsList == 0 and #tablesList == 0 and #fnsList == 0 then
+        return cleanSource, false
+    end
+
+    local lines = { cleanSource, "", "return {" }
+
+    table.insert(lines, "    __set = function(__k, __v)")
+    for _, vname in ipairs(localsList) do
+        if isSafeIdentifier(vname) then
+            table.insert(lines, string.format('        if __k == "%s" then %s = __v; return true end', vname, vname))
+        end
+    end
+    table.insert(lines, "        return false")
+    table.insert(lines, "    end,")
+
+    table.insert(lines, "    __get = function(__k)")
+    for _, vname in ipairs(localsList) do
+        if isSafeIdentifier(vname) then
+            table.insert(lines, string.format('        if __k == "%s" then return %s end', vname, vname))
+        end
+    end
+    table.insert(lines, "        return nil")
+    table.insert(lines, "    end,")
+
+    table.insert(lines, "    __tables = {")
+    for _, tname in ipairs(tablesList) do
+        if isSafeIdentifier(tname) then
+            table.insert(lines, string.format('        ["%s"] = %s,', tname, tname))
+        end
+    end
+    table.insert(lines, "    },")
+
+    table.insert(lines, "    __fns = {")
+    for _, fname in ipairs(fnsList) do
+        if isSafeIdentifier(fname) then
+            table.insert(lines, string.format('        ["%s"] = %s,', fname, fname))
+        end
+    end
+    table.insert(lines, "    },")
+    table.insert(lines, "}")
+
+    return table.concat(lines, "\n"), true
+end
+
+function AutoUI:ActivateScript(pluginId)
+    local rec = self._scripts[tostring(pluginId or "")]
+    if not rec then
+        return nil, "Script not registered"
+    end
+    local existing = self._runtimes[rec.pluginId]
+    if existing and existing.armed then
+        return existing, nil
+    end
+
+    local bridgedSource, hasBridge = self:BuildExecutionBridge(rec.source, rec.analysis)
+    local fn, compileErr = loadstring(bridgedSource, "@" .. rec.title)
+    if not fn and hasBridge then
+
+        hasBridge = false
+        fn, compileErr = loadstring(rec.source, "@" .. rec.title)
+    end
+    if not fn then
+        if self._logger then
+            self._logger:Error(rec.title, "Compile error: " .. tostring(compileErr))
+        end
+        return nil, "Compile error: " .. tostring(compileErr)
+    end
+
+    local okExec, bridgeResult = xpcall(fn, debug.traceback)
+    if not okExec then
+        if self._logger then
+            self._logger:Error(rec.title, "Runtime error: " .. tostring(bridgeResult))
+        end
+        return nil, "Runtime error: " .. tostring(bridgeResult)
+    end
+
+    local rt = {
+        armed = true,
+        bridge = (hasBridge and type(bridgeResult) == "table") and bridgeResult or nil,
+        title = rec.title,
+    }
+    self._runtimes[rec.pluginId] = rt
+    if self._logger then
+        self._logger:Info(rec.title, "Activated Auto-UI script.")
+    end
+    return rt, nil
+end
+
+function AutoUI:DispatchControl(pluginId, ctrlDef, value)
+    local rt = self._runtimes[tostring(pluginId or "")]
+    if not rt or not rt.armed then
+        return false, "Script not activated"
+    end
+
+    local binding = type(ctrlDef.binding) == "table" and ctrlDef.binding or {}
+    local bridge = rt.bridge
+    local handled = false
+
+    if type(binding.varName) == "string" and binding.varName ~= "" then
+        local tblName, fieldName = binding.varName:match("^([%a_][%w_]*)%.([%a_][%w_]*)$")
+        if tblName and fieldName then
+            if bridge and type(bridge.__tables) == "table" and type(bridge.__tables[tblName]) == "table" then
+                bridge.__tables[tblName][fieldName] = value
+                handled = true
+            elseif type(_G[tblName]) == "table" then
+                _G[tblName][fieldName] = value
+                handled = true
+            end
+        else
+            if bridge and type(bridge.__set) == "function" then
+                local okSet, didSet = pcall(bridge.__set, binding.varName, value)
+                if okSet and didSet then
+                    handled = true
+                end
+            end
+            if not handled and _G[binding.varName] ~= nil then
+                _G[binding.varName] = value
+                handled = true
+            end
+        end
+    end
+
+    if type(binding.funcName) == "string" and binding.funcName ~= "" then
+        local targetFn = bridge and type(bridge.__fns) == "table" and bridge.__fns[binding.funcName] or _G[binding.funcName]
+        if type(targetFn) == "function" then
+            local okCall, err
+            if binding.kind == "function_call" or ctrlDef.type == "Button" then
+                okCall, err = xpcall(targetFn, debug.traceback)
+            else
+                okCall, err = xpcall(function() targetFn(value) end, debug.traceback)
+            end
+            if not okCall then
+                if self._logger then
+                    self._logger:Error(rt.title, "Control error (" .. tostring(ctrlDef.title) .. "): " .. tostring(err))
+                end
+                return false, tostring(err)
+            end
+            handled = true
+        end
+    end
+
+    if (not handled) and type(binding.property) == "string" and binding.property ~= "" then
+        handled = applyDirectRobloxProperty(binding.property, value)
+    end
+
+    return handled, nil
+end
+
+function AutoUI:MountScript(sectionObj, spec, ctx)
+    if not self._ui or not sectionObj then
+        return false
+    end
+    local analysis = self:RegisterScript(spec)
+    local pluginId = tostring(spec.pluginId or spec.title or "script")
+    local title = tostring(spec.title or pluginId)
+    local controls = self:GetEffectiveControls(pluginId, false)
+
+    if #controls == 0 then
+        return false
+    end
+
+    local warnText
+    if tostring(spec.validationStatus or "") == "unvalidated" then
+        warnText = "Newly discovered (unvalidated) - review before running."
+    elseif spec.isPinned == false then
+        warnText = "Auto-UI Script (dynamic) - tidak bisa di-unload."
+    else
+        warnText = "Auto-UI Script - confirm before executing."
+    end
+
+    local function ensureArmedAndRun(onReady)
+        local rt = self._runtimes[pluginId]
+        if rt and rt.armed then
+            onReady()
+            return
+        end
+        self._ui:Confirm({
+            Icon = "shield-alert",
+            Title = "Run " .. title .. "?",
+            Content = warnText,
+            ConfirmText = "Run",
+            CancelText = "Cancel",
+            OnConfirm = function()
+                local activated, err = self:ActivateScript(pluginId)
+                if not activated then
+                    self._ui:Notify("Script Error", title .. ": " .. tostring(err or "failed"), 4)
+                    return
+                end
+                self._ui:Notify("Sofwan.gg", title .. " activated.", 2.5)
+                onReady()
+            end,
+        })
+    end
+
+    if analysis.hasUncertain then
+        self._ui:AddElement(sectionObj, {
+            Type = "Paragraph",
+            Id = "autoui_warn_" .. pluginId,
+            Title = title .. " (Auto UI)",
+            Content = "Uncertain detection - customize in UI Editor tab.",
+        }, ctx)
+    end
+
+    for _, ctrl in ipairs(controls) do
+        local ctrlDef = ctrl
+        local elId = "autoui_" .. pluginId .. "_" .. tostring(ctrlDef.id)
+        local desc = ctrlDef.uncertain and "Uncertain - edit in UI Editor" or nil
+
+        if ctrlDef.type == "Slider" then
+            self._ui:AddElement(sectionObj, {
+                Type = "Slider",
+                Id = elId,
+                Title = ctrlDef.title,
+                Desc = desc,
+                Min = tonumber(ctrlDef.min) or 0,
+                Max = tonumber(ctrlDef.max) or 100,
+                Step = tonumber(ctrlDef.step) or 1,
+                Default = tonumber(ctrlDef.default) or tonumber(ctrlDef.min) or 0,
+                Save = false,
+                RunOnLoad = false,
+                Callback = function(val)
+                    ensureArmedAndRun(function()
+                        self:DispatchControl(pluginId, ctrlDef, val)
+                    end)
+                end,
+            }, ctx)
+        elseif ctrlDef.type == "Toggle" then
+            self._ui:AddElement(sectionObj, {
+                Type = "Toggle",
+                Id = elId,
+                Title = ctrlDef.title,
+                Desc = desc,
+                Default = false,
+                Save = false,
+                RunOnLoad = false,
+                Callback = function(enabled)
+                    if not enabled and not (self._runtimes[pluginId] and self._runtimes[pluginId].armed) then
+                        return
+                    end
+                    ensureArmedAndRun(function()
+                        self:DispatchControl(pluginId, ctrlDef, enabled == true)
+                    end)
+                end,
+            }, ctx)
+        elseif ctrlDef.type == "Dropdown" then
+            local opts = (type(ctrlDef.options) == "table" and #ctrlDef.options > 0) and ctrlDef.options or { tostring(ctrlDef.default or "Default") }
+            self._ui:AddElement(sectionObj, {
+                Type = "Dropdown",
+                Id = elId,
+                Title = ctrlDef.title,
+                Desc = desc,
+                Options = opts,
+                Default = ctrlDef.default or opts[1],
+                Save = false,
+                RunOnLoad = false,
+                Callback = function(selected)
+                    ensureArmedAndRun(function()
+                        self:DispatchControl(pluginId, ctrlDef, selected)
+                    end)
+                end,
+            }, ctx)
+        elseif ctrlDef.type == "Input" then
+            self._ui:AddElement(sectionObj, {
+                Type = "Input",
+                Id = elId,
+                Title = ctrlDef.title,
+                Desc = desc,
+                Default = tostring(ctrlDef.default or ""),
+                Placeholder = ctrlDef.placeholder or "Enter value...",
+                Save = false,
+                RunOnLoad = false,
+                Callback = function(text)
+                    ensureArmedAndRun(function()
+                        self:DispatchControl(pluginId, ctrlDef, text)
+                    end)
+                end,
+            }, ctx)
+        elseif ctrlDef.type == "Button" then
+            self._ui:AddElement(sectionObj, {
+                Type = "Button",
+                Id = elId,
+                Title = ctrlDef.title,
+                Desc = desc,
+                Icon = "play",
+                Save = false,
+                Callback = function()
+                    ensureArmedAndRun(function()
+                        self:DispatchControl(pluginId, ctrlDef, true)
+                    end)
+                end,
+            }, ctx)
+        end
+    end
+
+    return true
+end
+
+function AutoUI:_refreshEditorSummary()
+    local refs = self._editorRefs
+    if not refs.summary then
+        return
+    end
+
+    local sid = self._editorState.scriptId
+    local rec = sid and self._scripts[sid] or nil
+    if not rec then
+        refs.summary:SetDesc("Drop a raw .lua script into features/ to inspect and customize Auto UI.")
+        return
+    end
+
+    local controls = self:GetEffectiveControls(sid, true)
+    local selCtrl = nil
+    for _, c in ipairs(controls) do
+        if c.id == self._editorState.controlId then
+            selCtrl = c
+            break
+        end
+    end
+    if not selCtrl and #controls > 0 then
+        selCtrl = controls[1]
+        self._editorState.controlId = selCtrl.id
+    end
+
+    local sum = rec.analysis.summary or {}
+    local header = string.format(
+        "%s | Conf: %d%% | Vars: %d, Funcs: %d, Controls: %d%s",
+        rec.title,
+        math.floor((tonumber(rec.analysis.confidence) or 0) * 100),
+        tonumber(sum.variables) or 0,
+        tonumber(sum.functions) or 0,
+        #controls,
+        rec.analysis.hasUncertain and " [Needs Review]" or ""
+    )
+
+    if selCtrl then
+        self._editorState.draftTitle = tostring(selCtrl.title or "")
+        self._editorState.draftType = tostring(selCtrl.type or "Button")
+        self._editorState.draftMin = selCtrl.min ~= nil and tostring(selCtrl.min) or ""
+        self._editorState.draftMax = selCtrl.max ~= nil and tostring(selCtrl.max) or ""
+        self._editorState.draftStep = selCtrl.step ~= nil and tostring(selCtrl.step) or ""
+        self._editorState.draftDefault = selCtrl.default ~= nil and tostring(selCtrl.default) or ""
+        self._editorState.draftOptions = type(selCtrl.options) == "table" and table.concat(selCtrl.options, ", ") or ""
+
+        local evText = type(selCtrl.evidence) == "table" and table.concat(selCtrl.evidence, " | ") or ""
+        local detail = string.format(
+            "%s\nSelected: %s (%s) | Conf %d%%%s\nBounds: %s..%s (default %s)\nEvidence: %s",
+            header,
+            tostring(selCtrl.title),
+            tostring(selCtrl.type),
+            math.floor((tonumber(selCtrl.confidence) or 0) * 100),
+            selCtrl.uncertain and " [Uncertain]" or (selCtrl.overridden and " [Custom]" or ""),
+            tostring(selCtrl.min or "-"),
+            tostring(selCtrl.max or "-"),
+            tostring(selCtrl.default or "-"),
+            evText
+        )
+        refs.summary:SetDesc(detail)
+    else
+        refs.summary:SetDesc(header .. "\nNo auto-detected controls.")
+    end
+end
+
+function AutoUI:BuildManualEditorTab(ctx)
+    if not self._ui then
+        return
+    end
+    local tab = self._ui:GetOrCreateTab("UI Editor", "wrench")
+    if not tab then
+        return
+    end
+
+    local selSec = self._ui:GetOrCreateSection(tab, "Analyzed Scripts")
+    local editSec = self._ui:GetOrCreateSection(tab, "Manual Override")
+
+    self._editorRefs.summary = self._ui:AddElement(selSec, {
+        Type = "Paragraph",
+        Id = "uieditor_summary",
+        Title = "Smart Analyzer",
+        Content = "Drop a raw .lua script into features/ to inspect and customize Auto UI.",
+    }, ctx)
+
+    if #self._scriptOrder == 0 then
+        return
+    end
+
+    local scriptLabels = {}
+    local labelToId = {}
+    for _, sid in ipairs(self._scriptOrder) do
+        local rec = self._scripts[sid]
+        local tag = rec.analysis.hasUncertain and "[?] " or ""
+        local lbl = tag .. rec.title .. " (" .. sid .. ")"
+        table.insert(scriptLabels, lbl)
+        labelToId[lbl] = sid
+    end
+    self._editorState.scriptId = self._scriptOrder[1]
+
+    local ctrlOptions = {}
+    local firstControls = self:GetEffectiveControls(self._editorState.scriptId, true)
+    for _, c in ipairs(firstControls) do
+        table.insert(ctrlOptions, c.id)
+    end
+    self._editorState.controlId = ctrlOptions[1]
+
+    self._ui:AddElement(selSec, {
+        Type = "Dropdown",
+        Id = "uieditor_script_select",
+        Title = "Script",
+        Options = scriptLabels,
+        Default = scriptLabels[1],
+        Save = false,
+        Callback = function(selectedLabel)
+            local sid = labelToId[selectedLabel] or selectedLabel
+            if self._scripts[sid] then
+                self._editorState.scriptId = sid
+                local ctrls = self:GetEffectiveControls(sid, true)
+                self._editorState.controlId = ctrls[1] and ctrls[1].id or nil
+                self:_refreshEditorSummary()
+            end
+        end,
+    }, ctx)
+
+    if #ctrlOptions > 0 then
+        self._ui:AddElement(selSec, {
+            Type = "Dropdown",
+            Id = "uieditor_control_select",
+            Title = "Control ID",
+            Options = ctrlOptions,
+            Default = ctrlOptions[1],
+            Save = false,
+            Callback = function(cid)
+                self._editorState.controlId = tostring(cid or "")
+                self:_refreshEditorSummary()
+            end,
+        }, ctx)
+    end
+
+    self._ui:AddElement(editSec, {
+        Type = "Input",
+        Id = "uieditor_label",
+        Title = "Control Name",
+        Placeholder = "New label...",
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftTitle = trim(val)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Dropdown",
+        Id = "uieditor_type",
+        Title = "Control Type",
+        Options = CONTROL_TYPES,
+        Default = "Slider",
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftType = tostring(val or "Slider")
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Input",
+        Id = "uieditor_min",
+        Title = "Slider Min",
+        Placeholder = "0",
+        Numeric = true,
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftMin = trim(val)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Input",
+        Id = "uieditor_max",
+        Title = "Slider Max",
+        Placeholder = "300",
+        Numeric = true,
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftMax = trim(val)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Input",
+        Id = "uieditor_step",
+        Title = "Slider Step",
+        Placeholder = "1",
+        Numeric = true,
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftStep = trim(val)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Input",
+        Id = "uieditor_default",
+        Title = "Default Value",
+        Placeholder = "100 / true / Normal",
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftDefault = trim(val)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Input",
+        Id = "uieditor_options",
+        Title = "Dropdown Options",
+        Placeholder = "Normal, Fast, Ultra",
+        Save = false,
+        Callback = function(val)
+            self._editorState.draftOptions = trim(val)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Button",
+        Id = "uieditor_save",
+        Title = "Apply & Save Override",
+        Icon = "save",
+        Save = false,
+        Callback = function()
+            local sid = self._editorState.scriptId
+            local cid = self._editorState.controlId
+            if not sid or not cid then
+                self._ui:Notify("UI Editor", "Select a script and control first.", 3)
+                return
+            end
+            local patch = {}
+            if self._editorState.draftTitle ~= "" then patch.title = self._editorState.draftTitle end
+            if self._editorState.draftType ~= "" then patch.type = self._editorState.draftType end
+            local minN = tonumber(self._editorState.draftMin)
+            local maxN = tonumber(self._editorState.draftMax)
+            local stepN = tonumber(self._editorState.draftStep)
+            if minN ~= nil then patch.min = minN end
+            if maxN ~= nil then patch.max = maxN end
+            if stepN ~= nil and stepN > 0 then patch.step = stepN end
+
+            local defStr = self._editorState.draftDefault
+            if defStr ~= "" then
+                if defStr == "true" then patch.default = true
+                elseif defStr == "false" then patch.default = false
+                elseif tonumber(defStr) ~= nil then patch.default = tonumber(defStr)
+                else patch.default = defStr end
+            end
+
+            local opts = splitCsv(self._editorState.draftOptions)
+            if #opts > 0 then patch.options = opts end
+
+            self:SaveControlOverride(sid, cid, patch)
+            self:_refreshEditorSummary()
+            self._ui:Notify("UI Editor", "Override saved. Click Reload / Update to rebuild UI.", 3.5)
+        end,
+    }, ctx)
+
+    self._ui:AddElement(editSec, {
+        Type = "Button",
+        Id = "uieditor_reset",
+        Title = "Reset Script Overrides",
+        Icon = "rotate-ccw",
+        Save = false,
+        Callback = function()
+            local sid = self._editorState.scriptId
+            if not sid then return end
+            self:ResetOverrides(sid)
+            self:_refreshEditorSummary()
+            self._ui:Notify("UI Editor", "Overrides reset to auto-detected defaults.", 3)
+        end,
+    }, ctx)
+
+    self:_refreshEditorSummary()
+end
+
+return AutoUI
+]=]
     BUNDLE_MODULES["core/loader.lua"] = [=[
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -4588,10 +6341,12 @@ function Loader.new(deps)
         _security = deps.Security,
         _cache = deps.Cache,
         _analyzer = deps.Analyzer,
+        _smartAnalyzer = deps.SmartAnalyzer,
         _discovery = deps.Discovery,
         _dependency = deps.Dependency,
         _updater = deps.Updater,
         _ui = ui,
+        _autoUI = deps.AutoUI,
         _reloadCallback = deps.ReloadCallback,
         _unloadCallback = deps.UnloadCallback,
         _aborted = false,
@@ -4714,9 +6469,11 @@ function Loader:_createContext(moduleName, moduleMaid)
         Security = self._security,
         Cache = self._cache,
         Analyzer = self._analyzer,
+        SmartAnalyzer = self._smartAnalyzer,
         Dependency = self._dependency,
         Updater = self._updater,
         UI = ui,
+        AutoUI = self._autoUI,
         ModuleName = moduleName,
         CheckRequires = checkRequires,
         Notify = function(title, content, duration)
@@ -5219,6 +6976,36 @@ function Loader:_mountModule(item)
     end
     if item.kind == "raw_script" then
         local rawSrc = item.source
+        if self._autoUI and self._smartAnalyzer and not self:_looksLikeModuleContract(rawSrc) then
+            local analysis = self._smartAnalyzer:Analyze(rawSrc)
+            local pluginId = tostring(entry.id or (category .. "_" .. tostring(entry.name or label)))
+            local scriptSpec = {
+                pluginId = pluginId,
+                title = label,
+                source = rawSrc,
+                validationStatus = item.isUnvalidated and "unvalidated" or entry.validationStatus,
+                isPinned = entry.pinned,
+                analysis = analysis,
+            }
+            if #analysis.controls > 0 then
+                local tabObj = self._ui:GetOrCreateTab(defaultTab, defaultIcon)
+                local secObj = self._ui:GetOrCreateSection(tabObj, tostring(groupName or label))
+                local ctx = self:_createContext(label, self._maid:CreateChildMaid())
+                if self._autoUI:MountScript(secObj, scriptSpec, ctx) then
+                    self._state:RecordLoaded(category, {
+                        name = label,
+                        tab = defaultTab,
+                        id = entry.id,
+                        autoUiControls = #analysis.controls,
+                    })
+                    self._logger:Info(label, string.format("Auto-UI mounted (%d controls) in '%s'.", #analysis.controls, defaultTab))
+                    return
+                end
+            else
+                self._autoUI:RegisterScript(scriptSpec)
+            end
+        end
+
         self:_registerScriptButton({
             category = category,
             pluginId = entry.id,
@@ -5710,6 +7497,9 @@ function Loader:BuildSystemTabs()
         return
     end
     self:BuildCatalogTab()
+    if self._autoUI and type(self._autoUI.BuildManualEditorTab) == "function" then
+        self._autoUI:BuildManualEditorTab(self:_createContext("UI Editor", self._maid))
+    end
 
     local settingsTab = self._ui:GetOrCreateTab("Settings", "settings")
     local fwSection = self._ui:GetOrCreateSection(settingsTab, "System")
@@ -6765,7 +8555,7 @@ if not _fn then error(_err) end
 return _fn()
 ]=]
     local env = (type(getgenv) == 'function' and getgenv()) or _G
-    local CORE_PATHS = { "core/maid.lua", "core/logger.lua", "core/state.lua", "core/config.lua", "core/security.lua", "core/cache.lua", "core/analyzer.lua", "core/discovery.lua", "core/dependency.lua", "core/updater.lua", "core/ui_adapter.lua", "core/loader.lua" }
+    local CORE_PATHS = { "core/maid.lua", "core/logger.lua", "core/state.lua", "core/config.lua", "core/security.lua", "core/cache.lua", "core/analyzer.lua", "core/smart_analyzer.lua", "core/discovery.lua", "core/dependency.lua", "core/updater.lua", "core/ui_adapter.lua", "core/auto_ui.lua", "core/loader.lua" }
     local UPDATE_URL_BYTES = { 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 115, 111, 102, 119, 97, 110, 97, 108, 102, 97, 114, 105, 122, 47, 83, 111, 102, 119, 97, 110, 46, 71, 71, 47, 109, 97, 105, 110, 47, 100, 105, 115, 116, 47, 83, 111, 102, 119, 97, 110, 46, 103, 103, 46, 108, 117, 97 }
     local function decodeBytes(bytes)
         local chars = table.create(#bytes)
@@ -6890,10 +8680,12 @@ return _fn()
             local Security = execCore('core/security.lua')
             local Cache = execCore('core/cache.lua')
             local Analyzer = execCore('core/analyzer.lua')
+            local SmartAnalyzer = execCore('core/smart_analyzer.lua')
             local Discovery = execCore('core/discovery.lua')
             local Dependency = execCore('core/dependency.lua')
             local Updater = execCore('core/updater.lua')
             local UIAdapter = execCore('core/ui_adapter.lua')
+            local AutoUI = execCore('core/auto_ui.lua')
             local Loader = execCore('core/loader.lua')
             local rootMaid = Maid.new()
             local logger = Logger.new()
@@ -6902,10 +8694,12 @@ return _fn()
             local security = Security and Security.new({ Logger = logger }) or nil
             local cache = Cache and Cache.new({ Logger = logger, Security = security }) or nil
             local analyzer = Analyzer and Analyzer.new({ Logger = logger }) or nil
+            local smartAnalyzer = SmartAnalyzer and SmartAnalyzer.new({ Logger = logger }) or nil
             local discovery = Discovery and Discovery.new({ Logger = logger, Cache = cache, Analyzer = analyzer }) or nil
             local dependency = Dependency and Dependency.new({ Logger = logger }) or nil
             local updater = Updater and Updater.new({ Logger = logger, Config = config, Security = security, Cache = cache, CurrentIndex = BUNDLE_INDEX }) or nil
             local ui = UIAdapter.new({ Logger = logger, Config = config, HttpGet = httpGetWithRetry })
+            local autoUI = AutoUI and AutoUI.new({ Logger = logger, Config = config, Security = security, UI = ui, SmartAnalyzer = smartAnalyzer }) or nil
             local instance = {}
             local isReloading = false
             local activeLoader = nil
@@ -6925,10 +8719,12 @@ return _fn()
             instance.Security = security
             instance.Cache = cache
             instance.Analyzer = analyzer
+            instance.SmartAnalyzer = smartAnalyzer
             instance.Discovery = discovery
             instance.Dependency = dependency
             instance.Updater = updater
             instance.UI = ui
+            instance.AutoUI = autoUI
             env.__MODULAR_UI_INSTANCE = instance
             _G.__MODULAR_UI_INSTANCE = instance
             ui:CreateWindow({ Title = 'Sofwan.gg', Folder = 'SofwanGG', Transparent = true, Acrylic = true, HideSearchBar = false, Size = UDim2.fromOffset(600, 440) })
@@ -6944,10 +8740,12 @@ return _fn()
                 Security = security,
                 Cache = cache,
                 Analyzer = analyzer,
+                SmartAnalyzer = smartAnalyzer,
                 Discovery = discovery,
                 Dependency = dependency,
                 Updater = updater,
                 UI = ui,
+                AutoUI = autoUI,
                 UnloadCallback = cleanupInstance,
                 ReloadCallback = function()
                     if isReloading then return end

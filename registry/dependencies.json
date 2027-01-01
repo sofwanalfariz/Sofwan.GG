@@ -1,8 +1,9 @@
 {
   "schemaVersion": "2.0.0",
-  "updatedAt": "2027-01-01T18:52:11Z",
+  "updatedAt": "2027-01-01T19:03:05Z",
   "coreProviders": {
     "Core.Analyzer": "2.0.0",
+    "Core.AutoUI": "2.0.0",
     "Core.Cache": "2.0.0",
     "Core.Config": "2.0.0",
     "Core.Dependency": "2.0.0",
@@ -11,6 +12,7 @@
     "Core.Logger": "2.0.0",
     "Core.Maid": "2.0.0",
     "Core.Security": "2.0.0",
+    "Core.SmartAnalyzer": "2.0.0",
     "Core.State": "2.0.0",
     "Core.UI": "2.0.0",
     "Core.Updater": "2.0.0"

@@ -4,8 +4,8 @@
   "build_id": "1-local",
   "commit": "local",
   "channel": "stable",
-  "updatedAt": "2027-01-01T18:52:11Z",
-  "updated_at": "2027-01-01T18:52:11Z",
+  "updatedAt": "2027-01-01T19:03:05Z",
+  "updated_at": "2027-01-01T19:03:05Z",
   "core": [
     {
       "id": "Core.Maid",
@@ -64,6 +64,14 @@
       "scope": "core"
     },
     {
+      "id": "Core.SmartAnalyzer",
+      "path": "core/smart_analyzer.lua",
+      "version": "2.0.0",
+      "sha256": "ebb6cb1ea985a9e9c0ff9dc3afaca0769dc1447d054b36ea1ab094b612eca3be",
+      "blobSha": "24551439b0ff1248c68d5d9ac0d058639b6b3fe2",
+      "scope": "core"
+    },
+    {
       "id": "Core.Discovery",
       "path": "core/discovery.lua",
       "version": "2.0.0",
@@ -75,8 +83,8 @@
       "id": "Core.Dependency",
       "path": "core/dependency.lua",
       "version": "2.0.0",
-      "sha256": "525879a954cedb9b23b64f73f9af6a7327ada8a5fe8ad953b746ab97a8640460",
-      "blobSha": "d84dc363f1cb8b7aee8a3f21f296081fc30ff6ce",
+      "sha256": "2a7b4385b1a546a37afbef41a54bab0bf907cfdb4501520b4bf3d5eac335bd25",
+      "blobSha": "0662dda74ca6671012514df33d98d346eedbfa3b",
       "scope": "core"
     },
     {
@@ -96,11 +104,19 @@
       "scope": "ui"
     },
     {
+      "id": "Core.AutoUI",
+      "path": "core/auto_ui.lua",
+      "version": "2.0.0",
+      "sha256": "cd7425b719bd4ad0be00bdbd785e54eb5cbc9d7b09ce0427ac4930ef18915a4e",
+      "blobSha": "6d3047ca3efb4c1834a9f1535727feda3db60cb0",
+      "scope": "ui"
+    },
+    {
       "id": "Core.Loader",
       "path": "core/loader.lua",
       "version": "2.0.0",
-      "sha256": "a685475eb3554f11488a4cb63e954cfb8a67730781475e83cc043d4e6b7e4922",
-      "blobSha": "74782a7dced71fca0c6a2f7e95fd3fc30405a362",
+      "sha256": "1c2efa0f30f7cd0b7ef5b34833a1686ecdbc0ecfd5c5450a07568701fd445142",
+      "blobSha": "e64286318050a67ef5e98acd1f5c61639d90d901",
       "scope": "core"
     }
   ],
@@ -149,7 +165,8 @@
       "icon": "",
       "order": 50,
       "uiSchema": [],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "external.infinite_yield",
@@ -193,7 +210,8 @@
       "icon": "",
       "order": 50,
       "uiSchema": [],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "external.quick_list",
@@ -236,7 +254,8 @@
       "icon": "",
       "order": 50,
       "uiSchema": [],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "external.speed_hub_x",
@@ -280,7 +299,8 @@
       "icon": "",
       "order": 50,
       "uiSchema": [],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "external.talentless",
@@ -326,7 +346,8 @@
       "icon": "",
       "order": 50,
       "uiSchema": [],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "universal.day_lock",
@@ -394,7 +415,8 @@
           "id": "day_lock_fog_end"
         }
       ],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "universal.movement_hub",
@@ -464,7 +486,8 @@
           "id": "anti_afk"
         }
       ],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     },
     {
       "id": "universal.noclip",
@@ -506,7 +529,8 @@
       "icon": "footprints",
       "order": 20,
       "uiSchema": [],
-      "updatedAt": "2027-01-01T18:52:11Z"
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
     }
   ],
   "quarantined": [],
@@ -649,14 +673,16 @@
   ],
   "blobs": {
     "core/analyzer.lua": "576d49ccd5c957f61636c02a264b85cc4444bb87",
+    "core/auto_ui.lua": "6d3047ca3efb4c1834a9f1535727feda3db60cb0",
     "core/cache.lua": "0360bf5de9589456b2cb826c093b2294f86d0c95",
     "core/config.lua": "2860db5962b4825ac9990eb8832c2a1d58e6a9ce",
-    "core/dependency.lua": "d84dc363f1cb8b7aee8a3f21f296081fc30ff6ce",
+    "core/dependency.lua": "0662dda74ca6671012514df33d98d346eedbfa3b",
     "core/discovery.lua": "c43e73965ddf44ec97efe32c43d6938436b3109e",
-    "core/loader.lua": "74782a7dced71fca0c6a2f7e95fd3fc30405a362",
+    "core/loader.lua": "e64286318050a67ef5e98acd1f5c61639d90d901",
     "core/logger.lua": "ac8b8336bfd5df725385bd6d7dbce86ae4557460",
     "core/maid.lua": "74eec5e1b611124a316e09cdb729150b341d39bb",
     "core/security.lua": "c6511d6ec20c6ee652fd8056c1940675e0949b5f",
+    "core/smart_analyzer.lua": "24551439b0ff1248c68d5d9ac0d058639b6b3fe2",
     "core/state.lua": "d7546a1a525a2bf6ad8a531c6625c72109720e30",
     "core/ui_adapter.lua": "4fb960081816f744da826c186f5bea7faaef6528",
     "core/updater.lua": "65a06c70867416903f3db60d0a4e4565728ff53a",

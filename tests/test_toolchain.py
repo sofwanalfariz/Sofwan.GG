@@ -33,6 +33,7 @@ from analyzer import (  # noqa: E402
 )
 from builder import compile_quick_list_to_luau, run_build, verify_zero_leak  # noqa: E402
 from scanner import compute_incremental_delta, scan_repository  # noqa: E402
+from script_analyzer import analyze_script_logic  # noqa: E402
 from validator import (  # noqa: E402
     satisfies_semver,
     validate_against_schema,
@@ -257,6 +258,85 @@ class TestEndToEndSandboxRepo(unittest.TestCase):
         self.assertEqual(len(res["validation"]["coreErrors"]), 0)
         self.assertEqual(len(res["validation"]["quarantined"]), 0)
         self.assertGreaterEqual(len(res["validation"]["validated"]), 7)
+
+
+class TestSmartScriptAnalyzer(unittest.TestCase):
+    def test_jump_power_slider_detection(self):
+        raw = """
+local jump = 100
+
+local function SetJump(value)
+    game.Players.LocalPlayer.Character
+        .Humanoid.JumpPower = value
+end
+"""
+        res = analyze_script_logic(raw)
+        self.assertEqual(len(res["controls"]), 1)
+        c = res["controls"][0]
+        self.assertEqual(c["title"], "Jump Power")
+        self.assertEqual(c["type"], "Slider")
+        self.assertEqual(c["min"], 0)
+        self.assertEqual(c["max"], 300)
+        self.assertEqual(c["default"], 100)
+        self.assertFalse(c["uncertain"])
+        self.assertGreaterEqual(c["confidence"], 0.9)
+
+    def test_toggle_dropdown_button_and_logic_relationships(self):
+        raw = """
+local active = false
+local mode = "Normal"
+local retries = 3
+
+local function Fly()
+    local root = game.Players.LocalPlayer.Character.HumanoidRootPart
+    root.Velocity = Vector3.new(0, 60, 0)
+end
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    if not active then return end
+    if mode == "Normal" then
+        print(retries)
+    elseif mode == "Fast" then
+        print(retries)
+    elseif mode == "Silent" then
+        print(retries)
+    end
+end)
+"""
+        res = analyze_script_logic(raw)
+        by_type = {c["type"]: c for c in res["controls"]}
+        self.assertIn("Toggle", by_type)
+        self.assertFalse(by_type["Toggle"]["uncertain"])
+        self.assertIn("Button", by_type)
+        self.assertEqual(by_type["Button"]["title"], "Fly")
+        self.assertIn("Dropdown", by_type)
+        self.assertEqual(by_type["Dropdown"]["options"], ["Normal", "Fast", "Silent"])
+        # `retries = 3` must NOT be turned into a Slider!
+        self.assertNotIn("Slider", by_type)
+
+    def test_uncertain_boolean_not_gating_logic(self):
+        raw = """
+local enabled = true
+print(enabled)
+"""
+        res = analyze_script_logic(raw)
+        self.assertTrue(res["hasUncertain"])
+        self.assertEqual(len(res["controls"]), 1)
+        self.assertTrue(res["controls"][0]["uncertain"])
+        self.assertLess(res["controls"][0]["confidence"], 0.6)
+
+    def test_never_assumes_random_numbers_are_sliders(self):
+        raw = """
+local a = 1
+local b = 42
+local total = 0
+for i = 1, 10 do
+    total = total + a + b
+end
+print(total)
+"""
+        res = analyze_script_logic(raw)
+        self.assertEqual(res["controls"], [])
 
 
 if __name__ == "__main__":

@@ -33,10 +33,12 @@ CORE_FILES: list[tuple[str, str, str]] = [
     ("Core.Security", "core/security.lua", "core"),
     ("Core.Cache", "core/cache.lua", "core"),
     ("Core.Analyzer", "core/analyzer.lua", "core"),
+    ("Core.SmartAnalyzer", "core/smart_analyzer.lua", "core"),
     ("Core.Discovery", "core/discovery.lua", "core"),
     ("Core.Dependency", "core/dependency.lua", "core"),
     ("Core.Updater", "core/updater.lua", "core"),
     ("Core.UI", "core/ui_adapter.lua", "ui"),
+    ("Core.AutoUI", "core/auto_ui.lua", "ui"),
     ("Core.Loader", "core/loader.lua", "core"),
 ]
 

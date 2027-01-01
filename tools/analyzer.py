@@ -14,6 +14,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from script_analyzer import analyze_script_logic
+
 CATEGORIES = (
     "Admin",
     "Farming",
@@ -675,6 +677,10 @@ def analyze_plugin_file(
 
     entry_flag = meta.get("entry") if meta.get("entry") is not None else True
 
+    auto_ui = None
+    if plugin_type == "raw_lua" and clean_body:
+        auto_ui = analyze_script_logic(clean_body)
+
     record: dict[str, Any] = {
         "id": plugin_id,
         "name": name,
@@ -707,6 +713,7 @@ def analyze_plugin_file(
         "icon": icon,
         "order": int(order),
         "uiSchema": lua_fields.get("uiSchema", []),
+        "autoUi": auto_ui,
         "updatedAt": updated_at,
         "_metaWarnings": meta_warnings,
         "_rawCategory": meta.get("rawCategory"),

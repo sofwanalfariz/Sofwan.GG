@@ -27,10 +27,12 @@ BUILTIN_CORE_VERSIONS: dict[str, str] = {
     "Core.Security": "2.0.0",
     "Core.Cache": "2.0.0",
     "Core.Analyzer": "2.0.0",
+    "Core.SmartAnalyzer": "2.0.0",
     "Core.Discovery": "2.0.0",
     "Core.Dependency": "2.0.0",
     "Core.Updater": "2.0.0",
     "Core.UI": "2.0.0",
+    "Core.AutoUI": "2.0.0",
     "Core.Loader": "2.0.0",
 }
 

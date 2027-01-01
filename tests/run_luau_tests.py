@@ -49,10 +49,12 @@ def build_test_script() -> str:
         "core/security.lua",
         "core/cache.lua",
         "core/analyzer.lua",
+        "core/smart_analyzer.lua",
         "core/discovery.lua",
         "core/dependency.lua",
         "core/updater.lua",
         "core/ui_adapter.lua",
+        "core/auto_ui.lua",
         "core/loader.lua",
         "features/universal/day_lock.lua",
         "features/universal/movement_hub.lua",
@@ -91,6 +93,13 @@ def build_test_script() -> str:
         "features/games/11111_OtherGame/wrong_game.lua": "error('MUST NOT RUN')\n",
         "features/universal/unvalidated_mod.lua": (
             "return { Name = 'Unvalidated Mod', Init = function() _G.__UNVAL_AUTO_RAN = true end, Elements = {} }\n"
+        ),
+        "features/universal/jump_power.lua": (
+            "local jump = 100\n\n"
+            "local function SetJump(value)\n"
+            "    game.Players.LocalPlayer.Character\n"
+            "        .Humanoid.JumpPower = value\n"
+            "end\n"
         ),
         "features/universal/broken_exec.lua": "error('simulated plugin runtime failure')\n",
     }
@@ -352,6 +361,22 @@ local function makeSignal()
         Wait = function() end,
     }
 end
+local mockHumanoid = { WalkSpeed = 16, JumpPower = 50, JumpHeight = 7.2 }
+local mockCharacter = {
+    Humanoid = mockHumanoid,
+    HumanoidRootPart = { Velocity = { 0, 0, 0 } },
+    FindFirstChildOfClass = function(_, cls)
+        if cls == "Humanoid" then return mockHumanoid end
+        return nil
+    end,
+    GetDescendants = function() return {} end,
+    DescendantAdded = makeSignal(),
+    DescendantRemoving = makeSignal(),
+    WaitForChild = function(_, name)
+        if name == "Humanoid" then return mockHumanoid end
+        return nil
+    end,
+}
 local services = {
     HttpService = {
         JSONDecode = function(_, s) return json_decode(s) end,
@@ -364,7 +389,7 @@ local services = {
         FogEnd = 1000, FogColor = Color3.new(1,1,1), GlobalShadows = true, GetChildren = function() return {} end,
     },
     RunService = { RenderStepped = makeSignal(), Stepped = makeSignal(), Heartbeat = makeSignal() },
-    Players = { LocalPlayer = { Character = nil, CharacterAdded = makeSignal(), Idled = makeSignal(), FindFirstChildOfClass = function() return nil end } },
+    Players = { LocalPlayer = { Character = mockCharacter, CharacterAdded = makeSignal(), Idled = makeSignal(), FindFirstChildOfClass = function() return nil end } },
     UserInputService = { JumpRequest = makeSignal() },
     VirtualUser = { CaptureController = function() end, ClickButton2 = function() end },
     TweenService = { Create = function() return { Play = function() end, Cancel = function() end } end },
@@ -432,6 +457,7 @@ local HTTP_BACKEND = "HttpGet" -- tests all 6 HTTP APIs!
 local game = {
     PlaceId = 99999,
     GameId = 88888,
+    Players = services.Players,
     Loaded = makeSignal(),
     IsLoaded = function() return true end,
     GetService = function(_, name) return services[name] or error("Unknown service: " .. tostring(name)) end,
@@ -742,6 +768,14 @@ assert(catSearch ~= nil and catFav ~= nil, "Catalog tab controls exist")
 catSearch.Callback("noclip")
 catFav.Callback()
 
+-- Verify live-dropped raw jump_power.lua auto-generated a Jump Power Slider in Movement tab WITHOUT auto-running!
+assert_eq(mockHumanoid.JumpPower, 50, "jump_power.lua must NOT auto-execute before user confirmation")
+local jpSlider = findControl(G.__LAST_WINDOW, "Movement", "Jump Power")
+assert(jpSlider ~= nil and jpSlider.Kind == "Slider", "Auto UI generated Jump Power Slider in Movement tab!")
+jpSlider.Callback(185)
+assert_eq(mockHumanoid.JumpPower, 185, "Auto UI live bridge invoked SetJump(185) and updated Humanoid.JumpPower!")
+assert(findControl(G.__LAST_WINDOW, "UI Editor", "Apply & Save Override") ~= nil, "Manual UI Editor tab mounted!")
+
 -- Test Reload + Rollback!
 local reloadBtn = findControl(G.__LAST_WINDOW, "Settings", "Reload / Update")
 reloadBtn.Callback()
@@ -833,7 +867,84 @@ assert_eq(#raceLog:GetEntries("ERROR"), 0, "Zero errors during mid-load abort")
 raceMaid:Destroy()
 print("  PASS")
 
-print("=== ALL 11 LUAU AUTOMATED RUNTIME TEST SUITES PASSED 100%! ===")
+-- === UNIT TEST 12: Smart Script Analyzer, Safe Analysis, Auto UI & Manual UI Editor ===
+print("[12/12] Smart Script Analyzer + Safe Non-Execution + Auto UI + Manual UI Editor...")
+local SmartAnalyzer = loadCore("core/smart_analyzer.lua")
+local AutoUI = loadCore("core/auto_ui.lua")
+local sa = SmartAnalyzer.new()
+
+-- 1) Safe non-execution check: script with top-level error MUST NOT run during Analyze()
+local dangerSrc = "_G.__DANGER_RAN = true\nerror('MUST NOT RUN DURING ANALYSIS')\nlocal jump = 100\nlocal function SetJump(v)\n    game.Players.LocalPlayer.Character.Humanoid.JumpPower = v\nend\n"
+local resDanger = sa:Analyze(dangerSrc)
+assert_eq(G.__DANGER_RAN, nil, "Safe Analyzer MUST NEVER execute source code during analysis")
+assert_eq(#resDanger.controls, 1, "Detected Jump Power statically despite top-level error")
+assert_eq(resDanger.controls[1].title, "Jump Power", "Detected title Jump Power")
+assert_eq(resDanger.controls[1].type, "Slider", "Detected Slider")
+assert_eq(resDanger.controls[1].min, 0, "Detected min 0")
+assert_eq(resDanger.controls[1].max, 300, "Detected max 300")
+assert_eq(resDanger.controls[1].default, 100, "Detected default 100")
+
+-- 2) Logic relationship check: uncertain boolean vs real loop-guarded Toggle + Dropdown + Button + ignore random numbers
+local complexSrc = [[
+local active = false
+local mode = "Normal"
+local retries = 3
+local function Fly()
+    local root = game.Players.LocalPlayer.Character.HumanoidRootPart
+    root.Velocity = { 0, 50, 0 }
+end
+game:GetService("RunService").Heartbeat:Connect(function()
+    if not active then return end
+    if mode == "Normal" then
+    elseif mode == "Fast" then
+    elseif mode == "Silent" then
+    end
+end)
+]]
+local resComplex = sa:Analyze(complexSrc)
+local foundTypes = {}
+for _, c in ipairs(resComplex.controls) do foundTypes[c.type] = c end
+assert(foundTypes.Toggle ~= nil and foundTypes.Toggle.uncertain == false, "Loop-guarded bool detected as confident Toggle")
+assert(foundTypes.Dropdown ~= nil and #foundTypes.Dropdown.options == 3, "Mode comparisons extracted 3 Dropdown options")
+assert(foundTypes.Button ~= nil and foundTypes.Button.title == "Fly", "Fly() detected as Button")
+assert(foundTypes.Slider == nil, "Random counter 'retries = 3' must NOT become a Slider")
+
+local uncSrc = "local enabled = true\nprint(enabled)\n"
+local resUnc = sa:Analyze(uncSrc)
+assert(resUnc.hasUncertain == true and resUnc.controls[1].uncertain == true, "Non-gating boolean flagged as uncertain")
+
+-- 3) Manual UI Editor overrides persist and apply on GetEffectiveControls + Reset works
+local edLog = Logger.new()
+local edCfg = Config.new(edLog)
+local edUi = UIAdapter.new({ Logger = edLog, Config = edCfg })
+edUi:CreateWindow({ Title = "Sofwan.gg" })
+local autoUi = AutoUI.new({ Logger = edLog, Config = edCfg, UI = edUi, SmartAnalyzer = sa })
+autoUi:RegisterScript({
+    pluginId = "universal.jump_power",
+    title = "Jump Power",
+    source = MOCK_LIVE_EXTRAS["features/universal/jump_power.lua"],
+})
+assert(autoUi:SaveControlOverride("universal.jump_power", "jump_power", {
+    title = "Super Jump",
+    type = "Slider",
+    min = 50,
+    max = 500,
+    step = 5,
+    default = 150,
+}) == true, "Saved Manual UI Editor override")
+local eff = autoUi:GetEffectiveControls("universal.jump_power", false)
+assert_eq(eff[1].title, "Super Jump", "Override title applied")
+assert_eq(eff[1].min, 50, "Override min applied")
+assert_eq(eff[1].max, 500, "Override max applied")
+assert_eq(eff[1].default, 150, "Override default applied")
+assert(autoUi:ResetOverrides("universal.jump_power") == true, "Reset overrides succeeded")
+local effReset = autoUi:GetEffectiveControls("universal.jump_power", false)
+assert_eq(effReset[1].title, "Jump Power", "Reset restored auto-detected title")
+assert_eq(effReset[1].max, 300, "Reset restored auto-detected max")
+edUi:Destroy()
+print("  PASS")
+
+print("=== ALL 12 LUAU AUTOMATED RUNTIME TEST SUITES PASSED 100%! ===")
 """)
     return "\n".join(parts)
 
