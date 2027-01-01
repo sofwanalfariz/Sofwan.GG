@@ -1,17 +1,18 @@
 # External Addon Template (features/external/_template_external.txt.example)
 #
-# Rename to `<script_name>.lua` or `<script_name>.txt` (no leading `_`).
-# Optional header tags (first 15 lines):
+# Rename to `<script_name>.lua` or `<script_name>.txt` (no leading `_`),
+# OR simply add 1 line inside `features/external/quick_list.list`!
+#
+# All header tags below are OPTIONAL (filename becomes Title, subfolder becomes Section):
 #   -- @title: Display Name
-#   -- @group: Section Name (or use subfolders under features/external/<Group>/)
+#   -- @group: Section Name
+#   -- @tab: Custom Tab Name (default: Addons)
 #   -- @placeid: 123456789
 #   -- @gameid: 987654321
 #
 # Supported formats:
-# 1) Single-line URL (prefer 40-char commit SHA pin when available):
-#    -- @title: My Addon
-#    -- @group: Admin
-#    https://raw.githubusercontent.com/<owner>/<repo>/<40-hex-commit-sha>/script.lua
+# 1) Plain URL (just paste the URL, headers optional):
+#    https://raw.githubusercontent.com/<owner>/<repo>/<commit-sha>/script.lua
 #
-# 2) Raw Lua / loadstring snippet (automatically wrapped behind confirm dialog)
+# 2) Raw Lua / loadstring snippet (automatically wrapped behind safe confirm dialog)
 # 3) Standard module table (.lua): return { Name = "My Addon", Elements = { ... } }

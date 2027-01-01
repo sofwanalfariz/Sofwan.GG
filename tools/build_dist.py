@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
 Production build, release-gate validator, and internal index generator for Sofwan.gg.
-- Updates manifest.json with build_id + full commit SHA for pinned remote loading
-- Produces a closed-source, white-label, zero-leak bundle in dist/Sofwan.gg.lua
+- Updates manifest.json with build_id, commit SHA, and git blob hashes for instant sync detection
+- Supports drop-in .lua, .luau, .txt, and multi-entry .list quick-list files across features/
+- Produces a white-label, zero-leak bundle in dist/Sofwan.gg.lua with resilient HTTP + live Reload
 - Strips all planning/internal comments and excludes AGENTS.md, inbox/, README.md
 - Validates Luau syntax (via luau-compile if installed + lexical balance fallback)
-- Warns on unpinned external addon URLs (supports --check and --strict-external)
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -22,15 +23,21 @@ ROOT = Path(__file__).resolve().parent.parent
 FEATURES_DIR = ROOT / "features"
 DIST_DIR = ROOT / "dist"
 
-VALID_EXTS = {".lua", ".luau", ".txt"}
-TAG_RE = re.compile(r"(?:--|#)\s*@(?:placeid|gameid)\s*:\s*(.+)", re.IGNORECASE)
+VALID_EXTS = {".lua", ".luau", ".txt", ".list"}
+TAG_RE = re.compile(r"(?:--|#)\s*@(?:placeid|gameid|ids)\s*:\s*(.+)", re.IGNORECASE)
 META_TITLE_RE = re.compile(r"(?:--|#)\s*@title\s*:\s*(.+)", re.IGNORECASE)
-META_GROUP_RE = re.compile(r"(?:--|#)\s*@group\s*:\s*(.+)", re.IGNORECASE)
-HEADER_LINE_RE = re.compile(r"^\s*(?:--|#)\s*@(?:placeid|gameid|title|group)\s*:.*$", re.IGNORECASE)
+META_GROUP_RE = re.compile(r"(?:--|#)\s*@(?:group|section)\s*:\s*(.+)", re.IGNORECASE)
+META_TAB_RE = re.compile(r"(?:--|#)\s*@tab\s*:\s*(.+)", re.IGNORECASE)
+HEADER_LINE_RE = re.compile(
+    r"^\s*(?:--|#|//)\s*@(?:placeid|gameid|ids|title|group|section|tab|icon|order|desc)\s*:.*$",
+    re.IGNORECASE,
+)
 PINNED_GH_RAW_RE = re.compile(
     r"^https://raw\.githubusercontent\.com/[^/]+/[^/]+/[0-9a-fA-F]{40}/.+$"
 )
 QUOTED_URL_RE = re.compile(r"""(['"])(https?://[^'"\s\\]+)\1""")
+
+DEFAULT_DIST_UPDATE_URL = "https://raw.githubusercontent.com/sofwanalfariz/Sofwan.GG/main/dist/Sofwan.gg.lua"
 
 CORE_FILES = [
     "core/maid.lua",
@@ -63,9 +70,26 @@ URL_DECODER_SNIPPET = (
     "return table.concat(c) end"
 )
 
+RESILIENT_FETCH_SNIPPET = (
+    "local function _fetch(u) "
+    "local ok,r=pcall(function() return game:HttpGet(u,true) end) "
+    "if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end "
+    "ok,r=pcall(function() return game:HttpGet(u) end) "
+    "if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end "
+    "ok,r=pcall(function() return game:HttpGetAsync(u) end) "
+    "if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end "
+    "error('fetch failed') end"
+)
+
 
 def is_ignored(rel_parts):
     return any(part.startswith("_") for part in rel_parts)
+
+
+def git_blob_sha(file_path: Path) -> str:
+    raw = file_path.read_bytes().replace(b"\r\n", b"\n")
+    header = f"blob {len(raw)}\0".encode("utf-8")
+    return hashlib.sha1(header + raw).hexdigest()
 
 
 def iter_feature_files(subdir: Path):
@@ -84,11 +108,26 @@ def iter_feature_files(subdir: Path):
     return sorted(files, key=lambda p: p.as_posix())
 
 
+def iter_root_feature_files():
+    if not FEATURES_DIR.exists():
+        return []
+    files = []
+    for path in FEATURES_DIR.iterdir():
+        if not path.is_file():
+            continue
+        if path.suffix.lower() not in VALID_EXTS:
+            continue
+        if path.name.startswith("_"):
+            continue
+        files.append(path)
+    return sorted(files, key=lambda p: p.as_posix())
+
+
 def extract_metadata(file_path: Path):
-    meta = {"ids": [], "title": None, "group": None}
+    meta = {"ids": [], "title": None, "group": None, "tab": None}
     try:
         with file_path.open("r", encoding="utf-8", errors="ignore") as f:
-            for _ in range(15):
+            for _ in range(25):
                 line = f.readline()
                 if not line:
                     break
@@ -102,6 +141,9 @@ def extract_metadata(file_path: Path):
                 m_group = META_GROUP_RE.search(line)
                 if m_group and not meta["group"]:
                     meta["group"] = m_group.group(1).strip()
+                m_tab = META_TAB_RE.search(line)
+                if m_tab and not meta["tab"]:
+                    meta["tab"] = m_tab.group(1).strip()
     except OSError:
         pass
     meta["ids"] = sorted(set(meta["ids"]))
@@ -109,14 +151,106 @@ def extract_metadata(file_path: Path):
 
 
 def strip_meta_headers(raw: str) -> str:
-    lines = raw.splitlines()
+    lines = raw.replace("\r\n", "\n").replace("\r", "\n").splitlines()
     idx = 0
     while idx < len(lines):
-        if lines[idx].strip() == "" or HEADER_LINE_RE.match(lines[idx]):
+        stripped = lines[idx].strip()
+        if stripped == "" or HEADER_LINE_RE.match(lines[idx]) or stripped.startswith("#"):
             idx += 1
         else:
             break
     return "\n".join(lines[idx:]).strip()
+
+
+def extract_single_url(raw: str):
+    body = strip_meta_headers(raw)
+    if not body:
+        return None
+    if "\n" not in body and re.match(r"^https?://\S+$", body):
+        return body
+    non_comment = []
+    for line in body.splitlines():
+        t = line.strip()
+        if not t or t.startswith("--") or t.startswith("#") or t.startswith("//"):
+            continue
+        non_comment.append(t)
+    if len(non_comment) == 1 and re.match(r"^https?://\S+$", non_comment[0]):
+        return non_comment[0]
+    return None
+
+
+def derive_title_from_url(url: str) -> str:
+    clean = re.sub(r"\?.*$", "", url).rstrip("/")
+    parts = [p for p in clean.split("/") if p]
+    seg = parts[-1] if parts else "Script"
+    seg = seg.replace("%20", " ")
+    if seg.lower() in {"source", "main.lua", "raw"} and len(parts) >= 2:
+        seg = parts[-2]
+    seg = re.sub(r"\.(?:lua|luau|txt|list)$", "", seg, flags=re.IGNORECASE)
+    seg = re.sub(r"[_-]+", " ", seg).strip()
+    return seg.title() or "Script"
+
+
+def parse_quick_list(raw: str, default_group: str = "Quick Addons"):
+    current_group = default_group
+    section_ids = []
+    items = []
+
+    for raw_line in raw.replace("\r\n", "\n").replace("\r", "\n").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or line.startswith("--") or line.startswith("//"):
+            continue
+
+        m_sec = re.match(r"^\[(.+)\]$", line)
+        if m_sec:
+            header = m_sec.group(1).strip()
+            if "|" in header:
+                sec_name, id_part = header.split("|", 1)
+                current_group = sec_name.strip() or default_group
+                section_ids = sorted(set(int(x) for x in re.findall(r"\d+", id_part)))
+            else:
+                current_group = header or default_group
+                section_ids = []
+            continue
+
+        title = None
+        rhs = line
+        if "=" in line:
+            lhs, possible_rhs = line.split("=", 1)
+            if not re.match(r"^(?:https?://|loadstring\s*\(|local\s+)", lhs.strip(), re.IGNORECASE):
+                title = lhs.strip()
+                rhs = possible_rhs.strip()
+
+        entry_ids = list(section_ids)
+        m_id_suffix = re.match(r"^(.*?)\s*\|\s*([\d,\s]+)$", rhs)
+        if m_id_suffix:
+            rhs = m_id_suffix.group(1).strip()
+            entry_ids = sorted(set(entry_ids + [int(x) for x in re.findall(r"\d+", m_id_suffix.group(2))]))
+
+        if not rhs:
+            continue
+
+        is_url = bool(re.match(r"^https?://\S+$", rhs))
+        if not title:
+            if is_url:
+                title = derive_title_from_url(rhs)
+            else:
+                m_q = QUOTED_URL_RE.search(rhs)
+                title = derive_title_from_url(m_q.group(2)) if m_q else f"Script {len(items) + 1}"
+
+        pinned = PINNED_GH_RAW_RE.match(rhs) is not None if is_url else is_external_url_pinned(rhs)
+        items.append(
+            {
+                "title": title,
+                "group": current_group,
+                "ids": entry_ids,
+                "is_url": is_url,
+                "payload": rhs,
+                "pinned": bool(pinned),
+            }
+        )
+
+    return items
 
 
 def extract_game_ids(file_path: Path, games_root: Path):
@@ -130,8 +264,9 @@ def extract_game_ids(file_path: Path, games_root: Path):
 
 
 def is_external_url_pinned(raw_body: str) -> bool:
-    if "\n" not in raw_body and re.match(r"^https?://\S+$", raw_body):
-        return bool(PINNED_GH_RAW_RE.match(raw_body))
+    single = extract_single_url(raw_body)
+    if single:
+        return bool(PINNED_GH_RAW_RE.match(single))
     urls = [m.group(2) for m in QUOTED_URL_RE.finditer(raw_body)]
     if not urls:
         return True
@@ -228,13 +363,22 @@ def encode_luau_long_string(text: str) -> str:
         eq += 1
 
 
+def encode_bytes_array(text: str) -> str:
+    return "{ " + ", ".join(str(ord(c)) for c in text) + " }"
+
+
 def encode_bytes_expr(url: str) -> str:
-    codes = ", ".join(str(ord(c)) for c in url)
-    return f"_d({{ {codes} }})"
+    return f"_d({encode_bytes_array(url)})"
 
 
 def encode_url_loader(url: str) -> str:
-    return f"{URL_DECODER_SNIPPET}\nloadstring(game:HttpGet({encode_bytes_expr(url)}, true))()"
+    return (
+        f"{URL_DECODER_SNIPPET}\n"
+        f"{RESILIENT_FETCH_SNIPPET}\n"
+        f"local _fn, _err = loadstring(_fetch({encode_bytes_expr(url)}))\n"
+        f"if not _fn then error(_err) end\n"
+        f"return _fn()"
+    )
 
 
 def encode_external_urls(src: str) -> str:
@@ -256,16 +400,65 @@ def luau_quote(s: str) -> str:
     return f'"{escaped}"'
 
 
+def compile_quick_list_to_luau(raw: str, default_group: str) -> str:
+    items = parse_quick_list(raw, default_group=default_group)
+    if not items:
+        return "return { __sofwan_quick_list = true, items = {} }"
+
+    lines = [
+        URL_DECODER_SNIPPET,
+        RESILIENT_FETCH_SNIPPET,
+        "return {",
+        "    __sofwan_quick_list = true,",
+        "    items = {",
+    ]
+    for item in items:
+        parts = [
+            f'title = {luau_quote(item["title"])}',
+            f'group = {luau_quote(item["group"])}',
+            f'pinned = {"true" if item["pinned"] else "false"}',
+        ]
+        if item["ids"]:
+            ids_str = ", ".join(str(x) for x in item["ids"])
+            parts.append(f"ids = {{ {ids_str} }}")
+
+        if item["is_url"]:
+            run_body = (
+                f"function() local fn, err = loadstring(_fetch({encode_bytes_expr(item['payload'])})) "
+                f"if not fn then error(err) end return fn() end"
+            )
+        else:
+            encoded_payload = encode_external_urls(strip_luau_comments(item["payload"]))
+            if encoded_payload.startswith(URL_DECODER_SNIPPET + "\n"):
+                encoded_payload = encoded_payload[len(URL_DECODER_SNIPPET) + 1 :]
+            run_body = f"function()\n{encoded_payload}\nend"
+
+        parts.append(f"run = {run_body}")
+        lines.append("        { " + ", ".join(parts) + " },")
+
+    lines.append("    },")
+    lines.append("}")
+    return "\n".join(lines)
+
+
 def build_index(run_number: str, full_sha: str):
     short_sha = full_sha[:7]
+    blobs = {}
+
+    for core_rel in CORE_FILES:
+        core_path = ROOT / core_rel
+        if core_path.exists():
+            blobs[core_rel] = git_blob_sha(core_path)
 
     universal_root = FEATURES_DIR / "universal"
     universal_entries = []
     for p in iter_feature_files(universal_root):
         rel = p.relative_to(universal_root)
+        rel_posix = p.relative_to(ROOT).as_posix()
+        blobs[rel_posix] = git_blob_sha(p)
         meta = extract_metadata(p)
         entry = {
-            "path": p.relative_to(ROOT).as_posix(),
+            "path": rel_posix,
             "name": p.stem,
         }
         if meta["title"]:
@@ -280,36 +473,70 @@ def build_index(run_number: str, full_sha: str):
     games_root = FEATURES_DIR / "games"
     games_entries = []
     for p in iter_feature_files(games_root):
+        rel = p.relative_to(games_root)
+        rel_posix = p.relative_to(ROOT).as_posix()
+        blobs[rel_posix] = git_blob_sha(p)
         meta = extract_metadata(p)
         entry = {
-            "path": p.relative_to(ROOT).as_posix(),
+            "path": rel_posix,
             "name": p.stem,
             "ids": extract_game_ids(p, games_root),
         }
         if meta["title"]:
             entry["title"] = meta["title"]
-        if meta["group"]:
-            entry["group"] = meta["group"]
+        group = meta["group"] or (" / ".join(rel.parts[1:-1]) if len(rel.parts) > 2 else None)
+        if group:
+            entry["group"] = group
         games_entries.append(entry)
 
     external_root = FEATURES_DIR / "external"
     external_entries = []
     for p in iter_feature_files(external_root):
         rel = p.relative_to(external_root)
+        rel_posix = p.relative_to(ROOT).as_posix()
+        blobs[rel_posix] = git_blob_sha(p)
         meta = extract_metadata(p)
-        body = strip_meta_headers(p.read_text(encoding="utf-8", errors="ignore"))
+        raw_text = p.read_text(encoding="utf-8", errors="ignore")
         group = meta["group"] or (" / ".join(rel.parts[:-1]) if len(rel.parts) > 1 else "Utility")
+        if p.suffix.lower() == ".list":
+            list_items = parse_quick_list(raw_text, default_group=group)
+            pinned = all(item["pinned"] for item in list_items) if list_items else True
+        else:
+            pinned = is_external_url_pinned(raw_text)
         entry = {
-            "path": p.relative_to(ROOT).as_posix(),
+            "path": rel_posix,
             "name": p.stem,
             "group": group,
-            "pinned": is_external_url_pinned(body),
+            "pinned": pinned,
         }
         if meta["title"]:
             entry["title"] = meta["title"]
         if meta["ids"]:
             entry["ids"] = meta["ids"]
         external_entries.append(entry)
+
+    # Also auto-discover files dropped directly in features/ root
+    for p in iter_root_feature_files():
+        rel_posix = p.relative_to(ROOT).as_posix()
+        blobs[rel_posix] = git_blob_sha(p)
+        meta = extract_metadata(p)
+        entry = {
+            "path": rel_posix,
+            "name": p.stem,
+        }
+        if meta["title"]:
+            entry["title"] = meta["title"]
+        if meta["group"]:
+            entry["group"] = meta["group"]
+        if meta["ids"]:
+            entry["ids"] = meta["ids"]
+        if p.suffix.lower() in {".txt", ".list"}:
+            raw_text = p.read_text(encoding="utf-8", errors="ignore")
+            entry["group"] = entry.get("group") or "Utility"
+            entry["pinned"] = is_external_url_pinned(raw_text) if p.suffix.lower() == ".txt" else True
+            external_entries.append(entry)
+        else:
+            universal_entries.append(entry)
 
     return {
         "build_id": f"{run_number}-{short_sha}",
@@ -318,6 +545,7 @@ def build_index(run_number: str, full_sha: str):
         "universal": universal_entries,
         "games": games_entries,
         "external": external_entries,
+        "blobs": blobs,
     }
 
 
@@ -325,15 +553,25 @@ def check_external_pinning(index_data: dict, strict: bool = False):
     warnings = []
     for entry in index_data.get("external", []):
         file_path = ROOT / entry["path"]
-        raw = strip_meta_headers(file_path.read_text(encoding="utf-8", errors="ignore"))
-        if not raw:
+        raw = file_path.read_text(encoding="utf-8", errors="ignore")
+        if file_path.suffix.lower() == ".list":
+            for item in parse_quick_list(raw):
+                if not item["pinned"]:
+                    warnings.append(
+                        f"{entry['path']} ({item['title']}): external URL is not commit-pinned (dynamic source)"
+                    )
+            continue
+
+        body = strip_meta_headers(raw)
+        if not body:
             warnings.append(f"{entry['path']}: empty external file")
             continue
-        if "\n" not in raw and re.match(r"^https?://\S+$", raw):
-            if not PINNED_GH_RAW_RE.match(raw):
+        single = extract_single_url(raw)
+        if single:
+            if not PINNED_GH_RAW_RE.match(single):
                 warnings.append(f"{entry['path']}: external URL is not commit-pinned (dynamic source)")
         else:
-            for match in QUOTED_URL_RE.finditer(raw):
+            for match in QUOTED_URL_RE.finditer(body):
                 if not PINNED_GH_RAW_RE.match(match.group(2)):
                     warnings.append(f"{entry['path']}: embedded URL is not commit-pinned (dynamic source)")
     for w in warnings:
@@ -360,7 +598,6 @@ def lexical_check_luau(rel_path: str, src: str):
             i += 1
             continue
 
-        # Comments
         if ch == "-" and i + 1 < n and src[i + 1] == "-":
             eq_count = match_long_bracket(src, i + 2)
             if eq_count is not None:
@@ -378,7 +615,6 @@ def lexical_check_luau(rel_path: str, src: str):
                 i = end
             continue
 
-        # Backtick interpolated string (basic support)
         if ch == "`":
             start_line = line_no
             i += 1
@@ -399,7 +635,6 @@ def lexical_check_luau(rel_path: str, src: str):
                 errors.append(f"{rel_path}:{start_line}: unclosed interpolated string")
             continue
 
-        # Quoted strings
         if ch in ('"', "'"):
             q = ch
             start_line = line_no
@@ -422,7 +657,6 @@ def lexical_check_luau(rel_path: str, src: str):
                 errors.append(f"{rel_path}:{start_line}: unclosed string literal")
             continue
 
-        # Long bracket string
         eq_count = match_long_bracket(src, i)
         if eq_count is not None:
             start_line = line_no
@@ -452,14 +686,15 @@ def lexical_check_luau(rel_path: str, src: str):
             while i < n and (src[i].isalnum() or src[i] == "_"):
                 i += 1
             word = src[start:i]
-            # Ignore property/method accesses after '.' or ':'
             prev_idx = start - 1
             while prev_idx >= 0 and src[prev_idx] in (" ", "\t", "\r"):
                 prev_idx -= 1
             prev_ch = src[prev_idx] if prev_idx >= 0 else ""
             if prev_ch in (".", ":"):
                 continue
-            prev_word_match = re.search(r"\b([A-Za-z_][A-Za-z0-9_]*)$", src[max(0, prev_idx - 15) : prev_idx + 1])
+            prev_word_match = re.search(
+                r"\b([A-Za-z_][A-Za-z0-9_]*)$", src[max(0, prev_idx - 15) : prev_idx + 1]
+            )
             prev_exact_word = prev_word_match.group(1) if prev_word_match else ""
             tokens.append((word, line_no, prev_ch, prev_exact_word))
             continue
@@ -560,6 +795,7 @@ def render_luau_index(index_data: dict) -> str:
     lines = [
         "{",
         f'    build_id = {luau_quote(index_data["build_id"])},',
+        '    source_mode = "Bundle",',
         "    universal = {",
     ]
     for item in index_data["universal"]:
@@ -577,17 +813,22 @@ def render_luau_index(index_data: dict) -> str:
     return "\n".join(lines)
 
 
-def prepare_module_source(rel_path: str) -> str:
+def prepare_module_source(rel_path: str, entry_group: str = "Utility") -> str:
     file_path = ROOT / rel_path
     raw = file_path.read_text(encoding="utf-8")
 
-    if rel_path.startswith("features/external/"):
+    if file_path.suffix.lower() == ".list":
+        return compile_quick_list_to_luau(raw, default_group=entry_group or "Quick Addons")
+
+    single_url = extract_single_url(raw)
+    if single_url:
+        return encode_url_loader(single_url)
+
+    if rel_path.startswith("features/external/") or file_path.suffix.lower() == ".txt":
         body = strip_meta_headers(raw)
-        if "\n" not in body and re.match(r"^https?://\S+$", body):
-            return encode_url_loader(body)
         return encode_external_urls(strip_luau_comments(body))
 
-    return strip_luau_comments(raw)
+    return encode_external_urls(strip_luau_comments(raw))
 
 
 def verify_zero_leak(bundle_text: str):
@@ -603,10 +844,10 @@ def verify_zero_leak(bundle_text: str):
 
 
 def render_dist_bundle(index_data: dict) -> str:
-    module_paths = list(CORE_FILES)
+    module_specs = [(p, None) for p in CORE_FILES]
     for bucket in ("universal", "games", "external"):
         for entry in index_data[bucket]:
-            module_paths.append(entry["path"])
+            module_specs.append((entry["path"], entry.get("group")))
 
     bundle_lines = [
         "do",
@@ -614,17 +855,60 @@ def render_dist_bundle(index_data: dict) -> str:
         "    local BUNDLE_MODULES = {}",
     ]
 
-    for rel_path in module_paths:
-        prepared = prepare_module_source(rel_path)
+    for rel_path, entry_group in module_specs:
+        prepared = prepare_module_source(rel_path, entry_group=entry_group or "Utility")
         bundle_lines.append(
             f"    BUNDLE_MODULES[{luau_quote(rel_path)}] = {encode_luau_long_string(prepared)}"
         )
 
     core_list_luau = ", ".join(luau_quote(p) for p in CORE_FILES)
+    update_url_bytes = encode_bytes_array(DEFAULT_DIST_UPDATE_URL)
     bundle_lines.extend(
         [
             "    local env = (type(getgenv) == 'function' and getgenv()) or _G",
             f"    local CORE_PATHS = {{ {core_list_luau} }}",
+            f"    local UPDATE_URL_BYTES = {update_url_bytes}",
+            "    local function decodeBytes(bytes)",
+            "        local chars = table.create(#bytes)",
+            "        for i, code in ipairs(bytes) do chars[i] = string.char(code) end",
+            "        return table.concat(chars)",
+            "    end",
+            "    local function httpGetOnce(url)",
+            "        local ok1, res1 = pcall(function() return game:HttpGet(url, true) end)",
+            "        if ok1 and type(res1) == 'string' and #res1 > 0 and res1 ~= '404: Not Found' then return true, res1 end",
+            "        local ok2, res2 = pcall(function() return game:HttpGet(url) end)",
+            "        if ok2 and type(res2) == 'string' and #res2 > 0 and res2 ~= '404: Not Found' then return true, res2 end",
+            "        local ok3, res3 = pcall(function() return game:HttpGetAsync(url) end)",
+            "        if ok3 and type(res3) == 'string' and #res3 > 0 and res3 ~= '404: Not Found' then return true, res3 end",
+            "        local reqFn = (type(request) == 'function' and request)",
+            "            or (type(http_request) == 'function' and http_request)",
+            "            or (type(env.request) == 'function' and env.request)",
+            "            or (type(env.http_request) == 'function' and env.http_request)",
+            "            or (type(syn) == 'table' and type(syn.request) == 'function' and syn.request)",
+            "            or (type(http) == 'table' and type(http.request) == 'function' and http.request)",
+            "        if reqFn then",
+            "            local ok4, resp = pcall(reqFn, { Url = url, Method = 'GET' })",
+            "            if ok4 and type(resp) == 'table' then",
+            "                local st = tonumber(resp.StatusCode or resp.Status) or 0",
+            "                local body = resp.Body or resp.body",
+            "                if (st == 0 or (st >= 200 and st < 300)) and type(body) == 'string' and #body > 0 then",
+            "                    return true, body",
+            "                end",
+            "            end",
+            "        end",
+            "        return false, 'network error'",
+            "    end",
+            "    local function httpGetWithRetry(url, maxRetries)",
+            "        local tries = maxRetries or 3",
+            "        local lastErr = 'network error'",
+            "        for attempt = 1, tries do",
+            "            local ok, res = httpGetOnce(url)",
+            "            if ok then return res end",
+            "            lastErr = tostring(res)",
+            "            if attempt < tries then task.wait(0.35 * attempt) end",
+            "        end",
+            "        error('fetch failed: ' .. lastErr)",
+            "    end",
             "    local function notifyFatal(msg)",
             "        local text = tostring(msg or 'Startup failed'):sub(1, 180)",
             "        warn('[Sofwan.gg] ' .. text)",
@@ -704,7 +988,7 @@ def render_dist_bundle(index_data: dict) -> str:
             "            local logger = Logger.new()",
             "            local state = State.new()",
             "            local config = Config.new(logger)",
-            "            local ui = UIAdapter.new({ Logger = logger, Config = config })",
+            "            local ui = UIAdapter.new({ Logger = logger, Config = config, HttpGet = httpGetWithRetry })",
             "            local instance = {}",
             "            local isReloading = false",
             "            local function cleanupInstance()",
@@ -726,6 +1010,8 @@ def render_dist_bundle(index_data: dict) -> str:
             "            local loader = Loader.new({",
             "                FetchRaw = fetchRaw,",
             "                FetchIndex = fetchIndex,",
+            "                HttpGet = httpGetWithRetry,",
+            "                SourceMode = 'Bundle',",
             "                Maid = rootMaid,",
             "                Logger = logger,",
             "                State = state,",
@@ -735,6 +1021,18 @@ def render_dist_bundle(index_data: dict) -> str:
             "                ReloadCallback = function()",
             "                    if isReloading then return end",
             "                    isReloading = true",
+            "                    local updateUrl = decodeBytes(UPDATE_URL_BYTES) .. '?v=' .. tostring(os.time()) .. '-' .. tostring(math.random(1000, 9999))",
+            "                    local okNet, remoteBundle = httpGetOnce(updateUrl)",
+            "                    if okNet and type(remoteBundle) == 'string' and #remoteBundle > 500 then",
+            "                        local remoteFn = loadstring(remoteBundle, '@Sofwan.gg')",
+            "                        if remoteFn then",
+            "                            cleanupInstance()",
+            "                            task.wait(0.1)",
+            "                            local okRun, runErr = xpcall(remoteFn, debug.traceback)",
+            "                            if not okRun then notifyFatal(runErr) end",
+            "                            return",
+            "                        end",
+            "                    end",
             "                    local nextCore, err = compileCoreCache(BUNDLE_MODULES)",
             "                    if not nextCore then",
             "                        isReloading = false",
@@ -750,8 +1048,8 @@ def render_dist_bundle(index_data: dict) -> str:
             "            loader:LoadAll()",
             "            local stats = state:GetStats()",
             "            local totalLoaded = stats.universal + stats.games + stats.external",
-            "            local summary = string.format('Ready • %d loaded', totalLoaded)",
-            "            if stats.failed > 0 then summary = summary .. string.format(' • %d failed', stats.failed) end",
+            "            local summary = string.format('Ready (Bundle) | %d loaded', totalLoaded)",
+            "            if stats.failed > 0 then summary = summary .. string.format(' | %d failed', stats.failed) end",
             "            ui:Notify('Sofwan.gg', summary, 3)",
             "        end, debug.traceback)",
             "        if not okBoot then",
@@ -804,7 +1102,8 @@ def scaffold_feature(args_list: list[str]):
             "Usage:\n"
             "  --new universal <name>\n"
             "  --new game <placeid> <name>\n"
-            "  --new external <group> <name> <url>"
+            "  --new external <group> <name> <url>\n"
+            "  --new list <group> <title> <url> [placeid]"
         )
     kind = args_list[0].lower()
     if kind == "universal":
@@ -885,7 +1184,19 @@ return {{
             encoding="utf-8",
         )
         return dest
-    raise ValueError("Invalid --new arguments. Use universal|game|external.")
+    if kind == "list" and len(args_list) >= 4:
+        group = args_list[1].strip()
+        title = args_list[2].strip()
+        url = args_list[3].strip()
+        place_id = re.sub(r"\D+", "", args_list[4]) if len(args_list) >= 5 else ""
+        dest = FEATURES_DIR / "external" / "quick_list.list"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        line = f"{title} = {url}" + (f" | {place_id}" if place_id else "")
+        existing = dest.read_text(encoding="utf-8") if dest.exists() else ""
+        block = f"\n[{group}]\n{line}\n"
+        dest.write_text(existing.rstrip() + "\n" + block, encoding="utf-8")
+        return dest
+    raise ValueError("Invalid --new arguments. Use universal|game|external|list.")
 
 
 def main():
@@ -902,13 +1213,13 @@ def main():
         "--new",
         nargs="+",
         metavar="ARG",
-        help="Scaffold a feature: universal <name> | game <placeid> <name> | external <group> <name> <url>",
+        help="Scaffold a feature: universal <name> | game <placeid> <name> | external <group> <name> <url> | list <group> <title> <url> [placeid]",
     )
     args = parser.parse_args()
 
     if args.new:
         created = scaffold_feature(args.new)
-        print(f"Created {created.relative_to(ROOT).as_posix()}")
+        print(f"Updated {created.relative_to(ROOT).as_posix()}")
         return
 
     full_sha = str(args.sha).strip() or "local"

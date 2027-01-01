@@ -1,0 +1,16 @@
+# Sofwan.gg Quick Script List
+# Tambah script cukup 1 baris di bawah ini -> langsung muncul di tab Addons!
+#
+# Format (semua didukung):
+#   [Nama Section]
+#   Nama Script = https://url-script-kamu
+#   Nama Script Khusus Game = https://url-script-kamu | PlaceId
+#   Nama Loadstring = loadstring(game:HttpGet("https://..."))()
+#   https://url-tanpa-nama-juga-otomatis-dikasih-nama
+#
+# Contoh (hapus tanda # untuk mengaktifkan):
+# [Admin]
+# Nameless Admin = https://raw.githubusercontent.com/ltseverydayyou/Nameless-Admin/main/Source.lua
+#
+# [Blox Fruits | 2753915549, 4442272183, 7449423635]
+# My Farm Hub = https://example.com/farm.lua

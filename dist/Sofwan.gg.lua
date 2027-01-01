@@ -1,6 +1,7 @@
 do
     local BUNDLE_INDEX = {
         build_id = "1-local",
+        source_mode = "Bundle",
         universal = {
             { path = "features/universal/day_lock.lua", name = "day_lock" },
             { path = "features/universal/movement_hub.lua", name = "movement_hub" },
@@ -11,6 +12,7 @@ do
         external = {
             { path = "features/external/ak_admin.txt", name = "ak_admin", title = "AK Admin", group = "Admin", pinned = false },
             { path = "features/external/infinite_yield.txt", name = "infinite_yield", title = "Infinite Yield", group = "Admin", pinned = true },
+            { path = "features/external/quick_list.list", name = "quick_list", group = "Utility", pinned = true },
             { path = "features/external/speed_hub_x.txt", name = "speed_hub_x", title = "Speed Hub X", group = "Hubs", pinned = true },
             { path = "features/external/talentless.txt", name = "talentless", title = "Talentless", group = "Utility", pinned = false },
         },
@@ -873,14 +875,60 @@ local ENGINE_ENDPOINTS = {
     { 104, 116, 116, 112, 115, 58, 47, 47, 103, 105, 116, 104, 117, 98, 46, 99, 111, 109, 47, 70, 111, 111, 116, 97, 103, 101, 115, 117, 115, 47, 87, 105, 110, 100, 85, 73, 47, 114, 101, 108, 101, 97, 115, 101, 115, 47, 100, 111, 119, 110, 108, 111, 97, 100, 47, 49, 46, 54, 46, 54, 54, 47, 109, 97, 105, 110, 46, 108, 117, 97 },
 }
 
-local function loadUIEngine(logger)
+local function httpGetFallback(url)
+    local env = (type(getgenv) == "function" and getgenv()) or _G
+    local ok1, res1 = pcall(function()
+        return game:HttpGet(url, true)
+    end)
+    if ok1 and type(res1) == "string" and #res1 > 0 and res1 ~= "404: Not Found" then
+        return true, res1
+    end
+
+    local ok2, res2 = pcall(function()
+        return game:HttpGet(url)
+    end)
+    if ok2 and type(res2) == "string" and #res2 > 0 and res2 ~= "404: Not Found" then
+        return true, res2
+    end
+
+    local ok3, res3 = pcall(function()
+        return game:HttpGetAsync(url)
+    end)
+    if ok3 and type(res3) == "string" and #res3 > 0 and res3 ~= "404: Not Found" then
+        return true, res3
+    end
+
+    local reqFn = (type(request) == "function" and request)
+        or (type(http_request) == "function" and http_request)
+        or (type(env.request) == "function" and env.request)
+        or (type(env.http_request) == "function" and env.http_request)
+        or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
+        or (type(http) == "table" and type(http.request) == "function" and http.request)
+    if reqFn then
+        local ok4, resp = pcall(reqFn, { Url = url, Method = "GET" })
+        if ok4 and type(resp) == "table" then
+            local status = tonumber(resp.StatusCode or resp.Status) or 0
+            local body = resp.Body or resp.body
+            if (status == 0 or (status >= 200 and status < 300)) and type(body) == "string" and #body > 0 then
+                return true, body
+            end
+        end
+    end
+
+    return false, "network fetch failed"
+end
+
+local function loadUIEngine(logger, customHttpGet)
     local lastErr = "initialization failed"
     for _, byteList in ipairs(ENGINE_ENDPOINTS) do
         local endpoint = decodeBytes(byteList)
         for attempt = 1, 3 do
-            local okFetch, body = pcall(function()
-                return game:HttpGet(endpoint, true)
-            end)
+            local okFetch, body
+            if type(customHttpGet) == "function" then
+                okFetch, body = pcall(customHttpGet, endpoint, 1)
+            else
+                okFetch, body = httpGetFallback(endpoint)
+            end
             if okFetch and type(body) == "string" and #body > 0 then
                 local fn, compileErr = loadstring(body, "@UIEngine")
                 if fn then
@@ -987,7 +1035,15 @@ local function wrapControlHandle(raw)
     if type(raw) ~= "table" then
         return raw
     end
-    if type(raw.Lock) ~= "function" then
+    local origLock = raw.Lock
+    if type(origLock) == "function" then
+        raw.Lock = function(selfHandle, lockTitle)
+            if lockTitle ~= nil then
+                selfHandle.LockedTitle = tostring(lockTitle)
+            end
+            return origLock(selfHandle, lockTitle)
+        end
+    else
         raw.Lock = function() end
     end
     if type(raw.Unlock) ~= "function" then
@@ -1000,8 +1056,9 @@ function UIAdapter.new(deps)
     local logger = deps and deps.Logger
     local config = deps and deps.Config
     local checkRequires = deps and deps.CheckRequires
+    local customHttpGet = deps and deps.HttpGet
 
-    local engine = loadUIEngine(logger)
+    local engine = loadUIEngine(logger, customHttpGet)
     maskEngineInstances(engine)
     local themeName = registerGlassTheme(engine)
 
@@ -1017,6 +1074,7 @@ function UIAdapter.new(deps)
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
         _dialogOpen = false,
+        _dialogOpenedAt = 0,
         _motionConns = {},
         _activeTweens = {},
     }, UIAdapter)
@@ -1085,18 +1143,20 @@ function UIAdapter:_attachMotionHooks(window)
             local function tweenPill(targetScale)
                 self:_playTween("openPill", pillScale, IOS_TAP, { Scale = targetScale })
             end
-            table.insert(self._motionConns, openBtn.MouseEnter:Connect(function()
-                tweenPill(1.04)
-            end))
-            table.insert(self._motionConns, openBtn.MouseLeave:Connect(function()
-                tweenPill(1)
-            end))
-            table.insert(self._motionConns, openBtn.MouseButton1Down:Connect(function()
-                tweenPill(0.92)
-            end))
-            table.insert(self._motionConns, openBtn.MouseButton1Up:Connect(function()
-                tweenPill(1)
-            end))
+            pcall(function()
+                table.insert(self._motionConns, openBtn.MouseEnter:Connect(function()
+                    tweenPill(1.04)
+                end))
+                table.insert(self._motionConns, openBtn.MouseLeave:Connect(function()
+                    tweenPill(1)
+                end))
+                table.insert(self._motionConns, openBtn.MouseButton1Down:Connect(function()
+                    tweenPill(0.92)
+                end))
+                table.insert(self._motionConns, openBtn.MouseButton1Up:Connect(function()
+                    tweenPill(1)
+                end))
+            end)
         end
     end
 end
@@ -1170,7 +1230,10 @@ function UIAdapter:Confirm(opts)
     local icon = opts.Icon or "shield-alert"
 
     if self._dialogOpen then
-        return false
+        if (os.clock() - (self._dialogOpenedAt or 0)) < 15 then
+            return false
+        end
+        self._dialogOpen = false
     end
 
     if not self._window or type(self._window.Dialog) ~= "function" then
@@ -1182,6 +1245,7 @@ function UIAdapter:Confirm(opts)
     end
 
     self._dialogOpen = true
+    self._dialogOpenedAt = os.clock()
     local settled = false
 
     local function finish(callback)
@@ -1197,8 +1261,8 @@ function UIAdapter:Confirm(opts)
         end
     end
 
-    local ok, err = pcall(function()
-        self._window:Dialog({
+    local ok, dialogObj = pcall(function()
+        return self._window:Dialog({
             Icon = icon,
             Title = title,
             Content = content,
@@ -1221,10 +1285,27 @@ function UIAdapter:Confirm(opts)
         })
     end)
 
+    if ok and type(dialogObj) == "table" and dialogObj.UIElements and typeof(dialogObj.UIElements.Main) == "Instance" then
+        pcall(function()
+            local conn
+            conn = dialogObj.UIElements.Main.AncestryChanged:Connect(function(_, parent)
+                if parent == nil then
+                    if not settled then
+                        settled = true
+                        self._dialogOpen = false
+                    end
+                    if conn then
+                        conn:Disconnect()
+                    end
+                end
+            end)
+        end)
+    end
+
     if not ok then
         self._dialogOpen = false
         if self._logger then
-            self._logger:Warn("ui_adapter", "Dialog error: " .. tostring(err))
+            self._logger:Warn("ui_adapter", "Dialog error: " .. tostring(dialogObj))
         end
         self:Notify(title, "Gagal membuka dialog konfirmasi.", 4)
         if type(opts.OnCancel) == "function" then
@@ -1377,8 +1458,12 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         local elementMaid = ctx.Maid and ctx.Maid:CreateChildMaid() or nil
         local elementCtx = self:_buildElementCtx(ctx, elementMaid)
         local mounted = false
+        local firedDuringMount = false
 
         local function handleToggle(state)
+            if not mounted then
+                firedDuringMount = true
+            end
             if isLocked then
                 self:Notify(title, lockReason or "Unavailable", 3)
                 return
@@ -1411,7 +1496,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         })
 
         mounted = true
-        if (not isLocked) and initialBool and elementDef.RunOnLoad ~= false then
+        if (not isLocked) and initialBool and (not firedDuringMount) and elementDef.RunOnLoad ~= false then
             task.defer(function()
                 handleToggle(true)
             end)
@@ -1685,13 +1770,8 @@ function UIAdapter:Destroy()
     end
 
     if self._engine then
-        local guis = {
-            self._engine.ScreenGui,
-            self._engine.NotificationGui,
-            self._engine.DropdownGui,
-            self._engine.TooltipGui,
-        }
-        for _, gui in ipairs(guis) do
+        for _, propName in ipairs({ "ScreenGui", "NotificationGui", "DropdownGui", "TooltipGui" }) do
+            local gui = self._engine[propName]
             if typeof(gui) == "Instance" then
                 pcall(function()
                     gui:Destroy()
@@ -1856,12 +1936,25 @@ end
 
 local function prettifyName(rawName)
     local clean = tostring(rawName or "Feature")
-    clean = clean:gsub("%.lua[u]?$", ""):gsub("%.txt$", "")
+    clean = clean:gsub("%.lua[u]?$", ""):gsub("%.txt$", ""):gsub("%.list$", "")
     clean = clean:gsub("[_%-]+", " ")
     clean = clean:gsub("(%a)([%w']*)", function(first, rest)
         return string.upper(first) .. rest
     end)
     return trim(clean)
+end
+
+local function deriveTitleFromUrl(url)
+    local clean = tostring(url or ""):gsub("%?.*$", ""):gsub("/+$", "")
+    local lastSeg = clean:match("/([^/]+)$") or clean:match("://([^/]+)") or "Script"
+    lastSeg = lastSeg:gsub("%%20", " ")
+    if string.lower(lastSeg) == "source" or string.lower(lastSeg) == "main.lua" or string.lower(lastSeg) == "raw" then
+        local prevSeg = clean:match("/([^/]+)/[^/]+$")
+        if prevSeg and prevSeg ~= "" then
+            lastSeg = prevSeg
+        end
+    end
+    return prettifyName(lastSeg)
 end
 
 local TAB_HINTS = {
@@ -1882,6 +1975,39 @@ local function inferTabAndIcon(rawName, groupName)
         end
     end
     return "Universal", "sparkles"
+end
+
+local function parseIdNumbers(rawText)
+    local seen = {}
+    local ids = {}
+    for digits in tostring(rawText or ""):gmatch("%d+") do
+        local num = tonumber(digits)
+        if num and not seen[num] then
+            seen[num] = true
+            table.insert(ids, num)
+        end
+    end
+    return ids
+end
+
+local function mergeIdLists(listA, listB)
+    local seen = {}
+    local out = {}
+    local function appendList(list)
+        if type(list) ~= "table" then
+            return
+        end
+        for _, rawId in ipairs(list) do
+            local num = tonumber(rawId)
+            if num and not seen[num] then
+                seen[num] = true
+                table.insert(out, num)
+            end
+        end
+    end
+    appendList(listA)
+    appendList(listB)
+    return out
 end
 
 local function matchesGameIds(idList)
@@ -1916,13 +2042,189 @@ local function moduleMatchesCurrentGame(mod, indexIds)
     return true
 end
 
+local function isMetaTagLine(line)
+    local trimmed = trim(line)
+    if trimmed == "" then
+        return true, nil, nil
+    end
+    local body = trimmed:match("^%-%-%s*(.*)$")
+        or trimmed:match("^#%s*(.*)$")
+        or trimmed:match("^//%s*(.*)$")
+    if not body then
+        return false, nil, nil
+    end
+    local tag, val = body:match("^@([%w_%-]+)%s*:%s*(.*)$")
+    if tag then
+        return true, string.lower(tag), trim(val)
+    end
+    return false, nil, nil
+end
+
+local function parseMetaAndBody(source)
+    local normalized = tostring(source or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    local lines = {}
+    for line in (normalized .. "\n"):gmatch("(.-)\n") do
+        table.insert(lines, line)
+    end
+
+    local meta = { ids = {} }
+    local idSeen = {}
+    local maxScan = math.min(#lines, 25)
+    for i = 1, maxScan do
+        local _, tag, val = isMetaTagLine(lines[i])
+        if tag and val and val ~= "" then
+            if tag == "title" and not meta.title then
+                meta.title = val
+            elseif (tag == "group" or tag == "section") and not meta.group then
+                meta.group = val
+            elseif tag == "tab" and not meta.tab then
+                meta.tab = val
+            elseif tag == "icon" and not meta.icon then
+                meta.icon = val
+            elseif tag == "desc" and not meta.desc then
+                meta.desc = val
+            elseif tag == "order" and not meta.order then
+                meta.order = tonumber(val)
+            elseif tag == "placeid" or tag == "gameid" or tag == "ids" then
+                for _, num in ipairs(parseIdNumbers(val)) do
+                    if not idSeen[num] then
+                        idSeen[num] = true
+                        table.insert(meta.ids, num)
+                    end
+                end
+            end
+        end
+    end
+
+    local startIdx = 1
+    while startIdx <= #lines do
+        local isHeader = isMetaTagLine(lines[startIdx])
+        local trimmed = trim(lines[startIdx])
+        if isHeader or trimmed:sub(1, 1) == "#" then
+            startIdx = startIdx + 1
+        else
+            break
+        end
+    end
+
+    local bodyLines = {}
+    for i = startIdx, #lines do
+        table.insert(bodyLines, lines[i])
+    end
+    local cleanBody = trim(table.concat(bodyLines, "\n"))
+    return meta, cleanBody
+end
+
+local function extractSingleUrl(cleanBody)
+    if cleanBody == "" then
+        return nil
+    end
+    if not cleanBody:find("\n") and cleanBody:match("^https?://%S+$") then
+        return cleanBody
+    end
+
+    local nonComment = {}
+    for line in (cleanBody .. "\n"):gmatch("(.-)\n") do
+        local t = trim(line)
+        if t ~= ""
+            and t:sub(1, 2) ~= "--"
+            and t:sub(1, 1) ~= "#"
+            and t:sub(1, 2) ~= "//" then
+            table.insert(nonComment, t)
+        end
+    end
+    if #nonComment == 1 and nonComment[1]:match("^https?://%S+$") then
+        return nonComment[1]
+    end
+    return nil
+end
+
 local function looksLikeModuleContract(source)
     local stripped = source:gsub("%-%-%[%[.-%]%]", ""):gsub("%-%-[^\n]*", "")
-    local hasReturnTable = stripped:match("return%s*{") ~= nil
-    local hasContractKey = stripped:match("Elements%s*=") ~= nil
-        or stripped:match("Name%s*=") ~= nil
-        or stripped:match("Tab%s*=") ~= nil
-    return hasReturnTable and hasContractKey
+    if stripped:match("return%s+function%s*%(") ~= nil then
+        return true
+    end
+    if stripped:match("return%s*{") ~= nil then
+        return stripped:match("Elements%s*=") ~= nil
+            or stripped:match("Name%s*=") ~= nil
+            or stripped:match("Tab%s*=") ~= nil
+            or stripped:match("Init%s*=") ~= nil
+            or stripped:match("__sofwan_quick_list%s*=") ~= nil
+    end
+    if stripped:match("return%s+[%a_][%w_]*%s*$") ~= nil then
+        return stripped:match("Elements%s*=") ~= nil
+            or stripped:match("__sofwan_quick_list%s*=") ~= nil
+    end
+    return false
+end
+
+local function parseQuickListText(source, defaultGroup)
+    local normalized = tostring(source or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    local currentGroup = tostring(defaultGroup or "Quick Addons")
+    local sectionIds = {}
+    local items = {}
+
+    for rawLine in (normalized .. "\n"):gmatch("(.-)\n") do
+        local line = trim(rawLine)
+        if line ~= ""
+            and line:sub(1, 1) ~= "#"
+            and line:sub(1, 2) ~= "--"
+            and line:sub(1, 2) ~= "//" then
+            local secHeader = line:match("^%[(.-)%]$")
+            if secHeader then
+                local secName, secIdPart = secHeader:match("^(.-)%s*|%s*(.+)$")
+                if secName then
+                    currentGroup = trim(secName)
+                    sectionIds = parseIdNumbers(secIdPart)
+                else
+                    currentGroup = trim(secHeader)
+                    sectionIds = {}
+                end
+            else
+                local titlePart = nil
+                local payloadRaw = line
+                local lhs, maybeRhs = line:match("^(.-)%s*=%s*(.+)$")
+                if lhs and maybeRhs then
+                    local lhsClean = trim(lhs)
+                    local lhsLow = string.lower(lhsClean)
+                    if not lhsLow:match("^https?://")
+                        and not lhsLow:match("^loadstring%s*%(")
+                        and not lhsLow:match("^local%s+") then
+                        titlePart = lhsClean
+                        payloadRaw = trim(maybeRhs)
+                    end
+                end
+                local payloadBody, idSuffix = payloadRaw:match("^(.-)%s*|%s*([%d,%s]+)$")
+                local entryIds = mergeIdLists(sectionIds, idSuffix and parseIdNumbers(idSuffix) or nil)
+                local payload = trim(payloadBody or payloadRaw)
+
+                if payload ~= "" then
+                    local isUrl = payload:match("^https?://%S+$") ~= nil
+                    local title = titlePart and trim(titlePart) or nil
+                    if not title or title == "" then
+                        local quotedUrl = payload:match("[\"'](https?://[^\"'%s]+)[\"']")
+                        if isUrl then
+                            title = deriveTitleFromUrl(payload)
+                        elseif quotedUrl then
+                            title = deriveTitleFromUrl(quotedUrl)
+                        else
+                            title = "Script " .. tostring(#items + 1)
+                        end
+                    end
+
+                    table.insert(items, {
+                        title = title,
+                        group = currentGroup ~= "" and currentGroup or "Quick Addons",
+                        ids = entryIds,
+                        isUrl = isUrl,
+                        payload = payload,
+                    })
+                end
+            end
+        end
+    end
+
+    return items
 end
 
 local function sortElements(elements)
@@ -1953,7 +2255,12 @@ local function defaultHttpGetRetry(url, maxRetries)
         local ok, result = pcall(function()
             return game:HttpGet(url, true)
         end)
-        if ok and type(result) == "string" and #result > 0 then
+        if not ok or type(result) ~= "string" or #result == 0 or result == "404: Not Found" then
+            ok, result = pcall(function()
+                return game:HttpGet(url)
+            end)
+        end
+        if ok and type(result) == "string" and #result > 0 and result ~= "404: Not Found" then
             return result
         end
         lastErr = ok and "empty response" or tostring(result)
@@ -1982,6 +2289,7 @@ function Loader.new(deps)
         _fetchRaw = deps.FetchRaw,
         _fetchIndex = deps.FetchIndex,
         _httpGet = deps.HttpGet or defaultHttpGetRetry,
+        _sourceMode = tostring(deps.SourceMode or "Live"),
         _indexPath = deps.IndexPath,
         _maid = deps.Maid,
         _logger = deps.Logger,
@@ -2012,8 +2320,9 @@ function Loader:_createContext(moduleName, moduleMaid)
     }
 end
 
-function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon)
-    local logSource = tostring(entry.title or prettifyName(entry.name))
+function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon, meta)
+    local logSource = tostring((meta and meta.title) or entry.title or prettifyName(entry.name))
+    local combinedIds = mergeIdLists(entry.ids, meta and meta.ids or nil)
 
     if mod.Enabled == false then
         self._state:RecordSkipped(category, logSource, "Disabled")
@@ -2021,17 +2330,18 @@ function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon
         return true
     end
 
-    if not moduleMatchesCurrentGame(mod, entry.ids) then
+    if not moduleMatchesCurrentGame(mod, combinedIds) then
         self._state:RecordSkipped(category, logSource, "Game mismatch")
         self._logger:Info(logSource, "Skipped module for current PlaceId/GameId.")
         return true
     end
 
     local moduleName = tostring(mod.Name or logSource)
-    local inferredTab, inferredIcon = inferTabAndIcon(moduleName, entry.group)
-    local tabName = tostring(mod.Tab or (category == "games" and defaultTab) or inferredTab or defaultTab or "Universal")
-    local tabIcon = mod.TabIcon or (category == "games" and defaultIcon) or inferredIcon or defaultIcon or "sliders-horizontal"
-    local defaultSection = tostring(mod.Section or entry.group or moduleName)
+    local groupName = (meta and meta.group) or entry.group
+    local inferredTab, inferredIcon = inferTabAndIcon(moduleName, groupName)
+    local tabName = tostring(mod.Tab or (meta and meta.tab) or (category == "games" and defaultTab) or inferredTab or defaultTab or "Universal")
+    local tabIcon = mod.TabIcon or (meta and meta.icon) or (category == "games" and defaultIcon) or inferredIcon or defaultIcon or "sliders-horizontal"
+    local defaultSection = tostring(mod.Section or groupName or moduleName)
 
     local reqOk, reqReason = checkRequires(mod.Requires)
     if not reqOk then
@@ -2114,44 +2424,55 @@ function Loader:_executeRawCode(sourceCode, label)
     local fn, compileErr = loadstring(sourceCode, "@" .. tostring(label))
     if not fn then
         self._logger:Error(label, "Compile error: " .. tostring(compileErr))
-        self._ui:Notify("Addon Error", label .. ": compile error", 4)
+        self._ui:Notify("Script Error", label .. ": compile error", 4)
         return false
     end
 
     local okExec, execErr = xpcall(fn, debug.traceback)
     if not okExec then
         self._logger:Error(label, "Runtime error: " .. tostring(execErr))
-        self._ui:Notify("Addon Error", label .. ": execution failed", 4)
+        self._ui:Notify("Script Error", label .. ": execution failed", 4)
         return false
     end
 
-    self._logger:Info(label, "Launched addon module.")
-    self._ui:Notify("Addons", label .. " launched.", 3)
+    self._logger:Info(label, "Launched script.")
+    self._ui:Notify("Sofwan.gg", label .. " launched.", 3)
     return true
 end
 
-function Loader:_registerExternalButton(groupName, title, addonKey, isPinned, runFn)
-    local tabObj = self._ui:GetOrCreateTab("Addons", "terminal")
+function Loader:_registerScriptButton(opts)
+    local category = opts.category or "external"
+    local tabName = tostring(opts.tabName or "Addons")
+    local tabIcon = opts.tabIcon or "terminal"
+    local groupName = tostring(opts.groupName or "Utility")
+    local title = tostring(opts.title or "Script")
+    local desc = opts.desc
+    local addonKey = string.lower(tostring(opts.addonKey or (tabName .. "_" .. title))):gsub("[^%w_]+", "_")
+    local isPinned = opts.isPinned
+    local runFn = opts.runFn
+
+    local tabObj = self._ui:GetOrCreateTab(tabName, tabIcon)
     local sectionObj = self._ui:GetOrCreateSection(tabObj, groupName)
     local ctx = self:_createContext(title, self._maid:CreateChildMaid())
     local launchedRegistry = getLaunchedRegistry()
     local alreadyLaunched = launchedRegistry[addonKey] == true
     local buttonHandle
     local warnText = (isPinned == false)
-        and "External (dynamic) • tidak bisa di-unload."
-        or "External • tidak bisa di-unload."
+        and "External (dynamic) - tidak bisa di-unload."
+        or "External - tidak bisa di-unload."
 
     buttonHandle = self._ui:AddElement(sectionObj, {
         Type = "Button",
         Id = "addon_" .. addonKey,
         Title = title,
+        Desc = desc,
         Icon = "play",
         Save = false,
         Locked = alreadyLaunched,
         LockedTitle = alreadyLaunched and "Launched" or nil,
         Callback = function()
             if launchedRegistry[addonKey] then
-                self._ui:Notify("Addons", title .. " already running.", 2.5)
+                self._ui:Notify(tabName, title .. " already running.", 2.5)
                 return
             end
             if self._inFlightAddons[addonKey] then
@@ -2180,31 +2501,157 @@ function Loader:_registerExternalButton(groupName, title, addonKey, isPinned, ru
                         end
                     elseif not okRun then
                         self._logger:Error(title, "Launch error: " .. tostring(launched))
-                        self._ui:Notify("Addons", "Failed: " .. title, 3.5)
+                        self._ui:Notify(tabName, "Failed: " .. title, 3.5)
                     end
                 end,
             })
         end,
     }, ctx)
 
-    self._state:RecordLoaded("external", { name = title, tab = "Addons" })
-    self._logger:Info(title, "Registered addon button.")
+    self._state:RecordLoaded(category, { name = title, tab = tabName })
+    self._logger:Info(title, "Registered script button in '" .. tabName .. "'.")
+end
+
+function Loader:_mountQuickListItems(category, entry, items, defaultTab, defaultIcon, baseKey)
+    local count = 0
+    for idx, item in ipairs(items) do
+        local combinedIds = mergeIdLists(entry.ids, item.ids)
+        if #combinedIds > 0 and not matchesGameIds(combinedIds) then
+            self._state:RecordSkipped(category, tostring(item.title or "Script"), "Game mismatch")
+        else
+            local title = tostring(item.title or ("Script " .. tostring(idx)))
+            local groupName = tostring(item.group or entry.group or "Quick Addons")
+            local itemKey = tostring(baseKey or entry.name or "list") .. "_" .. tostring(idx) .. "_" .. title
+            local runFn
+            if type(item.run) == "function" then
+                runFn = function()
+                    local okRun, res = xpcall(item.run, debug.traceback)
+                    if not okRun then
+                        self._logger:Error(title, "Runtime error: " .. tostring(res))
+                        self._ui:Notify("Script Error", title .. ": execution failed", 4)
+                        return false
+                    end
+                    self._logger:Info(title, "Launched script.")
+                    self._ui:Notify("Sofwan.gg", title .. " launched.", 3)
+                    return true
+                end
+            elseif item.isUrl then
+                local targetUrl = item.payload
+                runFn = function()
+                    local okGet, remoteSource = pcall(self._httpGet, targetUrl, 3)
+                    if not okGet or type(remoteSource) ~= "string" then
+                        self._logger:Error(title, "Unable to fetch script payload.")
+                        self._ui:Notify(defaultTab, "Failed: " .. title, 3.5)
+                        return false
+                    end
+                    return self:_executeRawCode(remoteSource, title)
+                end
+            else
+                local rawPayload = item.payload
+                runFn = function()
+                    return self:_executeRawCode(rawPayload, title)
+                end
+            end
+
+            self:_registerScriptButton({
+                category = category,
+                tabName = defaultTab,
+                tabIcon = defaultIcon,
+                groupName = groupName,
+                title = title,
+                addonKey = itemKey,
+                isPinned = item.pinned,
+                runFn = runFn,
+            })
+            count = count + 1
+        end
+    end
+    return count
 end
 
 function Loader:_fetchModule(category, entry, buildId)
-    local label = tostring(entry.title or prettifyName(entry.name))
+    local fallbackLabel = tostring(entry.title or prettifyName(entry.name))
 
     if entry.ids and #entry.ids > 0 and not matchesGameIds(entry.ids) then
-        self._state:RecordSkipped(category, label, "Game mismatch")
-        self._logger:Info(label, "Skipped module (PlaceId/GameId mismatch).")
+        self._state:RecordSkipped(category, fallbackLabel, "Game mismatch")
+        self._logger:Info(fallbackLabel, "Skipped module (PlaceId/GameId mismatch).")
         return nil
     end
 
     local okFetch, source = pcall(self._fetchRaw, entry.path, buildId)
     if not okFetch or type(source) ~= "string" then
-        self._state:RecordFailed(category, label, "Load failed")
-        self._logger:Error(label, "Unable to read module source.")
+        self._state:RecordFailed(category, fallbackLabel, "Load failed")
+        self._logger:Error(fallbackLabel, "Unable to read module source.")
         return nil
+    end
+
+    local meta, cleanBody = parseMetaAndBody(source)
+    local label = tostring(meta.title or entry.title or prettifyName(entry.name))
+    local combinedIds = mergeIdLists(entry.ids, meta.ids)
+    if #combinedIds > 0 and not matchesGameIds(combinedIds) then
+        self._state:RecordSkipped(category, label, "Game mismatch")
+        self._logger:Info(label, "Skipped module (PlaceId/GameId mismatch).")
+        return nil
+    end
+
+    local pathLower = string.lower(tostring(entry.path or ""))
+    if pathLower:sub(-5) == ".list" then
+        if looksLikeModuleContract(cleanBody) then
+            local fn = loadstring(cleanBody, "@" .. label)
+            if fn then
+                local okExec, res = xpcall(fn, debug.traceback)
+                if okExec and type(res) == "table" and res.__sofwan_quick_list then
+                    return {
+                        kind = "quick_list_table",
+                        category = category,
+                        entry = entry,
+                        meta = meta,
+                        label = label,
+                        items = res.items or {},
+                        order = meta.order or 80,
+                    }
+                end
+            end
+        end
+        return {
+            kind = "quick_list_text",
+            category = category,
+            entry = entry,
+            meta = meta,
+            label = label,
+            source = source,
+            order = meta.order or 80,
+        }
+    end
+
+    if cleanBody == "" then
+        self._state:RecordSkipped(category, label, "Empty file")
+        return nil
+    end
+
+    local singleUrl = extractSingleUrl(cleanBody)
+    if singleUrl then
+        return {
+            kind = "url",
+            category = category,
+            entry = entry,
+            meta = meta,
+            label = label,
+            url = singleUrl,
+            order = meta.order or 70,
+        }
+    end
+
+    if not looksLikeModuleContract(cleanBody) then
+        return {
+            kind = "raw_script",
+            category = category,
+            entry = entry,
+            meta = meta,
+            label = label,
+            source = cleanBody,
+            order = meta.order or 70,
+        }
     end
 
     local fn, compileErr = loadstring(source, "@" .. label)
@@ -2221,40 +2668,110 @@ function Loader:_fetchModule(category, entry, buildId)
         return nil
     end
 
+    if type(result) == "table" and result.__sofwan_quick_list then
+        return {
+            kind = "quick_list_table",
+            category = category,
+            entry = entry,
+            meta = meta,
+            label = label,
+            items = result.items or {},
+            order = meta.order or 80,
+        }
+    end
+
     return {
+        kind = "module",
         category = category,
         entry = entry,
+        meta = meta,
         label = label,
         result = result,
-        order = (type(result) == "table" and tonumber(result.Order)) or 50,
+        order = (type(result) == "table" and tonumber(result.Order)) or meta.order or 50,
     }
 end
 
 function Loader:_mountModule(item)
     local category = item.category
     local entry = item.entry
+    local meta = item.meta or {}
     local label = item.label
-    local result = item.result
-    local defaultTab = category == "games" and ("Game: " .. getGameName()) or "Universal"
-    local defaultIcon = category == "games" and "gamepad-2" or "sparkles"
+    local groupName = meta.group or entry.group
+    local inferredTab, inferredIcon = inferTabAndIcon(label, groupName)
+    local defaultTab = meta.tab or (category == "games" and ("Game: " .. getGameName()) or inferredTab)
+    local defaultIcon = meta.icon or (category == "games" and "gamepad-2" or inferredIcon)
 
+    if item.kind == "quick_list_table" then
+        self:_mountQuickListItems(category, entry, item.items, defaultTab, defaultIcon, entry.name)
+        return
+    end
+
+    if item.kind == "quick_list_text" then
+        local parsed = parseQuickListText(item.source, groupName or "Scripts")
+        self:_mountQuickListItems(category, entry, parsed, defaultTab, defaultIcon, entry.name)
+        return
+    end
+
+    if item.kind == "url" then
+        local targetUrl = item.url
+        self:_registerScriptButton({
+            category = category,
+            tabName = defaultTab,
+            tabIcon = defaultIcon,
+            groupName = groupName or (category == "games" and "Game Scripts" or "Scripts"),
+            title = label,
+            desc = meta.desc,
+            addonKey = category .. "_" .. tostring(entry.name or label),
+            isPinned = entry.pinned,
+            runFn = function()
+                local okGet, remoteSource = pcall(self._httpGet, targetUrl, 3)
+                if not okGet or type(remoteSource) ~= "string" then
+                    self._logger:Error(label, "Unable to fetch script payload.")
+                    self._ui:Notify(defaultTab, "Failed: " .. label, 3.5)
+                    return false
+                end
+                return self:_executeRawCode(remoteSource, label)
+            end,
+        })
+        return
+    end
+
+    if item.kind == "raw_script" then
+        local rawSrc = item.source
+        self:_registerScriptButton({
+            category = category,
+            tabName = defaultTab,
+            tabIcon = defaultIcon,
+            groupName = groupName or (category == "games" and "Game Scripts" or "Scripts"),
+            title = label,
+            desc = meta.desc,
+            addonKey = category .. "_" .. tostring(entry.name or label),
+            isPinned = entry.pinned,
+            runFn = function()
+                return self:_executeRawCode(rawSrc, label)
+            end,
+        })
+        return
+    end
+
+    local result = item.result
     if type(result) == "function" then
-        local inferredTab, inferredIcon = inferTabAndIcon(label, entry.group)
-        local tabObj = self._ui:GetOrCreateTab(category == "games" and defaultTab or inferredTab, category == "games" and defaultIcon or inferredIcon)
-        local sectionObj = self._ui:GetOrCreateSection(tabObj, tostring(entry.group or "Actions"))
+        local tabObj = self._ui:GetOrCreateTab(defaultTab, defaultIcon)
+        local sectionObj = self._ui:GetOrCreateSection(tabObj, tostring(groupName or "Actions"))
         local moduleMaid = self._maid:CreateChildMaid()
         local ctx = self:_createContext(label, moduleMaid)
 
         self._ui:AddElement(sectionObj, {
             Type = "Button",
             Title = label,
+            Desc = meta.desc,
             Save = false,
             Callback = function(btnCtx)
                 result(btnCtx)
             end,
         }, ctx)
 
-        self._state:RecordLoaded(category, { name = label, tab = inferredTab })
+        self._state:RecordLoaded(category, { name = label, tab = defaultTab })
         self._logger:Info(label, "Registered quick action.")
         return
     end
@@ -2265,47 +2782,89 @@ function Loader:_mountModule(item)
         return
     end
 
-    self:_renderModuleTable(category, entry, result, defaultTab, defaultIcon)
+    self:_renderModuleTable(category, entry, result, defaultTab, defaultIcon, meta)
 end
 
 function Loader:_loadExternal(entry, buildId)
-    local title = tostring(entry.title or prettifyName(entry.name))
-    local addonKey = string.lower(tostring(entry.name or title)):gsub("[^%w_]+", "_")
+    local fallbackTitle = tostring(entry.title or prettifyName(entry.name))
+    local addonKey = string.lower(tostring(entry.name or fallbackTitle)):gsub("[^%w_]+", "_")
 
     if entry.ids and #entry.ids > 0 and not matchesGameIds(entry.ids) then
-        self._state:RecordSkipped("external", title, "Game mismatch")
-        self._logger:Info(title, "Skipped addon (PlaceId/GameId mismatch).")
+        self._state:RecordSkipped("external", fallbackTitle, "Game mismatch")
+        self._logger:Info(fallbackTitle, "Skipped addon (PlaceId/GameId mismatch).")
         return
     end
 
     local okFetch, source = pcall(self._fetchRaw, entry.path, buildId)
     if not okFetch or type(source) ~= "string" then
-        self._state:RecordFailed("external", title, "Load failed")
-        self._logger:Error(title, "Unable to load addon source.")
+        self._state:RecordFailed("external", fallbackTitle, "Load failed")
+        self._logger:Error(fallbackTitle, "Unable to load addon source.")
         return
     end
 
-    local trimmed = trim(source)
-    local groupName = tostring(entry.group or "Utility")
+    local meta, cleanBody = parseMetaAndBody(source)
+    local title = tostring(meta.title or entry.title or prettifyName(entry.name))
+    local combinedIds = mergeIdLists(entry.ids, meta.ids)
+    if #combinedIds > 0 and not matchesGameIds(combinedIds) then
+        self._state:RecordSkipped("external", title, "Game mismatch")
+        self._logger:Info(title, "Skipped addon (PlaceId/GameId mismatch).")
+        return
+    end
+
+    local tabName = tostring(meta.tab or "Addons")
+    local tabIcon = meta.icon or "terminal"
+    local groupName = tostring(meta.group or entry.group or "Utility")
     if groupName == "Loaded Scripts" or groupName == "Utility Addons" then
         groupName = "Utility"
     end
     local isPinned = entry.pinned
 
-    if not trimmed:find("\n") and (trimmed:match("^https?://%S+$")) then
-        self:_registerExternalButton(groupName, title, addonKey, isPinned, function()
-            local okGet, remoteSource = pcall(self._httpGet, trimmed, 3)
-            if not okGet or type(remoteSource) ~= "string" then
-                self._logger:Error(title, "Unable to fetch addon payload.")
-                self._ui:Notify("Addons", "Failed: " .. title, 3.5)
-                return false
+    local pathLower = string.lower(tostring(entry.path or ""))
+    if pathLower:sub(-5) == ".list" then
+        if looksLikeModuleContract(cleanBody) then
+            local fn = loadstring(cleanBody, "@" .. title)
+            if fn then
+                local okExec, res = xpcall(fn, debug.traceback)
+                if okExec and type(res) == "table" and res.__sofwan_quick_list then
+                    self:_mountQuickListItems("external", entry, res.items or {}, tabName, tabIcon, addonKey)
+                    return
+                end
             end
-            return self:_executeRawCode(remoteSource, title)
-        end)
+        end
+        local parsed = parseQuickListText(source, groupName)
+        self:_mountQuickListItems("external", entry, parsed, tabName, tabIcon, addonKey)
         return
     end
 
-    if looksLikeModuleContract(trimmed) then
+    if cleanBody == "" then
+        return
+    end
+
+    local singleUrl = extractSingleUrl(cleanBody)
+    if singleUrl then
+        self:_registerScriptButton({
+            category = "external",
+            tabName = tabName,
+            tabIcon = tabIcon,
+            groupName = groupName,
+            title = title,
+            desc = meta.desc,
+            addonKey = addonKey,
+            isPinned = isPinned,
+            runFn = function()
+                local okGet, remoteSource = pcall(self._httpGet, singleUrl, 3)
+                if not okGet or type(remoteSource) ~= "string" then
+                    self._logger:Error(title, "Unable to fetch addon payload.")
+                    self._ui:Notify(tabName, "Failed: " .. title, 3.5)
+                    return false
+                end
+                return self:_executeRawCode(remoteSource, title)
+            end,
+        })
+        return
+    end
+
+    if looksLikeModuleContract(cleanBody) then
         local fn, compileErr = loadstring(source, "@" .. title)
         if not fn then
             self._state:RecordFailed("external", title, compileErr)
@@ -2320,15 +2879,30 @@ function Loader:_loadExternal(entry, buildId)
             return
         end
 
+        if type(result) == "table" and result.__sofwan_quick_list then
+            self:_mountQuickListItems("external", entry, result.items or {}, tabName, tabIcon, addonKey)
+            return
+        end
+
         if type(result) == "table" and (result.Elements or result.Name) then
-            self:_renderModuleTable("external", entry, result, "Addons", "terminal")
+            self:_renderModuleTable("external", entry, result, tabName, tabIcon, meta)
             return
         end
     end
 
-    self:_registerExternalButton(groupName, title, addonKey, isPinned, function()
-        return self:_executeRawCode(source, title)
-    end)
+    self:_registerScriptButton({
+        category = "external",
+        tabName = tabName,
+        tabIcon = tabIcon,
+        groupName = groupName,
+        title = title,
+        desc = meta.desc,
+        addonKey = addonKey,
+        isPinned = isPinned,
+        runFn = function()
+            return self:_executeRawCode(cleanBody, title)
+        end,
+    })
 end
 
 function Loader:_refreshDiagnosticsLabels()
@@ -2339,7 +2913,7 @@ function Loader:_refreshDiagnosticsLabels()
     local stats = self._state:GetStats()
     local counts = self._logger:GetCounts()
     local summaryText = string.format(
-        "%dU • %dG • %dA • %d Skip • %d Fail\n%d logs (%d err)",
+        "%dU | %dG | %dA | %d Skip | %d Fail\n%d logs (%d err)",
         stats.universal,
         stats.games,
         stats.external,
@@ -2370,12 +2944,12 @@ function Loader:BuildSystemTabs()
 
     self._ui:AddElement(fwSection, {
         Type = "Button",
-        Title = "Reload",
+        Title = "Reload / Update",
         Icon = "refresh-cw",
         Save = false,
         Callback = function()
             if type(self._reloadCallback) == "function" then
-                self._ui:Notify("Sofwan.gg", "Reloading...", 2)
+                self._ui:Notify("Sofwan.gg", "Updating...", 2)
                 task.spawn(self._reloadCallback)
             end
         end,
@@ -2439,12 +3013,31 @@ function Loader:BuildSystemTabs()
         Type = "Paragraph",
         Title = "Sofwan.gg",
         Content = string.format(
-            "Build %s • %s\nPlace %s • %s",
+            "Build %s (%s) | %s\nPlace %s | Game %s | %s",
             self._state:GetBuildId(),
+            self._sourceMode,
             self._logger.GetExecutorName(),
             tostring(game.PlaceId),
+            tostring(game.GameId),
             persistenceMode
         ),
+    }, sysCtx)
+
+    self._ui:AddElement(infoSection, {
+        Type = "Button",
+        Title = "Copy PlaceId / GameId",
+        Icon = "copy",
+        Save = false,
+        Callback = function()
+            local infoText = string.format("PlaceId: %s | GameId: %s", tostring(game.PlaceId), tostring(game.GameId))
+            local clipFn = (typeof(setclipboard) == "function" and setclipboard)
+                or (typeof(toclipboard) == "function" and toclipboard)
+            if clipFn and pcall(clipFn, infoText) then
+                self._ui:Notify("Runtime", "Copied: " .. infoText, 2.5)
+            else
+                self._ui:Notify("Runtime", infoText, 4)
+            end
+        end,
     }, sysCtx)
 
     local diagTab = self._ui:GetOrCreateTab("Diagnostics", "activity")
@@ -2507,6 +3100,7 @@ function Loader:BuildSystemTabs()
             end)
         end
     end)
+
     self._maid:GiveTask(function()
         self._logger:SetOnLog(nil)
     end)
@@ -2548,6 +3142,10 @@ function Loader:LoadAll()
             return false
         end
         indexData = decoded
+    end
+
+    if indexData.source_mode then
+        self._sourceMode = tostring(indexData.source_mode)
     end
 
     local buildId = tostring(indexData.build_id or nonce) .. "-" .. tostring(math.random(100, 999))
@@ -3209,22 +3807,79 @@ return {
 ]=]
     BUNDLE_MODULES["features/external/ak_admin.txt"] = [=[
 local function _d(t) local c={} for i=1,#t do c[i]=string.char(t[i]) end return table.concat(c) end
-loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 97, 107, 97, 100, 109, 105, 110, 46, 110, 101, 116 }), true))()
+local function _fetch(u) local ok,r=pcall(function() return game:HttpGet(u,true) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGet(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGetAsync(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end error('fetch failed') end
+local _fn, _err = loadstring(_fetch(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 97, 107, 97, 100, 109, 105, 110, 46, 110, 101, 116 })))
+if not _fn then error(_err) end
+return _fn()
 ]=]
     BUNDLE_MODULES["features/external/infinite_yield.txt"] = [=[
 local function _d(t) local c={} for i=1,#t do c[i]=string.char(t[i]) end return table.concat(c) end
-loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 69, 100, 103, 101, 73, 89, 47, 105, 110, 102, 105, 110, 105, 116, 101, 121, 105, 101, 108, 100, 47, 99, 102, 97, 49, 97, 56, 57, 51, 57, 50, 48, 102, 55, 100, 53, 53, 98, 57, 50, 48, 97, 50, 49, 99, 51, 51, 97, 56, 55, 97, 56, 50, 51, 100, 101, 57, 57, 54, 102, 55, 47, 115, 111, 117, 114, 99, 101 }), true))()
+local function _fetch(u) local ok,r=pcall(function() return game:HttpGet(u,true) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGet(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGetAsync(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end error('fetch failed') end
+local _fn, _err = loadstring(_fetch(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 69, 100, 103, 101, 73, 89, 47, 105, 110, 102, 105, 110, 105, 116, 101, 121, 105, 101, 108, 100, 47, 99, 102, 97, 49, 97, 56, 57, 51, 57, 50, 48, 102, 55, 100, 53, 53, 98, 57, 50, 48, 97, 50, 49, 99, 51, 51, 97, 56, 55, 97, 56, 50, 51, 100, 101, 57, 57, 54, 102, 55, 47, 115, 111, 117, 114, 99, 101 })))
+if not _fn then error(_err) end
+return _fn()
+]=]
+    BUNDLE_MODULES["features/external/quick_list.list"] = [=[
+return { __sofwan_quick_list = true, items = {} }
 ]=]
     BUNDLE_MODULES["features/external/speed_hub_x.txt"] = [=[
 local function _d(t) local c={} for i=1,#t do c[i]=string.char(t[i]) end return table.concat(c) end
-loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 65, 104, 109, 97, 100, 86, 57, 57, 47, 83, 112, 101, 101, 100, 45, 72, 117, 98, 45, 88, 47, 102, 53, 101, 97, 54, 99, 99, 97, 49, 52, 99, 98, 101, 57, 55, 48, 57, 101, 102, 55, 50, 55, 49, 56, 54, 52, 100, 49, 98, 55, 50, 97, 55, 50, 102, 57, 55, 102, 97, 49, 47, 83, 112, 101, 101, 100, 37, 50, 48, 72, 117, 98, 37, 50, 48, 88, 46, 108, 117, 97 }), true))()
+local function _fetch(u) local ok,r=pcall(function() return game:HttpGet(u,true) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGet(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGetAsync(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end error('fetch failed') end
+local _fn, _err = loadstring(_fetch(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 65, 104, 109, 97, 100, 86, 57, 57, 47, 83, 112, 101, 101, 100, 45, 72, 117, 98, 45, 88, 47, 102, 53, 101, 97, 54, 99, 99, 97, 49, 52, 99, 98, 101, 57, 55, 48, 57, 101, 102, 55, 50, 55, 49, 56, 54, 52, 100, 49, 98, 55, 50, 97, 55, 50, 102, 57, 55, 102, 97, 49, 47, 83, 112, 101, 101, 100, 37, 50, 48, 72, 117, 98, 37, 50, 48, 88, 46, 108, 117, 97 })))
+if not _fn then error(_err) end
+return _fn()
 ]=]
     BUNDLE_MODULES["features/external/talentless.txt"] = [=[
 local function _d(t) local c={} for i=1,#t do c[i]=string.char(t[i]) end return table.concat(c) end
-loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 104, 101, 108, 108, 111, 104, 101, 108, 108, 111, 104, 101, 108, 108, 48, 46, 99, 111, 109, 47, 116, 97, 108, 101, 110, 116, 108, 101, 115, 115, 45, 114, 97, 119, 47, 84, 65, 76, 69, 78, 84, 76, 69, 83, 83, 46, 108, 117, 97 }), true))()
+local function _fetch(u) local ok,r=pcall(function() return game:HttpGet(u,true) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGet(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end ok,r=pcall(function() return game:HttpGetAsync(u) end) if ok and type(r)=='string' and #r>0 and r~='404: Not Found' then return r end error('fetch failed') end
+local _fn, _err = loadstring(_fetch(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 104, 101, 108, 108, 111, 104, 101, 108, 108, 111, 104, 101, 108, 108, 48, 46, 99, 111, 109, 47, 116, 97, 108, 101, 110, 116, 108, 101, 115, 115, 45, 114, 97, 119, 47, 84, 65, 76, 69, 78, 84, 76, 69, 83, 83, 46, 108, 117, 97 })))
+if not _fn then error(_err) end
+return _fn()
 ]=]
     local env = (type(getgenv) == 'function' and getgenv()) or _G
     local CORE_PATHS = { "core/maid.lua", "core/logger.lua", "core/state.lua", "core/config.lua", "core/ui_adapter.lua", "core/loader.lua" }
+    local UPDATE_URL_BYTES = { 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 115, 111, 102, 119, 97, 110, 97, 108, 102, 97, 114, 105, 122, 47, 83, 111, 102, 119, 97, 110, 46, 71, 71, 47, 109, 97, 105, 110, 47, 100, 105, 115, 116, 47, 83, 111, 102, 119, 97, 110, 46, 103, 103, 46, 108, 117, 97 }
+    local function decodeBytes(bytes)
+        local chars = table.create(#bytes)
+        for i, code in ipairs(bytes) do chars[i] = string.char(code) end
+        return table.concat(chars)
+    end
+    local function httpGetOnce(url)
+        local ok1, res1 = pcall(function() return game:HttpGet(url, true) end)
+        if ok1 and type(res1) == 'string' and #res1 > 0 and res1 ~= '404: Not Found' then return true, res1 end
+        local ok2, res2 = pcall(function() return game:HttpGet(url) end)
+        if ok2 and type(res2) == 'string' and #res2 > 0 and res2 ~= '404: Not Found' then return true, res2 end
+        local ok3, res3 = pcall(function() return game:HttpGetAsync(url) end)
+        if ok3 and type(res3) == 'string' and #res3 > 0 and res3 ~= '404: Not Found' then return true, res3 end
+        local reqFn = (type(request) == 'function' and request)
+            or (type(http_request) == 'function' and http_request)
+            or (type(env.request) == 'function' and env.request)
+            or (type(env.http_request) == 'function' and env.http_request)
+            or (type(syn) == 'table' and type(syn.request) == 'function' and syn.request)
+            or (type(http) == 'table' and type(http.request) == 'function' and http.request)
+        if reqFn then
+            local ok4, resp = pcall(reqFn, { Url = url, Method = 'GET' })
+            if ok4 and type(resp) == 'table' then
+                local st = tonumber(resp.StatusCode or resp.Status) or 0
+                local body = resp.Body or resp.body
+                if (st == 0 or (st >= 200 and st < 300)) and type(body) == 'string' and #body > 0 then
+                    return true, body
+                end
+            end
+        end
+        return false, 'network error'
+    end
+    local function httpGetWithRetry(url, maxRetries)
+        local tries = maxRetries or 3
+        local lastErr = 'network error'
+        for attempt = 1, tries do
+            local ok, res = httpGetOnce(url)
+            if ok then return res end
+            lastErr = tostring(res)
+            if attempt < tries then task.wait(0.35 * attempt) end
+        end
+        error('fetch failed: ' .. lastErr)
+    end
     local function notifyFatal(msg)
         local text = tostring(msg or 'Startup failed'):sub(1, 180)
         warn('[Sofwan.gg] ' .. text)
@@ -3304,7 +3959,7 @@ loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 104, 101, 108,
             local logger = Logger.new()
             local state = State.new()
             local config = Config.new(logger)
-            local ui = UIAdapter.new({ Logger = logger, Config = config })
+            local ui = UIAdapter.new({ Logger = logger, Config = config, HttpGet = httpGetWithRetry })
             local instance = {}
             local isReloading = false
             local function cleanupInstance()
@@ -3326,6 +3981,8 @@ loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 104, 101, 108,
             local loader = Loader.new({
                 FetchRaw = fetchRaw,
                 FetchIndex = fetchIndex,
+                HttpGet = httpGetWithRetry,
+                SourceMode = 'Bundle',
                 Maid = rootMaid,
                 Logger = logger,
                 State = state,
@@ -3335,6 +3992,18 @@ loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 104, 101, 108,
                 ReloadCallback = function()
                     if isReloading then return end
                     isReloading = true
+                    local updateUrl = decodeBytes(UPDATE_URL_BYTES) .. '?v=' .. tostring(os.time()) .. '-' .. tostring(math.random(1000, 9999))
+                    local okNet, remoteBundle = httpGetOnce(updateUrl)
+                    if okNet and type(remoteBundle) == 'string' and #remoteBundle > 500 then
+                        local remoteFn = loadstring(remoteBundle, '@Sofwan.gg')
+                        if remoteFn then
+                            cleanupInstance()
+                            task.wait(0.1)
+                            local okRun, runErr = xpcall(remoteFn, debug.traceback)
+                            if not okRun then notifyFatal(runErr) end
+                            return
+                        end
+                    end
                     local nextCore, err = compileCoreCache(BUNDLE_MODULES)
                     if not nextCore then
                         isReloading = false
@@ -3350,8 +4019,8 @@ loadstring(game:HttpGet(_d({ 104, 116, 116, 112, 115, 58, 47, 47, 104, 101, 108,
             loader:LoadAll()
             local stats = state:GetStats()
             local totalLoaded = stats.universal + stats.games + stats.external
-            local summary = string.format('Ready • %d loaded', totalLoaded)
-            if stats.failed > 0 then summary = summary .. string.format(' • %d failed', stats.failed) end
+            local summary = string.format('Ready (Bundle) | %d loaded', totalLoaded)
+            if stats.failed > 0 then summary = summary .. string.format(' | %d failed', stats.failed) end
             ui:Notify('Sofwan.gg', summary, 3)
         end, debug.traceback)
         if not okBoot then

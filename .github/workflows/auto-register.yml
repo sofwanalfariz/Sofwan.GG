@@ -1,0 +1,94 @@
+name: Release Gate & Build Bundle
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "features/**"
+      - "core/**"
+      - "main.lua"
+      - "tools/**"
+      - ".github/workflows/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "features/**"
+      - "core/**"
+      - "main.lua"
+      - "tools/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-release:
+    runs-on: ubuntu-latest
+    env:
+      LUAU_VERSION: "0.751"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install luau-compile
+        run: |
+          mkdir -p "${RUNNER_TEMP}/luau"
+          curl -fsSL "https://github.com/luau-lang/luau/releases/download/${LUAU_VERSION}/luau-ubuntu.zip" -o "${RUNNER_TEMP}/luau.zip"
+          unzip -q "${RUNNER_TEMP}/luau.zip" -d "${RUNNER_TEMP}/luau"
+          chmod +x "${RUNNER_TEMP}/luau/luau-compile"
+          echo "${RUNNER_TEMP}/luau" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/luau/luau-compile" --help >/dev/null 2>&1 || true
+
+      - name: Check Luau syntax for all source files
+        run: |
+          set -euo pipefail
+          FAILED=0
+          COUNT=0
+          while IFS= read -r -d '' file; do
+            COUNT=$((COUNT + 1))
+            if ! luau-compile --binary "${file}" >/dev/null; then
+              echo "::error file=${file}::Luau syntax check failed"
+              FAILED=1
+            fi
+          done < <(find main.lua core features -type f \( -name "*.lua" -o -name "*.luau" \) ! -name "_*" ! -path "*/_*" -print0 | sort -z)
+
+          echo "Checked ${COUNT} Luau source files."
+          if [ "${COUNT}" -eq 0 ] || [ "${FAILED}" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Build manifest.json and zero-leak dist bundle
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 tools/build_dist.py --check --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
+          else
+            python3 tools/build_dist.py --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
+            luau-compile --binary dist/Sofwan.gg.lua >/dev/null
+          fi
+
+      - name: Commit and push updated manifest.json and dist/
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain manifest.json dist)" ]; then
+            git add manifest.json dist
+            git commit -m "chore: release manifest ${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7} [skip ci]"
+            git pull --rebase --autostash origin main || true
+            git push
+          else
+            echo "manifest.json and dist/ are already up to date."
+          fi

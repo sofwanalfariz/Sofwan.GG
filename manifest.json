@@ -1,7 +1,7 @@
 {
   "build_id": "1-local",
   "commit": "local",
-  "updated_at": "2026-12-29T14:20:07Z",
+  "updated_at": "2027-01-01T18:07:51Z",
   "universal": [
     {
       "path": "features/universal/day_lock.lua",
@@ -33,6 +33,12 @@
       "title": "Infinite Yield"
     },
     {
+      "path": "features/external/quick_list.list",
+      "name": "quick_list",
+      "group": "Utility",
+      "pinned": true
+    },
+    {
       "path": "features/external/speed_hub_x.txt",
       "name": "speed_hub_x",
       "group": "Hubs",
@@ -46,5 +52,21 @@
       "pinned": false,
       "title": "Talentless"
     }
-  ]
+  ],
+  "blobs": {
+    "core/maid.lua": "74eec5e1b611124a316e09cdb729150b341d39bb",
+    "core/logger.lua": "ac8b8336bfd5df725385bd6d7dbce86ae4557460",
+    "core/state.lua": "c8af8706ea61fe3486c8fc7791f7edf91a1da314",
+    "core/config.lua": "2860db5962b4825ac9990eb8832c2a1d58e6a9ce",
+    "core/ui_adapter.lua": "d33dbb9970b0fe72abd0759eeb8eeaac299b6a29",
+    "core/loader.lua": "a1afb1ff4ca3f44de0ad95292eff6bf013e433bd",
+    "features/universal/day_lock.lua": "57c6db89a86c08952b37559ae34313d0e42767c5",
+    "features/universal/movement_hub.lua": "8075f604c312e024ac1114daecea2ba0d2cd3ff4",
+    "features/universal/noclip.lua": "877081e83eb2a65e101806d10d58f807454d0682",
+    "features/external/ak_admin.txt": "aa767716c8be10546f6d6384b4e35d9bd13e00d2",
+    "features/external/infinite_yield.txt": "ce76d38d8bfd46f9493701b143eb2d8a7b7584ef",
+    "features/external/quick_list.list": "255fe4a95cf1d4bd25cd5136d656d0dcfa6a3eb9",
+    "features/external/speed_hub_x.txt": "a1db59f32306e8cba6eee373ac77f87c28fc70ab",
+    "features/external/talentless.txt": "cc587b794655239864240c9107f9ef66abb48d7d"
+  }
 }

@@ -63,14 +63,60 @@ local ENGINE_ENDPOINTS = {
     { 104, 116, 116, 112, 115, 58, 47, 47, 103, 105, 116, 104, 117, 98, 46, 99, 111, 109, 47, 70, 111, 111, 116, 97, 103, 101, 115, 117, 115, 47, 87, 105, 110, 100, 85, 73, 47, 114, 101, 108, 101, 97, 115, 101, 115, 47, 100, 111, 119, 110, 108, 111, 97, 100, 47, 49, 46, 54, 46, 54, 54, 47, 109, 97, 105, 110, 46, 108, 117, 97 },
 }
 
-local function loadUIEngine(logger)
+local function httpGetFallback(url)
+    local env = (type(getgenv) == "function" and getgenv()) or _G
+    local ok1, res1 = pcall(function()
+        return game:HttpGet(url, true)
+    end)
+    if ok1 and type(res1) == "string" and #res1 > 0 and res1 ~= "404: Not Found" then
+        return true, res1
+    end
+
+    local ok2, res2 = pcall(function()
+        return game:HttpGet(url)
+    end)
+    if ok2 and type(res2) == "string" and #res2 > 0 and res2 ~= "404: Not Found" then
+        return true, res2
+    end
+
+    local ok3, res3 = pcall(function()
+        return game:HttpGetAsync(url)
+    end)
+    if ok3 and type(res3) == "string" and #res3 > 0 and res3 ~= "404: Not Found" then
+        return true, res3
+    end
+
+    local reqFn = (type(request) == "function" and request)
+        or (type(http_request) == "function" and http_request)
+        or (type(env.request) == "function" and env.request)
+        or (type(env.http_request) == "function" and env.http_request)
+        or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
+        or (type(http) == "table" and type(http.request) == "function" and http.request)
+    if reqFn then
+        local ok4, resp = pcall(reqFn, { Url = url, Method = "GET" })
+        if ok4 and type(resp) == "table" then
+            local status = tonumber(resp.StatusCode or resp.Status) or 0
+            local body = resp.Body or resp.body
+            if (status == 0 or (status >= 200 and status < 300)) and type(body) == "string" and #body > 0 then
+                return true, body
+            end
+        end
+    end
+
+    return false, "network fetch failed"
+end
+
+local function loadUIEngine(logger, customHttpGet)
     local lastErr = "initialization failed"
     for _, byteList in ipairs(ENGINE_ENDPOINTS) do
         local endpoint = decodeBytes(byteList)
         for attempt = 1, 3 do
-            local okFetch, body = pcall(function()
-                return game:HttpGet(endpoint, true)
-            end)
+            local okFetch, body
+            if type(customHttpGet) == "function" then
+                okFetch, body = pcall(customHttpGet, endpoint, 1)
+            else
+                okFetch, body = httpGetFallback(endpoint)
+            end
             if okFetch and type(body) == "string" and #body > 0 then
                 local fn, compileErr = loadstring(body, "@UIEngine")
                 if fn then
@@ -177,7 +223,15 @@ local function wrapControlHandle(raw)
     if type(raw) ~= "table" then
         return raw
     end
-    if type(raw.Lock) ~= "function" then
+    local origLock = raw.Lock
+    if type(origLock) == "function" then
+        raw.Lock = function(selfHandle, lockTitle)
+            if lockTitle ~= nil then
+                selfHandle.LockedTitle = tostring(lockTitle)
+            end
+            return origLock(selfHandle, lockTitle)
+        end
+    else
         raw.Lock = function() end
     end
     if type(raw.Unlock) ~= "function" then
@@ -190,8 +244,9 @@ function UIAdapter.new(deps)
     local logger = deps and deps.Logger
     local config = deps and deps.Config
     local checkRequires = deps and deps.CheckRequires
+    local customHttpGet = deps and deps.HttpGet
 
-    local engine = loadUIEngine(logger)
+    local engine = loadUIEngine(logger, customHttpGet)
     maskEngineInstances(engine)
     local themeName = registerGlassTheme(engine)
 
@@ -207,6 +262,7 @@ function UIAdapter.new(deps)
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
         _dialogOpen = false,
+        _dialogOpenedAt = 0,
         _motionConns = {},
         _activeTweens = {},
     }, UIAdapter)
@@ -275,18 +331,20 @@ function UIAdapter:_attachMotionHooks(window)
             local function tweenPill(targetScale)
                 self:_playTween("openPill", pillScale, IOS_TAP, { Scale = targetScale })
             end
-            table.insert(self._motionConns, openBtn.MouseEnter:Connect(function()
-                tweenPill(1.04)
-            end))
-            table.insert(self._motionConns, openBtn.MouseLeave:Connect(function()
-                tweenPill(1)
-            end))
-            table.insert(self._motionConns, openBtn.MouseButton1Down:Connect(function()
-                tweenPill(0.92)
-            end))
-            table.insert(self._motionConns, openBtn.MouseButton1Up:Connect(function()
-                tweenPill(1)
-            end))
+            pcall(function()
+                table.insert(self._motionConns, openBtn.MouseEnter:Connect(function()
+                    tweenPill(1.04)
+                end))
+                table.insert(self._motionConns, openBtn.MouseLeave:Connect(function()
+                    tweenPill(1)
+                end))
+                table.insert(self._motionConns, openBtn.MouseButton1Down:Connect(function()
+                    tweenPill(0.92)
+                end))
+                table.insert(self._motionConns, openBtn.MouseButton1Up:Connect(function()
+                    tweenPill(1)
+                end))
+            end)
         end
     end
 end
@@ -360,7 +418,10 @@ function UIAdapter:Confirm(opts)
     local icon = opts.Icon or "shield-alert"
 
     if self._dialogOpen then
-        return false
+        if (os.clock() - (self._dialogOpenedAt or 0)) < 15 then
+            return false
+        end
+        self._dialogOpen = false
     end
 
     if not self._window or type(self._window.Dialog) ~= "function" then
@@ -372,6 +433,7 @@ function UIAdapter:Confirm(opts)
     end
 
     self._dialogOpen = true
+    self._dialogOpenedAt = os.clock()
     local settled = false
 
     local function finish(callback)
@@ -387,8 +449,8 @@ function UIAdapter:Confirm(opts)
         end
     end
 
-    local ok, err = pcall(function()
-        self._window:Dialog({
+    local ok, dialogObj = pcall(function()
+        return self._window:Dialog({
             Icon = icon,
             Title = title,
             Content = content,
@@ -411,10 +473,27 @@ function UIAdapter:Confirm(opts)
         })
     end)
 
+    if ok and type(dialogObj) == "table" and dialogObj.UIElements and typeof(dialogObj.UIElements.Main) == "Instance" then
+        pcall(function()
+            local conn
+            conn = dialogObj.UIElements.Main.AncestryChanged:Connect(function(_, parent)
+                if parent == nil then
+                    if not settled then
+                        settled = true
+                        self._dialogOpen = false
+                    end
+                    if conn then
+                        conn:Disconnect()
+                    end
+                end
+            end)
+        end)
+    end
+
     if not ok then
         self._dialogOpen = false
         if self._logger then
-            self._logger:Warn("ui_adapter", "Dialog error: " .. tostring(err))
+            self._logger:Warn("ui_adapter", "Dialog error: " .. tostring(dialogObj))
         end
         self:Notify(title, "Gagal membuka dialog konfirmasi.", 4)
         if type(opts.OnCancel) == "function" then
@@ -567,8 +646,12 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         local elementMaid = ctx.Maid and ctx.Maid:CreateChildMaid() or nil
         local elementCtx = self:_buildElementCtx(ctx, elementMaid)
         local mounted = false
+        local firedDuringMount = false
 
         local function handleToggle(state)
+            if not mounted then
+                firedDuringMount = true
+            end
             if isLocked then
                 self:Notify(title, lockReason or "Unavailable", 3)
                 return
@@ -601,7 +684,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
         })
 
         mounted = true
-        if (not isLocked) and initialBool and elementDef.RunOnLoad ~= false then
+        if (not isLocked) and initialBool and (not firedDuringMount) and elementDef.RunOnLoad ~= false then
             task.defer(function()
                 handleToggle(true)
             end)
@@ -875,13 +958,8 @@ function UIAdapter:Destroy()
     end
 
     if self._engine then
-        local guis = {
-            self._engine.ScreenGui,
-            self._engine.NotificationGui,
-            self._engine.DropdownGui,
-            self._engine.TooltipGui,
-        }
-        for _, gui in ipairs(guis) do
+        for _, propName in ipairs({ "ScreenGui", "NotificationGui", "DropdownGui", "TooltipGui" }) do
+            local gui = self._engine[propName]
             if typeof(gui) == "Instance" then
                 pcall(function()
                     gui:Destroy()
