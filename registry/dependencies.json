@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2027-01-01T19:03:05Z",
+  "coreProviders": {
+    "Core.Analyzer": "2.0.0",
+    "Core.AutoUI": "2.0.0",
+    "Core.Cache": "2.0.0",
+    "Core.Config": "2.0.0",
+    "Core.Dependency": "2.0.0",
+    "Core.Discovery": "2.0.0",
+    "Core.Loader": "2.0.0",
+    "Core.Logger": "2.0.0",
+    "Core.Maid": "2.0.0",
+    "Core.Security": "2.0.0",
+    "Core.SmartAnalyzer": "2.0.0",
+    "Core.State": "2.0.0",
+    "Core.UI": "2.0.0",
+    "Core.Updater": "2.0.0"
+  },
+  "pluginDependencies": {
+    "external.ak_admin": [],
+    "external.infinite_yield": [],
+    "external.quick_list": [],
+    "external.speed_hub_x": [],
+    "external.talentless": [],
+    "universal.day_lock": [
+      "Core.UI"
+    ],
+    "universal.movement_hub": [
+      "Core.UI"
+    ],
+    "universal.noclip": [
+      "Core.UI"
+    ]
+  },
+  "resolvedOrder": [
+    "external.ak_admin",
+    "external.infinite_yield",
+    "external.quick_list",
+    "external.speed_hub_x",
+    "external.talentless",
+    "universal.day_lock",
+    "universal.movement_hub",
+    "universal.noclip"
+  ],
+  "cycles": [],
+  "errors": {}
+}

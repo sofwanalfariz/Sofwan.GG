@@ -1,72 +1,698 @@
 {
-  "build_id": "1-5620a28",
-  "commit": "5620a28072ed11fcab37c0ca8bc430abbd089a0f",
-  "updated_at": "2027-01-01T18:09:12Z",
+  "schemaVersion": "2.0.0",
+  "version": "2.0.0",
+  "build_id": "1-local",
+  "commit": "local",
+  "channel": "stable",
+  "updatedAt": "2027-01-01T19:03:05Z",
+  "updated_at": "2027-01-01T19:03:05Z",
+  "core": [
+    {
+      "id": "Core.Maid",
+      "path": "core/maid.lua",
+      "version": "2.0.0",
+      "sha256": "7527f912623bad677201af227a64f19a51ce6307613f99d344d0aa00c3d6a5e3",
+      "blobSha": "74eec5e1b611124a316e09cdb729150b341d39bb",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Logger",
+      "path": "core/logger.lua",
+      "version": "2.0.0",
+      "sha256": "cd53d00e37ee18ce03e3506476d9790a9eb3bdffba98f40a12d037e0d47bdb35",
+      "blobSha": "ac8b8336bfd5df725385bd6d7dbce86ae4557460",
+      "scope": "core"
+    },
+    {
+      "id": "Core.State",
+      "path": "core/state.lua",
+      "version": "2.0.0",
+      "sha256": "de68cb619a85845f98caf7eacec420897edf1f31980d8f561f318cb0e8738974",
+      "blobSha": "d7546a1a525a2bf6ad8a531c6625c72109720e30",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Config",
+      "path": "core/config.lua",
+      "version": "2.0.0",
+      "sha256": "2f4791c14bc3f9370e5112a4c6d8a012a0b6d778502c72747f45bbe13a2d84f9",
+      "blobSha": "2860db5962b4825ac9990eb8832c2a1d58e6a9ce",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Security",
+      "path": "core/security.lua",
+      "version": "2.0.0",
+      "sha256": "e90bc2a1e226df8ed264e879f011cac7ef9faee73100df874e602cc78ee43259",
+      "blobSha": "c6511d6ec20c6ee652fd8056c1940675e0949b5f",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Cache",
+      "path": "core/cache.lua",
+      "version": "2.0.0",
+      "sha256": "752d4ff62073bad1b98f604e1d062e2764e552aed35f15634ef656812207b97c",
+      "blobSha": "0360bf5de9589456b2cb826c093b2294f86d0c95",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Analyzer",
+      "path": "core/analyzer.lua",
+      "version": "2.0.0",
+      "sha256": "b5f7120b90d0dafc182a7a0c4525436451d3657e395c4d5d2a659458179aaa70",
+      "blobSha": "576d49ccd5c957f61636c02a264b85cc4444bb87",
+      "scope": "core"
+    },
+    {
+      "id": "Core.SmartAnalyzer",
+      "path": "core/smart_analyzer.lua",
+      "version": "2.0.0",
+      "sha256": "ebb6cb1ea985a9e9c0ff9dc3afaca0769dc1447d054b36ea1ab094b612eca3be",
+      "blobSha": "24551439b0ff1248c68d5d9ac0d058639b6b3fe2",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Discovery",
+      "path": "core/discovery.lua",
+      "version": "2.0.0",
+      "sha256": "6d6c1210a480d3fae1833a430d4781b0d2b7be15eb145b672885b058624941fc",
+      "blobSha": "c43e73965ddf44ec97efe32c43d6938436b3109e",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Dependency",
+      "path": "core/dependency.lua",
+      "version": "2.0.0",
+      "sha256": "2a7b4385b1a546a37afbef41a54bab0bf907cfdb4501520b4bf3d5eac335bd25",
+      "blobSha": "0662dda74ca6671012514df33d98d346eedbfa3b",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Updater",
+      "path": "core/updater.lua",
+      "version": "2.0.0",
+      "sha256": "13ec42a787a8f46382451949f8fa39504fdc222c16ebd32cef1bda16ed72faaa",
+      "blobSha": "65a06c70867416903f3db60d0a4e4565728ff53a",
+      "scope": "core"
+    },
+    {
+      "id": "Core.UI",
+      "path": "core/ui_adapter.lua",
+      "version": "2.0.0",
+      "sha256": "393ca77f03c737bd0dfc525b60ff997ee9c066b82786e12eee99fbcfc7d1e456",
+      "blobSha": "4fb960081816f744da826c186f5bea7faaef6528",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.AutoUI",
+      "path": "core/auto_ui.lua",
+      "version": "2.0.0",
+      "sha256": "cd7425b719bd4ad0be00bdbd785e54eb5cbc9d7b09ce0427ac4930ef18915a4e",
+      "blobSha": "6d3047ca3efb4c1834a9f1535727feda3db60cb0",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.Loader",
+      "path": "core/loader.lua",
+      "version": "2.0.0",
+      "sha256": "1c2efa0f30f7cd0b7ef5b34833a1686ecdbc0ecfd5c5450a07568701fd445142",
+      "blobSha": "e64286318050a67ef5e98acd1f5c61639d90d901",
+      "scope": "core"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "external.ak_admin",
+      "name": "AK Admin",
+      "description": "",
+      "category": "Admin",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/external/ak_admin.txt",
+      "path": "features/external/ak_admin.txt",
+      "sourceBucket": "external",
+      "type": "external_url",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "entry": true,
+      "sha256": "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f",
+      "blobSha": "aa767716c8be10546f6d6384b4e35d9bd13e00d2",
+      "enabled": true,
+      "pinned": false,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Admin"
+      ],
+      "suspiciousPatterns": [
+        "unpinned_external_url"
+      ],
+      "tags": [
+        "admin",
+        "external",
+        "external_url"
+      ],
+      "tab": "Addons",
+      "section": "Admin",
+      "icon": "",
+      "order": 50,
+      "uiSchema": [],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "external.infinite_yield",
+      "name": "Infinite Yield",
+      "description": "",
+      "category": "Admin",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/external/infinite_yield.txt",
+      "path": "features/external/infinite_yield.txt",
+      "sourceBucket": "external",
+      "type": "external_url",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "entry": true,
+      "sha256": "5cc3256b1f17df814bf67ce118cf0229b07aa2090a4711775dc29f80ccdc37af",
+      "blobSha": "ce76d38d8bfd46f9493701b143eb2d8a7b7584ef",
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Admin"
+      ],
+      "suspiciousPatterns": [],
+      "tags": [
+        "admin",
+        "external",
+        "external_url"
+      ],
+      "tab": "Addons",
+      "section": "Admin",
+      "icon": "",
+      "order": 50,
+      "uiSchema": [],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "external.quick_list",
+      "name": "Quick List",
+      "description": "",
+      "category": "Interface",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/external/quick_list.list",
+      "path": "features/external/quick_list.list",
+      "sourceBucket": "external",
+      "type": "quick_list",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [],
+      "permissions": [
+        "external_exec"
+      ],
+      "entry": true,
+      "sha256": "f0a81b65577650b03cc0639cf7e4bed51fbf2bdacfc934c5c56a2e0978987ebf",
+      "blobSha": "255fe4a95cf1d4bd25cd5136d656d0dcfa6a3eb9",
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.75,
+      "evidence": [
+        "ext:.list",
+        "keyword:ui"
+      ],
+      "suspiciousPatterns": [],
+      "tags": [
+        "external",
+        "interface",
+        "quick_list"
+      ],
+      "tab": "Addons",
+      "section": "Utility",
+      "icon": "",
+      "order": 50,
+      "uiSchema": [],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "external.speed_hub_x",
+      "name": "Speed Hub X",
+      "description": "",
+      "category": "Utility",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/external/speed_hub_x.txt",
+      "path": "features/external/speed_hub_x.txt",
+      "sourceBucket": "external",
+      "type": "external_url",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "entry": true,
+      "sha256": "9cada01280c8090c0296c34c6efdafe577139795ef640bec103cd1bb2555c037",
+      "blobSha": "a1db59f32306e8cba6eee373ac77f87c28fc70ab",
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Hubs"
+      ],
+      "suspiciousPatterns": [],
+      "tags": [
+        "external",
+        "external_url",
+        "utility"
+      ],
+      "tab": "Addons",
+      "section": "Hubs",
+      "icon": "",
+      "order": 50,
+      "uiSchema": [],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "external.talentless",
+      "name": "Talentless",
+      "description": "",
+      "category": "Utility",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/external/talentless.txt",
+      "path": "features/external/talentless.txt",
+      "sourceBucket": "external",
+      "type": "external_url",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "entry": true,
+      "sha256": "2303b2aad523fc65badaac20bf570f599030f4a5d2d8e34ed8dab870249131ba",
+      "blobSha": "cc587b794655239864240c9107f9ef66abb48d7d",
+      "enabled": true,
+      "pinned": false,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Utility"
+      ],
+      "suspiciousPatterns": [
+        "unpinned_external_url"
+      ],
+      "tags": [
+        "external",
+        "external_url",
+        "utility"
+      ],
+      "tab": "Addons",
+      "section": "Utility",
+      "icon": "",
+      "order": 50,
+      "uiSchema": [],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "universal.day_lock",
+      "name": "Day & Lighting Lock",
+      "description": "",
+      "category": "Interface",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/universal/day_lock.lua",
+      "path": "features/universal/day_lock.lua",
+      "sourceBucket": "universal",
+      "type": "universal",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [],
+      "entry": true,
+      "sha256": "a48acc3652ddaa12058f80a5f35f1056a67dcb02a1b465cc874bec2955d1d0af",
+      "blobSha": "57c6db89a86c08952b37559ae34313d0e42767c5",
+      "enabled": false,
+      "pinned": true,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "contract+folder:universal",
+        "lua:Tab=Visuals"
+      ],
+      "suspiciousPatterns": [],
+      "tags": [
+        "interface",
+        "universal"
+      ],
+      "tab": "Visuals",
+      "section": "Day Lock",
+      "icon": "sun",
+      "order": 10,
+      "uiSchema": [
+        {
+          "title": "Day Lock",
+          "type": "Toggle",
+          "id": "day_lock_enabled"
+        },
+        {
+          "title": "Clock Time",
+          "type": "Slider",
+          "id": "day_lock_clock_time"
+        },
+        {
+          "title": "Lighting & Fog",
+          "type": "Toggle",
+          "id": "day_lock_adjust_look"
+        },
+        {
+          "title": "Brightness",
+          "type": "Slider",
+          "id": "day_lock_brightness"
+        },
+        {
+          "title": "Fog End",
+          "type": "Slider",
+          "id": "day_lock_fog_end"
+        }
+      ],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "universal.movement_hub",
+      "name": "Movement Hub",
+      "description": "",
+      "category": "Movement",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/universal/movement_hub.lua",
+      "path": "features/universal/movement_hub.lua",
+      "sourceBucket": "universal",
+      "type": "universal",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [
+        "metahook"
+      ],
+      "entry": true,
+      "sha256": "807e1cc4c13b9ab3eccc0d3198681ffb587d3c89fa8061845c30ad463f79bf0e",
+      "blobSha": "8075f604c312e024ac1114daecea2ba0d2cd3ff4",
+      "enabled": false,
+      "pinned": true,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "contract+folder:universal",
+        "lua:Tab=Movement"
+      ],
+      "suspiciousPatterns": [],
+      "tags": [
+        "movement",
+        "universal"
+      ],
+      "tab": "Movement",
+      "section": "WalkSpeed",
+      "icon": "footprints",
+      "order": 10,
+      "uiSchema": [
+        {
+          "title": "WalkSpeed",
+          "type": "Toggle",
+          "id": "walkspeed_enabled"
+        },
+        {
+          "title": "Speed",
+          "type": "Slider",
+          "id": "walkspeed_value"
+        },
+        {
+          "title": "Compat Mode",
+          "type": "Toggle",
+          "id": "walkspeed_force_compat"
+        },
+        {
+          "title": "Infinite Jump",
+          "type": "Toggle",
+          "id": "infinite_jump"
+        },
+        {
+          "title": "Anti-AFK",
+          "type": "Toggle",
+          "id": "anti_afk"
+        }
+      ],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    },
+    {
+      "id": "universal.noclip",
+      "name": "Noclip System",
+      "description": "",
+      "category": "Movement",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "source": "features/universal/noclip.lua",
+      "path": "features/universal/noclip.lua",
+      "sourceBucket": "universal",
+      "type": "universal",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [],
+      "entry": true,
+      "sha256": "c893a05ba2224fd1c0b3bf2f7bdf00bf7cb1878dc6d728f1af6808ec694a506b",
+      "blobSha": "877081e83eb2a65e101806d10d58f807454d0682",
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "validationErrors": [],
+      "confidence": 0.9,
+      "evidence": [
+        "contract+folder:universal",
+        "lua:Tab=Movement"
+      ],
+      "suspiciousPatterns": [],
+      "tags": [
+        "movement",
+        "universal"
+      ],
+      "tab": "Movement",
+      "section": "Collision",
+      "icon": "footprints",
+      "order": 20,
+      "uiSchema": [],
+      "autoUi": null,
+      "updatedAt": "2027-01-01T19:03:05Z"
+    }
+  ],
+  "quarantined": [],
   "universal": [
     {
+      "id": "universal.day_lock",
       "path": "features/universal/day_lock.lua",
-      "name": "day_lock"
+      "name": "day_lock",
+      "title": "Day & Lighting Lock",
+      "version": "1.0.0",
+      "category": "Interface",
+      "type": "universal",
+      "sha256": "a48acc3652ddaa12058f80a5f35f1056a67dcb02a1b465cc874bec2955d1d0af",
+      "validationStatus": "published",
+      "group": "Day Lock",
+      "dependencies": [
+        "Core.UI"
+      ]
     },
     {
+      "id": "universal.movement_hub",
       "path": "features/universal/movement_hub.lua",
-      "name": "movement_hub"
+      "name": "movement_hub",
+      "title": "Movement Hub",
+      "version": "1.0.0",
+      "category": "Movement",
+      "type": "universal",
+      "sha256": "807e1cc4c13b9ab3eccc0d3198681ffb587d3c89fa8061845c30ad463f79bf0e",
+      "validationStatus": "published",
+      "group": "WalkSpeed",
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [
+        "metahook"
+      ]
     },
     {
+      "id": "universal.noclip",
       "path": "features/universal/noclip.lua",
-      "name": "noclip"
+      "name": "noclip",
+      "title": "Noclip System",
+      "version": "1.0.0",
+      "category": "Movement",
+      "type": "universal",
+      "sha256": "c893a05ba2224fd1c0b3bf2f7bdf00bf7cb1878dc6d728f1af6808ec694a506b",
+      "validationStatus": "published",
+      "group": "Collision",
+      "dependencies": [
+        "Core.UI"
+      ]
     }
   ],
   "games": [],
   "external": [
     {
+      "id": "external.ak_admin",
       "path": "features/external/ak_admin.txt",
       "name": "ak_admin",
+      "title": "AK Admin",
+      "version": "1.0.0",
+      "category": "Admin",
+      "type": "external_url",
+      "sha256": "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f",
+      "validationStatus": "published",
       "group": "Admin",
-      "pinned": false,
-      "title": "AK Admin"
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "pinned": false
     },
     {
+      "id": "external.infinite_yield",
       "path": "features/external/infinite_yield.txt",
       "name": "infinite_yield",
+      "title": "Infinite Yield",
+      "version": "1.0.0",
+      "category": "Admin",
+      "type": "external_url",
+      "sha256": "5cc3256b1f17df814bf67ce118cf0229b07aa2090a4711775dc29f80ccdc37af",
+      "validationStatus": "published",
       "group": "Admin",
-      "pinned": true,
-      "title": "Infinite Yield"
-    },
-    {
-      "path": "features/external/quick_list.list",
-      "name": "quick_list",
-      "group": "Utility",
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
       "pinned": true
     },
     {
-      "path": "features/external/speed_hub_x.txt",
-      "name": "speed_hub_x",
-      "group": "Hubs",
-      "pinned": true,
-      "title": "Speed Hub X"
+      "id": "external.quick_list",
+      "path": "features/external/quick_list.list",
+      "name": "quick_list",
+      "title": "Quick List",
+      "version": "1.0.0",
+      "category": "Interface",
+      "type": "quick_list",
+      "sha256": "f0a81b65577650b03cc0639cf7e4bed51fbf2bdacfc934c5c56a2e0978987ebf",
+      "validationStatus": "published",
+      "group": "Utility",
+      "permissions": [
+        "external_exec"
+      ],
+      "pinned": true
     },
     {
+      "id": "external.speed_hub_x",
+      "path": "features/external/speed_hub_x.txt",
+      "name": "speed_hub_x",
+      "title": "Speed Hub X",
+      "version": "1.0.0",
+      "category": "Utility",
+      "type": "external_url",
+      "sha256": "9cada01280c8090c0296c34c6efdafe577139795ef640bec103cd1bb2555c037",
+      "validationStatus": "published",
+      "group": "Hubs",
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "pinned": true
+    },
+    {
+      "id": "external.talentless",
       "path": "features/external/talentless.txt",
       "name": "talentless",
+      "title": "Talentless",
+      "version": "1.0.0",
+      "category": "Utility",
+      "type": "external_url",
+      "sha256": "2303b2aad523fc65badaac20bf570f599030f4a5d2d8e34ed8dab870249131ba",
+      "validationStatus": "published",
       "group": "Utility",
-      "pinned": false,
-      "title": "Talentless"
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "pinned": false
     }
   ],
   "blobs": {
-    "core/maid.lua": "74eec5e1b611124a316e09cdb729150b341d39bb",
-    "core/logger.lua": "ac8b8336bfd5df725385bd6d7dbce86ae4557460",
-    "core/state.lua": "c8af8706ea61fe3486c8fc7791f7edf91a1da314",
+    "core/analyzer.lua": "576d49ccd5c957f61636c02a264b85cc4444bb87",
+    "core/auto_ui.lua": "6d3047ca3efb4c1834a9f1535727feda3db60cb0",
+    "core/cache.lua": "0360bf5de9589456b2cb826c093b2294f86d0c95",
     "core/config.lua": "2860db5962b4825ac9990eb8832c2a1d58e6a9ce",
-    "core/ui_adapter.lua": "d33dbb9970b0fe72abd0759eeb8eeaac299b6a29",
-    "core/loader.lua": "a1afb1ff4ca3f44de0ad95292eff6bf013e433bd",
-    "features/universal/day_lock.lua": "57c6db89a86c08952b37559ae34313d0e42767c5",
-    "features/universal/movement_hub.lua": "8075f604c312e024ac1114daecea2ba0d2cd3ff4",
-    "features/universal/noclip.lua": "877081e83eb2a65e101806d10d58f807454d0682",
+    "core/dependency.lua": "0662dda74ca6671012514df33d98d346eedbfa3b",
+    "core/discovery.lua": "c43e73965ddf44ec97efe32c43d6938436b3109e",
+    "core/loader.lua": "e64286318050a67ef5e98acd1f5c61639d90d901",
+    "core/logger.lua": "ac8b8336bfd5df725385bd6d7dbce86ae4557460",
+    "core/maid.lua": "74eec5e1b611124a316e09cdb729150b341d39bb",
+    "core/security.lua": "c6511d6ec20c6ee652fd8056c1940675e0949b5f",
+    "core/smart_analyzer.lua": "24551439b0ff1248c68d5d9ac0d058639b6b3fe2",
+    "core/state.lua": "d7546a1a525a2bf6ad8a531c6625c72109720e30",
+    "core/ui_adapter.lua": "4fb960081816f744da826c186f5bea7faaef6528",
+    "core/updater.lua": "65a06c70867416903f3db60d0a4e4565728ff53a",
     "features/external/ak_admin.txt": "aa767716c8be10546f6d6384b4e35d9bd13e00d2",
     "features/external/infinite_yield.txt": "ce76d38d8bfd46f9493701b143eb2d8a7b7584ef",
     "features/external/quick_list.list": "255fe4a95cf1d4bd25cd5136d656d0dcfa6a3eb9",
     "features/external/speed_hub_x.txt": "a1db59f32306e8cba6eee373ac77f87c28fc70ab",
-    "features/external/talentless.txt": "cc587b794655239864240c9107f9ef66abb48d7d"
+    "features/external/talentless.txt": "cc587b794655239864240c9107f9ef66abb48d7d",
+    "features/universal/day_lock.lua": "57c6db89a86c08952b37559ae34313d0e42767c5",
+    "features/universal/movement_hub.lua": "8075f604c312e024ac1114daecea2ba0d2cd3ff4",
+    "features/universal/noclip.lua": "877081e83eb2a65e101806d10d58f807454d0682"
   }
 }

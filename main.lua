@@ -10,15 +10,16 @@ local CORE_FILES = {
     "core/logger.lua",
     "core/state.lua",
     "core/config.lua",
+    "core/security.lua",
+    "core/cache.lua",
+    "core/analyzer.lua",
+    "core/smart_analyzer.lua",
+    "core/discovery.lua",
+    "core/dependency.lua",
+    "core/updater.lua",
     "core/ui_adapter.lua",
+    "core/auto_ui.lua",
     "core/loader.lua",
-}
-
-local VALID_EXTS = {
-    [".lua"] = true,
-    [".luau"] = true,
-    [".txt"] = true,
-    [".list"] = true,
 }
 
 -- https://raw.githubusercontent.com/sofwanalfariz/Sofwan.GG/main
@@ -71,9 +72,10 @@ local function getRequestFunction()
     if type(env.request) == "function" then return env.request end
     if type(env.http_request) == "function" then return env.http_request end
     if type(syn) == "table" and type(syn.request) == "function" then return syn.request end
-    if type(http) == "table" and type(http.request) == "function" then return http.request end
     if type(fluxus) == "table" and type(fluxus.request) == "function" then return fluxus.request end
+    if type(http) == "table" and type(http.request) == "function" then return http.request end
     if type(env.syn) == "table" and type(env.syn.request) == "function" then return env.syn.request end
+    if type(env.fluxus) == "table" and type(env.fluxus.request) == "function" then return env.fluxus.request end
     if type(env.http) == "table" and type(env.http.request) == "function" then return env.http.request end
     return nil
 end
@@ -83,16 +85,26 @@ local function isNotFoundBody(body)
         return true
     end
     local trimmed = body:gsub("^%s+", ""):gsub("%s+$", "")
-    if trimmed == "" then
-        return true
-    end
-    if trimmed == "404: Not Found" or trimmed == "400: Invalid request" then
+    if trimmed == "" or trimmed == "404: Not Found" or trimmed == "400: Invalid request" then
         return true
     end
     return false
 end
 
-local function httpGetOnce(url, headers)
+local function extractHeaderCI(headers, targetName)
+    if type(headers) ~= "table" then
+        return nil
+    end
+    local lowerTarget = string.lower(targetName)
+    for k, v in pairs(headers) do
+        if string.lower(tostring(k)) == lowerTarget then
+            return tostring(v)
+        end
+    end
+    return nil
+end
+
+local function httpGetDetailed(url, headers)
     local lastErr = "network error"
 
     if type(headers) == "table" then
@@ -105,9 +117,14 @@ local function httpGetOnce(url, headers)
             })
             if okReq and type(resp) == "table" then
                 local status = tonumber(resp.StatusCode or resp.Status) or 0
+                local respHeaders = resp.Headers or resp.headers
+                local etag = extractHeaderCI(respHeaders, "etag")
+                if status == 304 then
+                    return true, nil, etag, true
+                end
                 local body = resp.Body or resp.body
                 if (status == 0 or (status >= 200 and status < 300)) and not isNotFoundBody(body) then
-                    return true, body
+                    return true, body, etag, false
                 end
                 lastErr = "HTTP " .. tostring(status)
             elseif not okReq then
@@ -116,33 +133,21 @@ local function httpGetOnce(url, headers)
         end
     end
 
-    local ok1, res1 = pcall(function()
-        return game:HttpGet(url, true)
-    end)
+    local ok1, res1 = pcall(function() return game:HttpGet(url, true) end)
     if ok1 and type(res1) == "string" and not isNotFoundBody(res1) then
-        return true, res1
+        return true, res1, nil, false
     end
-    if not ok1 then
-        lastErr = tostring(res1)
-    elseif res1 == "404: Not Found" then
-        lastErr = "HTTP 404"
-    end
+    if not ok1 then lastErr = tostring(res1) elseif res1 == "404: Not Found" then lastErr = "HTTP 404" end
 
-    local ok2, res2 = pcall(function()
-        return game:HttpGet(url)
-    end)
+    local ok2, res2 = pcall(function() return game:HttpGet(url) end)
     if ok2 and type(res2) == "string" and not isNotFoundBody(res2) then
-        return true, res2
+        return true, res2, nil, false
     end
-    if not ok2 then
-        lastErr = tostring(res2)
-    end
+    if not ok2 then lastErr = tostring(res2) end
 
-    local ok3, res3 = pcall(function()
-        return game:HttpGetAsync(url)
-    end)
+    local ok3, res3 = pcall(function() return game:HttpGetAsync(url) end)
     if ok3 and type(res3) == "string" and not isNotFoundBody(res3) then
-        return true, res3
+        return true, res3, nil, false
     end
 
     if type(headers) ~= "table" then
@@ -158,9 +163,11 @@ local function httpGetOnce(url, headers)
             })
             if okReq and type(resp) == "table" then
                 local status = tonumber(resp.StatusCode or resp.Status) or 0
+                local respHeaders = resp.Headers or resp.headers
+                local etag = extractHeaderCI(respHeaders, "etag")
                 local body = resp.Body or resp.body
                 if (status == 0 or (status >= 200 and status < 300)) and not isNotFoundBody(body) then
-                    return true, body
+                    return true, body, etag, false
                 end
                 lastErr = "HTTP " .. tostring(status)
             elseif not okReq then
@@ -169,15 +176,15 @@ local function httpGetOnce(url, headers)
         end
     end
 
-    return false, lastErr
+    return false, lastErr, nil, false
 end
 
 local function httpGetWithRetry(url, maxRetries, headers)
     local tries = maxRetries or 3
     local lastErr = "network error"
     for attempt = 1, tries do
-        local ok, result = httpGetOnce(url, headers)
-        if ok then
+        local ok, result = httpGetDetailed(url, headers)
+        if ok and type(result) == "string" then
             return result
         end
         lastErr = tostring(result)
@@ -218,6 +225,18 @@ local function resolveBaseUrl()
         return sharedEnv.__SOFWAN_BASE_URL
     end
     return decodeBytes(DEFAULT_BASE_URL_BYTES)
+end
+
+local function resolveChannelBase(baseUrl, channel)
+    local ch = string.lower(tostring(channel or "stable"))
+    if ch == "beta" then
+        local pathPart, queryPart = splitUrl(baseUrl)
+        if pathPart:find("/main$") then
+            local betaPath = (pathPart:gsub("/main$", "/beta"))
+            return queryPart and (betaPath .. "?" .. queryPart) or betaPath
+        end
+    end
+    return baseUrl
 end
 
 local function tryRunLocalBundle()
@@ -285,262 +304,174 @@ local function deriveTreeApiUrl(baseUrl)
     return string.format("https://api.github.com/repos/%s/%s/git/trees/%s?recursive=1", owner, repo, ref)
 end
 
-local function splitPathParts(relPath)
-    local parts = {}
-    for part in tostring(relPath):gmatch("[^/]+") do
-        table.insert(parts, part)
-    end
-    return parts
-end
-
-local function getFileExtAndStem(filename)
-    local ext = filename:match("(%.[^%.]+)$")
-    if not ext then
-        return "", filename
-    end
-    local lowerExt = string.lower(ext)
-    local stem = filename:sub(1, #filename - #ext)
-    return lowerExt, stem
-end
-
-local function hasIgnoredSegment(parts)
-    for _, part in ipairs(parts) do
-        if part:sub(1, 1) == "_" then
-            return true
-        end
-    end
-    return false
-end
-
-local function extractDigitsFromParts(parts, lastIndex)
-    local seen = {}
-    local ids = {}
-    for i = 1, lastIndex do
-        for digits in tostring(parts[i]):gmatch("%d+") do
-            local num = tonumber(digits)
-            if num and not seen[num] then
-                seen[num] = true
-                table.insert(ids, num)
-            end
-        end
-    end
-    table.sort(ids)
-    return ids
-end
-
-local function indexManifestLookup(manifest)
-    local byPath = {}
-    if type(manifest) ~= "table" then
-        return byPath
-    end
-    for _, bucket in ipairs({ "universal", "games", "external" }) do
-        if type(manifest[bucket]) == "table" then
-            for _, entry in ipairs(manifest[bucket]) do
-                if type(entry) == "table" and type(entry.path) == "string" then
-                    byPath[entry.path] = entry
-                end
-            end
-        end
-    end
-    return byPath
-end
-
-local function buildLiveIndexFromTree(treePayload, baseManifest)
-    if type(treePayload) ~= "table" or type(treePayload.tree) ~= "table" then
-        return nil, false
-    end
-
-    local manifestByPath = indexManifestLookup(baseManifest)
-    local manifestBlobs = (type(baseManifest) == "table" and type(baseManifest.blobs) == "table") and baseManifest.blobs or nil
-    local liveBlobs = {}
-    local coreChanged = false
-    local featuresChanged = false
-
-    local coreSet = {}
-    for _, p in ipairs(CORE_FILES) do
-        coreSet[p] = true
-    end
-
-    local universal = {}
-    local games = {}
-    local external = {}
-    local liveFeaturePaths = {}
-
-    for _, item in ipairs(treePayload.tree) do
-        if type(item) == "table" and item.type == "blob" and type(item.path) == "string" then
-            local path = item.path
-            local blobSha = type(item.sha) == "string" and item.sha or nil
-
-            if coreSet[path] then
-                liveBlobs[path] = blobSha
-                if manifestBlobs and blobSha and manifestBlobs[path] ~= blobSha then
-                    coreChanged = true
-                end
-            elseif path:sub(1, 9) == "features/" then
-                local subPath = path:sub(10)
-                local parts = splitPathParts(subPath)
-                if #parts >= 1 and not hasIgnoredSegment(parts) then
-                    local filename = parts[#parts]
-                    local ext, stem = getFileExtAndStem(filename)
-                    if VALID_EXTS[ext] then
-                        liveFeaturePaths[path] = true
-                        liveBlobs[path] = blobSha
-
-                        local existing = manifestByPath[path]
-                        if not existing then
-                            featuresChanged = true
-                        elseif manifestBlobs and blobSha and manifestBlobs[path] ~= blobSha then
-                            featuresChanged = true
-                        end
-
-                        local bucket = parts[1]
-                        local entry = {
-                            path = path,
-                            name = stem,
-                        }
-
-                        if existing then
-                            if existing.title then entry.title = existing.title end
-                            if existing.group then entry.group = existing.group end
-                            if existing.ids then entry.ids = existing.ids end
-                            if existing.pinned ~= nil then entry.pinned = existing.pinned end
-                        end
-
-                        if bucket == "universal" and #parts >= 2 then
-                            if not entry.group and #parts > 2 then
-                                local groupParts = {}
-                                for i = 2, #parts - 1 do
-                                    table.insert(groupParts, parts[i])
-                                end
-                                entry.group = table.concat(groupParts, " / ")
-                            end
-                            table.insert(universal, entry)
-                        elseif bucket == "games" and #parts >= 2 then
-                            local folderIds = extractDigitsFromParts(parts, #parts - 1)
-                            if #folderIds > 0 and (not entry.ids or #entry.ids == 0) then
-                                entry.ids = folderIds
-                            end
-                            if not entry.group and #parts > 3 then
-                                local groupParts = {}
-                                for i = 3, #parts - 1 do
-                                    table.insert(groupParts, parts[i])
-                                end
-                                entry.group = table.concat(groupParts, " / ")
-                            end
-                            table.insert(games, entry)
-                        elseif bucket == "external" and #parts >= 2 then
-                            if not entry.group and #parts > 2 then
-                                local groupParts = {}
-                                for i = 2, #parts - 1 do
-                                    table.insert(groupParts, parts[i])
-                                end
-                                entry.group = table.concat(groupParts, " / ")
-                            end
-                            table.insert(external, entry)
-                        elseif #parts == 1 then
-                            if ext == ".txt" or ext == ".list" then
-                                table.insert(external, entry)
-                            else
-                                table.insert(universal, entry)
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-
-    for oldPath in pairs(manifestByPath) do
-        if not liveFeaturePaths[oldPath] then
-            featuresChanged = true
-            break
-        end
-    end
-
-    local function sortByPath(a, b)
-        return a.path < b.path
-    end
-    table.sort(universal, sortByPath)
-    table.sort(games, sortByPath)
-    table.sort(external, sortByPath)
-
-    local treeShort = type(treePayload.sha) == "string" and treePayload.sha:sub(1, 7) or "live"
-    local baseBuildId = (type(baseManifest) == "table" and type(baseManifest.build_id) == "string") and baseManifest.build_id or nil
-    local isDirty = coreChanged or featuresChanged or (type(baseManifest) ~= "table")
-
-    local merged = {
-        build_id = isDirty and ("live-" .. treeShort) or (baseBuildId or ("live-" .. treeShort)),
-        commit = (not isDirty and type(baseManifest) == "table") and baseManifest.commit or nil,
-        source_mode = isDirty and "Live" or "Synced",
-        universal = universal,
-        games = games,
-        external = external,
-        blobs = liveBlobs,
-    }
-
-    return merged, isDirty
-end
-
-local function tryFetchLiveTree(baseUrl)
-    if env.__SOFWAN_DISABLE_LIVE_DISCOVERY == true then
-        return nil
-    end
-    local apiUrl = deriveTreeApiUrl(baseUrl)
-    if not apiUrl then
-        return nil
-    end
-
-    local ok, raw = httpGetOnce(apiUrl, {
-        ["User-Agent"] = "SofwanGG/2.0",
-        ["Accept"] = "application/vnd.github+json",
-    })
-    if not ok or type(raw) ~= "string" then
-        return nil
-    end
-
-    local okDec, decoded = pcall(function()
-        return HttpService:JSONDecode(raw)
-    end)
-    if not okDec or type(decoded) ~= "table" or type(decoded.tree) ~= "table" then
-        return nil
-    end
-    return decoded
-end
-
-local function prepareReleaseCache(baseUrl, embeddedBundle)
-    local indexData, pinnedBase
-    local coreSources = {}
-
-    if type(embeddedBundle) == "table" and type(embeddedBundle.modules) == "table" and type(embeddedBundle.index) == "table" then
-        indexData = embeddedBundle.index
-        indexData.source_mode = indexData.source_mode or "Bundle"
-        pinnedBase = nil
-        for _, path in ipairs(CORE_FILES) do
-            local src = embeddedBundle.modules[path]
-            if type(src) ~= "string" then
-                return nil, "Missing embedded core module"
-            end
-            coreSources[path] = src
-        end
-    else
-        local baseManifest = nil
-        local okIdx, rawIdx = pcall(fetchRemoteAtBase, baseUrl, "manifest.json", os.time())
+local function fetchRegistryIndexAtBase(baseUrl)
+    for _, idxPath in ipairs({ "registry/manifest.json", "manifest.json" }) do
+        local okIdx, rawIdx = pcall(fetchRemoteAtBase, baseUrl, idxPath, os.time())
         if okIdx and type(rawIdx) == "string" then
             local okDec, decoded = pcall(function()
                 return HttpService:JSONDecode(rawIdx)
             end)
             if okDec and type(decoded) == "table" then
-                baseManifest = decoded
+                return decoded, nil
+            end
+        end
+    end
+    return nil, "Unable to fetch registry index"
+end
+
+local function makeLiveTreeFetcher(baseUrl)
+    return function(cachedEtag)
+        if env.__SOFWAN_DISABLE_LIVE_DISCOVERY == true then
+            return nil, nil, false
+        end
+        local apiUrl = deriveTreeApiUrl(baseUrl)
+        if not apiUrl then
+            return nil, nil, false
+        end
+        local headers = {
+            ["User-Agent"] = "SofwanGG/2.0",
+            ["Accept"] = "application/vnd.github+json",
+        }
+        if type(cachedEtag) == "string" and cachedEtag ~= "" then
+            headers["If-None-Match"] = cachedEtag
+        end
+        local ok, raw, newEtag, notModified = httpGetDetailed(apiUrl, headers)
+        if not ok then
+            return nil, nil, false
+        end
+        if notModified then
+            return nil, newEtag or cachedEtag, true
+        end
+        if type(raw) ~= "string" then
+            return nil, nil, false
+        end
+        local okDec, decoded = pcall(function()
+            return HttpService:JSONDecode(raw)
+        end)
+        if not okDec or type(decoded) ~= "table" or type(decoded.tree) ~= "table" then
+            return nil, nil, false
+        end
+        return decoded, newEtag, false
+    end
+end
+
+local function buildCoreShaMap(indexData)
+    local out = {}
+    if type(indexData) == "table" and type(indexData.core) == "table" then
+        for _, rec in ipairs(indexData.core) do
+            if type(rec) == "table" and type(rec.path) == "string" and type(rec.sha256) == "string" then
+                out[rec.path] = rec.sha256
+            end
+        end
+    end
+    return out
+end
+
+local function prepareReleaseCache(baseUrl, embeddedBundle, channel)
+    local activeBase = resolveChannelBase(baseUrl, channel)
+    local coreSources = {}
+    local indexData = nil
+    local pinnedBase = nil
+    local usedFallbackBase = false
+
+    if type(embeddedBundle) == "table" and type(embeddedBundle.modules) == "table" and type(embeddedBundle.index) == "table" then
+        indexData = embeddedBundle.index
+        indexData.source_mode = indexData.source_mode or "Bundle"
+        for _, path in ipairs(CORE_FILES) do
+            local src = embeddedBundle.modules[path]
+            if type(src) ~= "string" then
+                return nil, "Missing embedded core module: " .. path
+            end
+            coreSources[path] = src
+        end
+    else
+        local baseManifest = fetchRegistryIndexAtBase(activeBase)
+        if not baseManifest and activeBase ~= baseUrl then
+            activeBase = baseUrl
+            usedFallbackBase = true
+            baseManifest = fetchRegistryIndexAtBase(baseUrl)
+        end
+
+        local liveTreeFn = makeLiveTreeFetcher(activeBase)
+        local liveTree, _, _ = liveTreeFn(nil)
+
+        -- Decide initial fetch base for core modules (prefer main if live tree sees newer core blobs or dev channel)
+        local fetchBase = activeBase
+        local liveCoreChanged = false
+        if type(baseManifest) == "table" and channel ~= "dev" then
+            local manifestBlobs = type(baseManifest.blobs) == "table" and baseManifest.blobs or nil
+            if liveTree and manifestBlobs then
+                local coreSet = {}
+                for _, p in ipairs(CORE_FILES) do coreSet[p] = true end
+                for _, item in ipairs(liveTree.tree or {}) do
+                    if item.type == "blob" and coreSet[item.path] and manifestBlobs[item.path] ~= item.sha then
+                        liveCoreChanged = true
+                        break
+                    end
+                end
+            end
+            if not liveCoreChanged then
+                fetchBase = buildPinnedBase(activeBase, baseManifest.commit)
             end
         end
 
-        local liveTree = tryFetchLiveTree(baseUrl)
-        local liveDirty = false
-        if liveTree then
-            local merged, dirty = buildLiveIndexFromTree(liveTree, baseManifest)
+        local refKey = tostring((not liveCoreChanged and baseManifest and baseManifest.commit) or os.time())
+
+        -- Fetch core modules
+        for _, path in ipairs(CORE_FILES) do
+            local okMod, src = pcall(fetchRemoteAtBase, fetchBase, path, refKey)
+            if not okMod then
+                return nil, "Failed to fetch core module: " .. sanitizeMessage(src)
+            end
+            coreSources[path] = src
+        end
+
+        -- Compile core/security.lua + core/cache.lua + core/discovery.lua to verify integrity & merge live discovery
+        local compiledPreview = {}
+        for _, path in ipairs(CORE_FILES) do
+            local fn, compileErr = loadstring(coreSources[path], "@" .. path)
+            if not fn then
+                return nil, "Core compile error: " .. sanitizeMessage(compileErr)
+            end
+            compiledPreview[path] = fn
+        end
+
+        local okSec, SecurityMod = xpcall(compiledPreview["core/security.lua"], debug.traceback)
+        local okCache, CacheMod = xpcall(compiledPreview["core/cache.lua"], debug.traceback)
+        local okDisc, DiscoveryMod = xpcall(compiledPreview["core/discovery.lua"], debug.traceback)
+
+        local security = okSec and SecurityMod.new() or nil
+        local cache = okCache and CacheMod.new({ Security = security }) or nil
+        local discovery = okDisc and DiscoveryMod.new({
+            Cache = cache,
+            FetchLiveTree = function()
+                return liveTree, nil, false
+            end,
+        }) or nil
+
+        -- Verify core SHA-256 against validated manifest when not in dirty live core override
+        if security and not liveCoreChanged and type(baseManifest) == "table" then
+            local expectedCoreSha = buildCoreShaMap(baseManifest)
+            for _, path in ipairs(CORE_FILES) do
+                local expected = expectedCoreSha[path]
+                if expected then
+                    local okHash, _, hashErr = security:VerifyHash(coreSources[path], expected)
+                    if not okHash then
+                        return nil, "Core integrity error (" .. path .. "): " .. tostring(hashErr)
+                    end
+                end
+            end
+        end
+
+        if discovery then
+            local merged, isDirty = discovery:Discover({
+                BaseIndex = baseManifest,
+                CorePaths = CORE_FILES,
+                EnableLive = (liveTree ~= nil),
+            })
             if merged then
                 indexData = merged
-                liveDirty = dirty
+                pinnedBase = (isDirty or channel == "dev") and activeBase or buildPinnedBase(activeBase, merged.commit)
             end
         end
 
@@ -550,22 +481,24 @@ local function prepareReleaseCache(baseUrl, embeddedBundle)
             end
             indexData = baseManifest
             indexData.source_mode = indexData.source_mode or "Index"
+            pinnedBase = buildPinnedBase(activeBase, indexData.commit)
         end
 
-        if liveDirty then
-            pinnedBase = baseUrl
-        else
-            pinnedBase = buildPinnedBase(baseUrl, indexData.commit)
+        if usedFallbackBase then
+            indexData.channel = "stable"
+        elseif channel then
+            indexData.channel = channel
         end
-        local refKey = tostring((not liveDirty and indexData.commit) or indexData.build_id or os.time())
 
-        for _, path in ipairs(CORE_FILES) do
-            local okMod, src = pcall(fetchRemoteAtBase, pinnedBase, path, refKey)
-            if not okMod then
-                return nil, "Failed to fetch core module: " .. sanitizeMessage(src)
-            end
-            coreSources[path] = src
-        end
+        return {
+            index = indexData,
+            baseUrl = activeBase,
+            pinnedBase = pinnedBase,
+            coreSources = coreSources,
+            compiledCore = compiledPreview,
+            embeddedBundle = embeddedBundle,
+            channel = indexData.channel or "stable",
+        }, nil
     end
 
     local compiledCore = {}
@@ -579,20 +512,34 @@ local function prepareReleaseCache(baseUrl, embeddedBundle)
 
     return {
         index = indexData,
+        baseUrl = activeBase,
         pinnedBase = pinnedBase,
         coreSources = coreSources,
         compiledCore = compiledCore,
         embeddedBundle = embeddedBundle,
+        channel = channel or "stable",
     }, nil
 end
 
-local function bootFromCache(cache, baseUrl)
+local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
+    local function isSuperseded()
+        return bootGen ~= nil and env.__SOFWAN_BOOT_GEN ~= bootGen
+    end
+
+    if isSuperseded() then
+        return
+    end
+
     if env.__MODULAR_UI_INSTANCE and type(env.__MODULAR_UI_INSTANCE.Cleanup) == "function" then
         pcall(env.__MODULAR_UI_INSTANCE.Cleanup)
         task.wait(0.15)
     elseif _G.__MODULAR_UI_INSTANCE and type(_G.__MODULAR_UI_INSTANCE.Cleanup) == "function" then
         pcall(_G.__MODULAR_UI_INSTANCE.Cleanup)
         task.wait(0.15)
+    end
+
+    if isSuperseded() then
+        return
     end
 
     local function fetchRaw(path, cacheKey)
@@ -622,28 +569,100 @@ local function bootFromCache(cache, baseUrl)
     local Logger = execCore("core/logger.lua")
     local State = execCore("core/state.lua")
     local Config = execCore("core/config.lua")
+    local Security = execCore("core/security.lua")
+    local Cache = execCore("core/cache.lua")
+    local Analyzer = execCore("core/analyzer.lua")
+    local SmartAnalyzer = execCore("core/smart_analyzer.lua")
+    local Discovery = execCore("core/discovery.lua")
+    local Dependency = execCore("core/dependency.lua")
+    local Updater = execCore("core/updater.lua")
     local UIAdapter = execCore("core/ui_adapter.lua")
+    local AutoUI = execCore("core/auto_ui.lua")
     local Loader = execCore("core/loader.lua")
 
     local rootMaid = Maid.new()
     local logger = Logger.new()
     local state = State.new()
     local config = Config.new(logger)
+    local security = Security.new({ Logger = logger })
+    local localCache = Cache.new({ Logger = logger, Security = security })
+    local analyzer = Analyzer.new({ Logger = logger })
+    local smartAnalyzer = SmartAnalyzer.new({ Logger = logger })
+    local discovery = Discovery.new({
+        Logger = logger,
+        Cache = localCache,
+        Analyzer = analyzer,
+        FetchLiveTree = makeLiveTreeFetcher(cache.baseUrl or rootBaseUrl),
+        FetchBaseIndex = function()
+            return fetchRegistryIndexAtBase(cache.baseUrl or rootBaseUrl)
+        end,
+    })
+    local dependency = Dependency.new({ Logger = logger })
+
+    local instance = {}
+    local isReloading = false
+    local activeLoader = nil
+
+    local function cleanupInstance()
+        if activeLoader and type(activeLoader.Abort) == "function" then
+            pcall(function() activeLoader:Abort() end)
+        end
+        pcall(function() config:Save() end)
+        pcall(function() rootMaid:Destroy() end)
+        if instance.UI then
+            pcall(function() instance.UI:Destroy() end)
+        end
+        if env.__MODULAR_UI_INSTANCE == instance then env.__MODULAR_UI_INSTANCE = nil end
+        if _G.__MODULAR_UI_INSTANCE == instance then _G.__MODULAR_UI_INSTANCE = nil end
+    end
+
+    local updater = Updater.new({
+        Logger = logger,
+        Config = config,
+        Security = security,
+        Cache = localCache,
+        CurrentIndex = cache.index,
+        Channel = cache.channel,
+        FetchRemoteIndex = function(ch)
+            local targetBase = resolveChannelBase(rootBaseUrl, ch)
+            local idx, err = fetchRegistryIndexAtBase(targetBase)
+            if not idx and targetBase ~= rootBaseUrl then
+                idx, err = fetchRegistryIndexAtBase(rootBaseUrl)
+            end
+            return idx, err
+        end,
+        RollbackCallback = function(snap)
+            if type(snap) == "table" and snap.cache then
+                local nextGen = (tonumber(env.__SOFWAN_BOOT_GEN) or 0) + 1
+                env.__SOFWAN_BOOT_GEN = nextGen
+                cleanupInstance()
+                task.wait(0.1)
+                bootFromCache(snap.cache, rootBaseUrl, nil, nextGen)
+            end
+        end,
+    })
+
+    if previousSnapshot then
+        updater:CreateSnapshot(previousSnapshot)
+    end
+
     local ui = UIAdapter.new({
         Logger = logger,
         Config = config,
         HttpGet = httpGetWithRetry,
     })
 
-    local instance = {}
-    local isReloading = false
+    local autoUI = AutoUI.new({
+        Logger = logger,
+        Config = config,
+        Security = security,
+        UI = ui,
+        SmartAnalyzer = smartAnalyzer,
+    })
 
-    local function cleanupInstance()
-        pcall(function() config:Save() end)
-        pcall(function() rootMaid:Destroy() end)
+    if isSuperseded() then
         pcall(function() ui:Destroy() end)
-        if env.__MODULAR_UI_INSTANCE == instance then env.__MODULAR_UI_INSTANCE = nil end
-        if _G.__MODULAR_UI_INSTANCE == instance then _G.__MODULAR_UI_INSTANCE = nil end
+        return
     end
 
     instance.Cleanup = cleanupInstance
@@ -651,7 +670,15 @@ local function bootFromCache(cache, baseUrl)
     instance.Logger = logger
     instance.State = state
     instance.Config = config
+    instance.Security = security
+    instance.Cache = localCache
+    instance.Analyzer = analyzer
+    instance.SmartAnalyzer = smartAnalyzer
+    instance.Discovery = discovery
+    instance.Dependency = dependency
+    instance.Updater = updater
     instance.UI = ui
+    instance.AutoUI = autoUI
 
     env.__MODULAR_UI_INSTANCE = instance
     _G.__MODULAR_UI_INSTANCE = instance
@@ -662,7 +689,7 @@ local function bootFromCache(cache, baseUrl)
         Transparent = true,
         Acrylic = true,
         HideSearchBar = false,
-        Size = UDim2.fromOffset(580, 420),
+        Size = UDim2.fromOffset(600, 440),
     })
 
     local loader = Loader.new({
@@ -674,24 +701,36 @@ local function bootFromCache(cache, baseUrl)
         Logger = logger,
         State = state,
         Config = config,
+        Security = security,
+        Cache = localCache,
+        Analyzer = analyzer,
+        SmartAnalyzer = smartAnalyzer,
+        Discovery = discovery,
+        Dependency = dependency,
+        Updater = updater,
         UI = ui,
+        AutoUI = autoUI,
         UnloadCallback = cleanupInstance,
         ReloadCallback = function()
             if isReloading then
                 return
             end
             isReloading = true
-            local nextCache, err = prepareReleaseCache(baseUrl, cache.embeddedBundle)
+            local targetChannel = updater:GetChannel()
+            local nextCache, err = prepareReleaseCache(rootBaseUrl, cache.embeddedBundle, targetChannel)
             if not nextCache then
                 isReloading = false
                 logger:Error("reload", err)
                 ui:Notify("Reload Failed", sanitizeMessage(err), 5)
                 return
             end
+            local prevSnap = { cache = cache, index = cache.index }
+            local nextGen = (tonumber(env.__SOFWAN_BOOT_GEN) or 0) + 1
+            env.__SOFWAN_BOOT_GEN = nextGen
             cleanupInstance()
             task.wait(0.1)
             local ok, bootErr = xpcall(function()
-                bootFromCache(nextCache, baseUrl)
+                bootFromCache(nextCache, rootBaseUrl, prevSnap, nextGen)
             end, debug.traceback)
             if not ok then
                 notifyFatal("Sofwan.gg Reload Error", bootErr)
@@ -699,7 +738,13 @@ local function bootFromCache(cache, baseUrl)
         end,
     })
 
-    loader:LoadAll()
+    activeLoader = loader
+    instance.Loader = loader
+
+    local loadedOk = loader:LoadAll()
+    if not loadedOk or isSuperseded() or not ui:IsReady() then
+        return
+    end
 
     local stats = state:GetStats()
     local totalLoaded = stats.universal + stats.games + stats.external
@@ -708,22 +753,32 @@ local function bootFromCache(cache, baseUrl)
     if stats.failed > 0 then
         summary = summary .. string.format(" | %d failed", stats.failed)
     end
+    if (stats.quarantined or 0) > 0 then
+        summary = summary .. string.format(" | %d quarantined", stats.quarantined)
+    end
     ui:Notify("Sofwan.gg", summary, 3)
 end
 
 waitGameLoaded()
 
+local myBootGen = (tonumber(env.__SOFWAN_BOOT_GEN) or 0) + 1
+env.__SOFWAN_BOOT_GEN = myBootGen
+
 local okStart, startErr = xpcall(function()
     local embeddedBundle = env.__SOFWAN_BUNDLE
     local baseUrl = resolveBaseUrl()
-    local cache, err = prepareReleaseCache(baseUrl, embeddedBundle)
+    local initialChannel = (type(entryArg) == "table" and entryArg.Channel) or env.__SOFWAN_CHANNEL or "stable"
+    local cache, err = prepareReleaseCache(baseUrl, embeddedBundle, initialChannel)
+    if env.__SOFWAN_BOOT_GEN ~= myBootGen then
+        return
+    end
     if not cache then
         if type(embeddedBundle) ~= "table" and tryRunLocalBundle() then
             return
         end
         error(err)
     end
-    bootFromCache(cache, baseUrl)
+    bootFromCache(cache, baseUrl, nil, myBootGen)
 end, debug.traceback)
 
 if not okStart then

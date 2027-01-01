@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2027-01-01T19:03:05Z",
+  "categories": [
+    {
+      "name": "Admin",
+      "count": 2,
+      "plugins": [
+        "external.ak_admin",
+        "external.infinite_yield"
+      ]
+    },
+    {
+      "name": "Farming",
+      "count": 0,
+      "plugins": []
+    },
+    {
+      "name": "Combat",
+      "count": 0,
+      "plugins": []
+    },
+    {
+      "name": "Utility",
+      "count": 2,
+      "plugins": [
+        "external.speed_hub_x",
+        "external.talentless"
+      ]
+    },
+    {
+      "name": "Movement",
+      "count": 2,
+      "plugins": [
+        "universal.movement_hub",
+        "universal.noclip"
+      ]
+    },
+    {
+      "name": "Teleport",
+      "count": 0,
+      "plugins": []
+    },
+    {
+      "name": "Interface",
+      "count": 2,
+      "plugins": [
+        "external.quick_list",
+        "universal.day_lock"
+      ]
+    },
+    {
+      "name": "Performance",
+      "count": 0,
+      "plugins": []
+    },
+    {
+      "name": "Universal",
+      "count": 0,
+      "plugins": []
+    },
+    {
+      "name": "Other",
+      "count": 0,
+      "plugins": []
+    }
+  ]
+}
