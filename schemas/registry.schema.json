@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sofwangg.local/schemas/registry.schema.json",
+  "title": "Sofwan.GG 2.0 Registry Manifest Schema",
+  "schemaVersion": "2.0.0",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "version",
+    "build_id",
+    "commit",
+    "channel",
+    "updatedAt",
+    "core",
+    "plugins",
+    "quarantined",
+    "universal",
+    "games",
+    "external",
+    "blobs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["stable", "beta", "dev"]
+    },
+    "updatedAt": {
+      "type": "string",
+      "minLength": 10
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "core": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "version", "sha256", "blobSha", "scope"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "version": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "blobSha": { "type": "string" },
+          "scope": { "type": "string", "enum": ["core", "ui"] }
+        }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "quarantined": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "universal": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "games": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "external": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "blobs": {
+      "type": "object"
+    }
+  }
+}

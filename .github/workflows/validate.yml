@@ -1,0 +1,58 @@
+name: Validate Ecosystem & Run Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches-ignore:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      LUAU_VERSION: "0.751"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Luau compiler and runtime
+        run: |
+          mkdir -p "${RUNNER_TEMP}/luau"
+          curl -fsSL "https://github.com/luau-lang/luau/releases/download/${LUAU_VERSION}/luau-ubuntu.zip" -o "${RUNNER_TEMP}/luau.zip"
+          unzip -q "${RUNNER_TEMP}/luau.zip" -d "${RUNNER_TEMP}/luau"
+          chmod +x "${RUNNER_TEMP}/luau/luau-compile" "${RUNNER_TEMP}/luau/luau"
+          echo "${RUNNER_TEMP}/luau" >> "${GITHUB_PATH}"
+
+      - name: Validate schemas, Luau syntax, dependencies, security, and Zero-Leak
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 tools/builder.py --check --require-luau --fail-on-quarantine \
+            --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
+
+      - name: Run Python toolchain automated tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run Luau runtime automated tests
+        run: |
+          set -euo pipefail
+          python3 tests/run_luau_tests.py

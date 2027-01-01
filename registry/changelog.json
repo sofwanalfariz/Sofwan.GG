@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2027-01-01T18:44:22Z",
+  "latestBuild": "1-local",
+  "entries": [
+    {
+      "build_id": "1-local",
+      "version": "2.0.0",
+      "commit": "local",
+      "updatedAt": "2027-01-01T18:40:17Z",
+      "added": [
+        {
+          "id": "external.ak_admin",
+          "name": "AK Admin",
+          "path": "features/external/ak_admin.txt"
+        },
+        {
+          "id": "external.infinite_yield",
+          "name": "Infinite Yield",
+          "path": "features/external/infinite_yield.txt"
+        },
+        {
+          "id": "external.quick_list",
+          "name": "Quick List",
+          "path": "features/external/quick_list.list"
+        },
+        {
+          "id": "external.speed_hub_x",
+          "name": "Speed Hub X",
+          "path": "features/external/speed_hub_x.txt"
+        },
+        {
+          "id": "external.talentless",
+          "name": "Talentless",
+          "path": "features/external/talentless.txt"
+        },
+        {
+          "id": "universal.day_lock",
+          "name": "Day & Lighting Lock",
+          "path": "features/universal/day_lock.lua"
+        },
+        {
+          "id": "universal.movement_hub",
+          "name": "Movement Hub",
+          "path": "features/universal/movement_hub.lua"
+        },
+        {
+          "id": "universal.noclip",
+          "name": "Noclip System",
+          "path": "features/universal/noclip.lua"
+        }
+      ],
+      "modified": [],
+      "deleted": [],
+      "renamed": [],
+      "quarantined": []
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-name: Release Gate & Build Bundle
+name: Auto Register & Build Distribution
 
 on:
   push:
@@ -6,18 +6,11 @@ on:
       - main
     paths:
       - "features/**"
+      - "schemas/**"
       - "core/**"
       - "main.lua"
       - "tools/**"
-      - ".github/workflows/**"
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "features/**"
-      - "core/**"
-      - "main.lua"
-      - "tools/**"
+      - "tests/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -25,70 +18,59 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-gate-${{ github.ref }}
+  group: auto-register-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  validate-and-release:
+  register-and-build:
     runs-on: ubuntu-latest
     env:
       LUAU_VERSION: "0.751"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
-      - name: Install luau-compile
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Luau compiler and runtime
         run: |
           mkdir -p "${RUNNER_TEMP}/luau"
           curl -fsSL "https://github.com/luau-lang/luau/releases/download/${LUAU_VERSION}/luau-ubuntu.zip" -o "${RUNNER_TEMP}/luau.zip"
           unzip -q "${RUNNER_TEMP}/luau.zip" -d "${RUNNER_TEMP}/luau"
-          chmod +x "${RUNNER_TEMP}/luau/luau-compile"
+          chmod +x "${RUNNER_TEMP}/luau/luau-compile" "${RUNNER_TEMP}/luau/luau"
           echo "${RUNNER_TEMP}/luau" >> "${GITHUB_PATH}"
-          "${RUNNER_TEMP}/luau/luau-compile" --help >/dev/null 2>&1 || true
 
-      - name: Check Luau syntax for all source files
-        run: |
-          set -euo pipefail
-          FAILED=0
-          COUNT=0
-          while IFS= read -r -d '' file; do
-            COUNT=$((COUNT + 1))
-            if ! luau-compile --binary "${file}" >/dev/null; then
-              echo "::error file=${file}::Luau syntax check failed"
-              FAILED=1
-            fi
-          done < <(find main.lua core features -type f \( -name "*.lua" -o -name "*.luau" \) ! -name "_*" ! -path "*/_*" -print0 | sort -z)
-
-          echo "Checked ${COUNT} Luau source files."
-          if [ "${COUNT}" -eq 0 ] || [ "${FAILED}" -ne 0 ]; then
-            exit 1
-          fi
-
-      - name: Build manifest.json and zero-leak dist bundle
+      - name: Build registries, manifest.json, and Zero-Leak dist bundle
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python3 tools/build_dist.py --check --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
-          else
-            python3 tools/build_dist.py --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
-            luau-compile --binary dist/Sofwan.gg.lua >/dev/null
-          fi
+          python3 tools/builder.py --require-luau \
+            --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
+          luau-compile --binary dist/Sofwan.gg.lua >/dev/null
 
-      - name: Commit and push updated manifest.json and dist/
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      - name: Run Python and Luau regression tests
         run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p "test_*.py" -v
+          python3 tests/run_luau_tests.py
+
+      - name: Commit and push updated registry/, manifest.json, and dist/
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain manifest.json dist)" ]; then
-            git add manifest.json dist
-            git commit -m "chore: release manifest ${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7} [skip ci]"
+          if [ -n "$(git status --porcelain registry manifest.json dist)" ]; then
+            git add registry manifest.json dist
+            git commit -m "chore: auto-register registry & dist ${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7} [skip ci]"
             git pull --rebase --autostash origin main || true
             git push
           else
-            echo "manifest.json and dist/ are already up to date."
+            echo "registry/, manifest.json, and dist/ are already up to date."
           fi

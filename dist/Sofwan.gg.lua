@@ -1,20 +1,49 @@
 do
     local BUNDLE_INDEX = {
-        build_id = "1-5620a28",
+        schemaVersion = "2.0.0",
+        version = "2.0.0",
+        build_id = "1-local",
+        channel = "stable",
         source_mode = "Bundle",
+        core = {
+            { id = "Core.Maid", path = "core/maid.lua", version = "2.0.0", sha256 = "7527f912623bad677201af227a64f19a51ce6307613f99d344d0aa00c3d6a5e3", scope = "core" },
+            { id = "Core.Logger", path = "core/logger.lua", version = "2.0.0", sha256 = "cd53d00e37ee18ce03e3506476d9790a9eb3bdffba98f40a12d037e0d47bdb35", scope = "core" },
+            { id = "Core.State", path = "core/state.lua", version = "2.0.0", sha256 = "de68cb619a85845f98caf7eacec420897edf1f31980d8f561f318cb0e8738974", scope = "core" },
+            { id = "Core.Config", path = "core/config.lua", version = "2.0.0", sha256 = "2f4791c14bc3f9370e5112a4c6d8a012a0b6d778502c72747f45bbe13a2d84f9", scope = "core" },
+            { id = "Core.Security", path = "core/security.lua", version = "2.0.0", sha256 = "e90bc2a1e226df8ed264e879f011cac7ef9faee73100df874e602cc78ee43259", scope = "core" },
+            { id = "Core.Cache", path = "core/cache.lua", version = "2.0.0", sha256 = "752d4ff62073bad1b98f604e1d062e2764e552aed35f15634ef656812207b97c", scope = "core" },
+            { id = "Core.Analyzer", path = "core/analyzer.lua", version = "2.0.0", sha256 = "b5f7120b90d0dafc182a7a0c4525436451d3657e395c4d5d2a659458179aaa70", scope = "core" },
+            { id = "Core.Discovery", path = "core/discovery.lua", version = "2.0.0", sha256 = "6d6c1210a480d3fae1833a430d4781b0d2b7be15eb145b672885b058624941fc", scope = "core" },
+            { id = "Core.Dependency", path = "core/dependency.lua", version = "2.0.0", sha256 = "525879a954cedb9b23b64f73f9af6a7327ada8a5fe8ad953b746ab97a8640460", scope = "core" },
+            { id = "Core.Updater", path = "core/updater.lua", version = "2.0.0", sha256 = "13ec42a787a8f46382451949f8fa39504fdc222c16ebd32cef1bda16ed72faaa", scope = "core" },
+            { id = "Core.UI", path = "core/ui_adapter.lua", version = "2.0.0", sha256 = "df5e3f30035f3f292d89137a8e562ed48d2ff7e91db3083ffe440de1c49bf924", scope = "ui" },
+            { id = "Core.Loader", path = "core/loader.lua", version = "2.0.0", sha256 = "dbf5e66431afaf3cb6a8e463c441b5c74b9dee11338b8f4867779f00847334b4", scope = "core" },
+        },
+        plugins = {
+            { id = "external.ak_admin", name = "AK Admin", description = "", category = "Admin", version = "1.0.0", author = "Sofwan.GG", type = "external_url", sourceBucket = "external", path = "features/external/ak_admin.txt", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec", "http" }, tags = { "admin", "external", "external_url" }, enabled = true, pinned = false, validationStatus = "published", sha256 = "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f" },
+            { id = "external.infinite_yield", name = "Infinite Yield", description = "", category = "Admin", version = "1.0.0", author = "Sofwan.GG", type = "external_url", sourceBucket = "external", path = "features/external/infinite_yield.txt", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec", "http" }, tags = { "admin", "external", "external_url" }, enabled = true, pinned = true, validationStatus = "published", sha256 = "5cc3256b1f17df814bf67ce118cf0229b07aa2090a4711775dc29f80ccdc37af" },
+            { id = "external.quick_list", name = "Quick List", description = "", category = "Interface", version = "1.0.0", author = "Sofwan.GG", type = "quick_list", sourceBucket = "external", path = "features/external/quick_list.list", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec" }, tags = { "external", "interface", "quick_list" }, enabled = true, pinned = true, validationStatus = "published", sha256 = "f0a81b65577650b03cc0639cf7e4bed51fbf2bdacfc934c5c56a2e0978987ebf" },
+            { id = "external.speed_hub_x", name = "Speed Hub X", description = "", category = "Utility", version = "1.0.0", author = "Sofwan.GG", type = "external_url", sourceBucket = "external", path = "features/external/speed_hub_x.txt", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec", "http" }, tags = { "external", "external_url", "utility" }, enabled = true, pinned = true, validationStatus = "published", sha256 = "9cada01280c8090c0296c34c6efdafe577139795ef640bec103cd1bb2555c037" },
+            { id = "external.talentless", name = "Talentless", description = "", category = "Utility", version = "1.0.0", author = "Sofwan.GG", type = "external_url", sourceBucket = "external", path = "features/external/talentless.txt", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = {  }, permissions = { "external_exec", "http" }, tags = { "external", "external_url", "utility" }, enabled = true, pinned = false, validationStatus = "published", sha256 = "2303b2aad523fc65badaac20bf570f599030f4a5d2d8e34ed8dab870249131ba" },
+            { id = "universal.day_lock", name = "Day & Lighting Lock", description = "", category = "Interface", version = "1.0.0", author = "Sofwan.GG", type = "universal", sourceBucket = "universal", path = "features/universal/day_lock.lua", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = { "Core.UI" }, permissions = {  }, tags = { "interface", "universal" }, enabled = false, pinned = true, validationStatus = "published", sha256 = "a48acc3652ddaa12058f80a5f35f1056a67dcb02a1b465cc874bec2955d1d0af" },
+            { id = "universal.movement_hub", name = "Movement Hub", description = "", category = "Movement", version = "1.0.0", author = "Sofwan.GG", type = "universal", sourceBucket = "universal", path = "features/universal/movement_hub.lua", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = { "Core.UI" }, permissions = { "metahook" }, tags = { "movement", "universal" }, enabled = false, pinned = true, validationStatus = "published", sha256 = "807e1cc4c13b9ab3eccc0d3198681ffb587d3c89fa8061845c30ad463f79bf0e" },
+            { id = "universal.noclip", name = "Noclip System", description = "", category = "Movement", version = "1.0.0", author = "Sofwan.GG", type = "universal", sourceBucket = "universal", path = "features/universal/noclip.lua", game = "Universal", placeIds = {  }, gameIds = {  }, dependencies = { "Core.UI" }, permissions = {  }, tags = { "movement", "universal" }, enabled = true, pinned = true, validationStatus = "published", sha256 = "c893a05ba2224fd1c0b3bf2f7bdf00bf7cb1878dc6d728f1af6808ec694a506b" },
+        },
+        quarantined = {
+        },
         universal = {
-            { path = "features/universal/day_lock.lua", name = "day_lock" },
-            { path = "features/universal/movement_hub.lua", name = "movement_hub" },
-            { path = "features/universal/noclip.lua", name = "noclip" },
+            { id = "universal.day_lock", path = "features/universal/day_lock.lua", name = "day_lock", title = "Day & Lighting Lock", version = "1.0.0", category = "Interface", type = "universal", sha256 = "a48acc3652ddaa12058f80a5f35f1056a67dcb02a1b465cc874bec2955d1d0af", validationStatus = "published", group = "Day Lock", dependencies = { "Core.UI" } },
+            { id = "universal.movement_hub", path = "features/universal/movement_hub.lua", name = "movement_hub", title = "Movement Hub", version = "1.0.0", category = "Movement", type = "universal", sha256 = "807e1cc4c13b9ab3eccc0d3198681ffb587d3c89fa8061845c30ad463f79bf0e", validationStatus = "published", group = "WalkSpeed", dependencies = { "Core.UI" }, permissions = { "metahook" } },
+            { id = "universal.noclip", path = "features/universal/noclip.lua", name = "noclip", title = "Noclip System", version = "1.0.0", category = "Movement", type = "universal", sha256 = "c893a05ba2224fd1c0b3bf2f7bdf00bf7cb1878dc6d728f1af6808ec694a506b", validationStatus = "published", group = "Collision", dependencies = { "Core.UI" } },
         },
         games = {
         },
         external = {
-            { path = "features/external/ak_admin.txt", name = "ak_admin", title = "AK Admin", group = "Admin", pinned = false },
-            { path = "features/external/infinite_yield.txt", name = "infinite_yield", title = "Infinite Yield", group = "Admin", pinned = true },
-            { path = "features/external/quick_list.list", name = "quick_list", group = "Utility", pinned = true },
-            { path = "features/external/speed_hub_x.txt", name = "speed_hub_x", title = "Speed Hub X", group = "Hubs", pinned = true },
-            { path = "features/external/talentless.txt", name = "talentless", title = "Talentless", group = "Utility", pinned = false },
+            { id = "external.ak_admin", path = "features/external/ak_admin.txt", name = "ak_admin", title = "AK Admin", version = "1.0.0", category = "Admin", type = "external_url", sha256 = "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f", validationStatus = "published", group = "Admin", permissions = { "external_exec", "http" }, pinned = false },
+            { id = "external.infinite_yield", path = "features/external/infinite_yield.txt", name = "infinite_yield", title = "Infinite Yield", version = "1.0.0", category = "Admin", type = "external_url", sha256 = "5cc3256b1f17df814bf67ce118cf0229b07aa2090a4711775dc29f80ccdc37af", validationStatus = "published", group = "Admin", permissions = { "external_exec", "http" }, pinned = true },
+            { id = "external.quick_list", path = "features/external/quick_list.list", name = "quick_list", title = "Quick List", version = "1.0.0", category = "Interface", type = "quick_list", sha256 = "f0a81b65577650b03cc0639cf7e4bed51fbf2bdacfc934c5c56a2e0978987ebf", validationStatus = "published", group = "Utility", permissions = { "external_exec" }, pinned = true },
+            { id = "external.speed_hub_x", path = "features/external/speed_hub_x.txt", name = "speed_hub_x", title = "Speed Hub X", version = "1.0.0", category = "Utility", type = "external_url", sha256 = "9cada01280c8090c0296c34c6efdafe577139795ef640bec103cd1bb2555c037", validationStatus = "published", group = "Hubs", permissions = { "external_exec", "http" }, pinned = true },
+            { id = "external.talentless", path = "features/external/talentless.txt", name = "talentless", title = "Talentless", version = "1.0.0", category = "Utility", type = "external_url", sha256 = "2303b2aad523fc65badaac20bf570f599030f4a5d2d8e34ed8dab870249131ba", validationStatus = "published", group = "Utility", permissions = { "external_exec", "http" }, pinned = false },
         },
     }
     local BUNDLE_MODULES = {}
@@ -515,7 +544,10 @@ State.__index = State
 function State.new()
     return setmetatable({
         _values = {},
-        _buildId = "1.0.0",
+        _buildId = "2.0.0",
+        _version = "2.0.0",
+        _channel = "stable",
+        _catalog = {},
         Loaded = {
             universal = {},
             games = {},
@@ -523,6 +555,7 @@ function State.new()
         },
         Failed = {},
         Skipped = {},
+        Quarantined = {},
     }, State)
 end
 
@@ -540,11 +573,35 @@ function State:Set(key, value)
 end
 
 function State:SetBuildId(buildId)
-    self._buildId = tostring(buildId or "1.0.0")
+    self._buildId = tostring(buildId or "2.0.0")
 end
 
 function State:GetBuildId()
     return self._buildId
+end
+
+function State:SetVersion(ver)
+    self._version = tostring(ver or "2.0.0")
+end
+
+function State:GetVersion()
+    return self._version
+end
+
+function State:SetChannel(ch)
+    self._channel = tostring(ch or "stable")
+end
+
+function State:GetChannel()
+    return self._channel
+end
+
+function State:SetCatalog(items)
+    self._catalog = type(items) == "table" and items or {}
+end
+
+function State:GetCatalog()
+    return self._catalog
 end
 
 function State:RecordLoaded(category, entry)
@@ -572,6 +629,14 @@ function State:RecordSkipped(category, source, reason)
     })
 end
 
+function State:RecordQuarantined(category, source, reason)
+    table.insert(self.Quarantined, {
+        category = tostring(category or "unknown"),
+        source = tostring(source or "module"),
+        reason = tostring(reason or "quarantined"),
+    })
+end
+
 function State:GetStats()
     return {
         universal = #(self.Loaded.universal or {}),
@@ -579,11 +644,13 @@ function State:GetStats()
         external = #(self.Loaded.external or {}),
         failed = #self.Failed,
         skipped = #self.Skipped,
+        quarantined = #self.Quarantined,
     }
 end
 
 function State:ResetRuntime()
     self._values = {}
+    self._catalog = {}
     self.Loaded = {
         universal = {},
         games = {},
@@ -591,6 +658,7 @@ function State:ResetRuntime()
     }
     self.Failed = {}
     self.Skipped = {}
+    self.Quarantined = {}
 end
 
 return State
@@ -809,6 +877,2306 @@ end
 
 return Config
 ]=]
+    BUNDLE_MODULES["core/security.lua"] = [=[
+local Security = {}
+Security.__index = Security
+
+local band = bit32.band
+local bnot = bit32.bnot
+local bxor = bit32.bxor
+local rrotate = bit32.rrotate
+local rshift = bit32.rshift
+
+local SHA256_K = {
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+}
+
+local VALID_CATEGORIES = {
+    Admin = true,
+    Farming = true,
+    Combat = true,
+    Utility = true,
+    Movement = true,
+    Teleport = true,
+    Interface = true,
+    Performance = true,
+    Universal = true,
+    Other = true,
+}
+
+local VALID_PERMISSIONS = {
+    http = true,
+    metahook = true,
+    filesystem = true,
+    clipboard = true,
+    external_exec = true,
+}
+
+local function sha256Raw(message)
+    local msg = tostring(message or "")
+    local len = #msg
+    local bitLen = len * 8
+
+    local padZeroCount = (55 - len) % 64
+    local hiBits = math.floor(bitLen / 4294967296)
+    local loBits = bitLen % 4294967296
+
+    local padded = msg
+        .. "\128"
+        .. string.rep("\0", padZeroCount)
+        .. string.char(
+            band(rshift(hiBits, 24), 0xFF),
+            band(rshift(hiBits, 16), 0xFF),
+            band(rshift(hiBits, 8), 0xFF),
+            band(hiBits, 0xFF),
+            band(rshift(loBits, 24), 0xFF),
+            band(rshift(loBits, 16), 0xFF),
+            band(rshift(loBits, 8), 0xFF),
+            band(loBits, 0xFF)
+        )
+
+    local h0 = 0x6a09e667
+    local h1 = 0xbb67ae85
+    local h2 = 0x3c6ef372
+    local h3 = 0xa54ff53a
+    local h4 = 0x510e527f
+    local h5 = 0x9b05688c
+    local h6 = 0x1f83d9ab
+    local h7 = 0x5be0cd19
+
+    local w = table.create(64, 0)
+    local totalLen = #padded
+
+    for offset = 1, totalLen, 64 do
+        for i = 0, 15 do
+            local b1, b2, b3, b4 = string.byte(padded, offset + i * 4, offset + i * 4 + 3)
+            w[i + 1] = b1 * 16777216 + b2 * 65536 + b3 * 256 + b4
+        end
+        for i = 17, 64 do
+            local v15 = w[i - 15]
+            local s0 = bxor(rrotate(v15, 7), rrotate(v15, 18), rshift(v15, 3))
+            local v2 = w[i - 2]
+            local s1 = bxor(rrotate(v2, 17), rrotate(v2, 19), rshift(v2, 10))
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) % 4294967296
+        end
+
+        local a, b, c, d, e, f, g, h = h0, h1, h2, h3, h4, h5, h6, h7
+        for i = 1, 64 do
+            local S1 = bxor(rrotate(e, 6), rrotate(e, 11), rrotate(e, 25))
+            local ch = bxor(band(e, f), band(bnot(e), g))
+            local temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) % 4294967296
+            local S0 = bxor(rrotate(a, 2), rrotate(a, 13), rrotate(a, 22))
+            local maj = bxor(band(a, b), band(a, c), band(b, c))
+            local temp2 = (S0 + maj) % 4294967296
+
+            h = g
+            g = f
+            f = e
+            e = (d + temp1) % 4294967296
+            d = c
+            c = b
+            b = a
+            a = (temp1 + temp2) % 4294967296
+        end
+
+        h0 = (h0 + a) % 4294967296
+        h1 = (h1 + b) % 4294967296
+        h2 = (h2 + c) % 4294967296
+        h3 = (h3 + d) % 4294967296
+        h4 = (h4 + e) % 4294967296
+        h5 = (h5 + f) % 4294967296
+        h6 = (h6 + g) % 4294967296
+        h7 = (h7 + h) % 4294967296
+    end
+
+    return string.format("%08x%08x%08x%08x%08x%08x%08x%08x", h0, h1, h2, h3, h4, h5, h6, h7)
+end
+
+function Security.Sha256(message)
+    return sha256Raw(message)
+end
+
+function Security.Sha256Normalized(message)
+    local norm = tostring(message or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    return sha256Raw(norm)
+end
+
+function Security.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    return setmetatable({
+        _logger = deps.Logger,
+        _trustedHosts = type(deps.TrustedHosts) == "table" and deps.TrustedHosts or nil,
+        _quarantined = {},
+    }, Security)
+end
+
+function Security:VerifyHash(content, expectedSha256)
+    if type(expectedSha256) ~= "string" or expectedSha256 == "" then
+        return true, Security.Sha256Normalized(content), nil
+    end
+    local expected = string.lower(expectedSha256)
+    if not expected:match("^[0-9a-f]+$") or #expected ~= 64 then
+        return false, nil, "Invalid SHA-256 format"
+    end
+    local actual = Security.Sha256Normalized(content)
+    if actual ~= expected then
+        return false, actual, "SHA-256 integrity mismatch"
+    end
+    return true, actual, nil
+end
+
+function Security:ValidateUrl(url, opts)
+    opts = type(opts) == "table" and opts or {}
+    if type(url) ~= "string" then
+        return false, "URL must be a string", nil
+    end
+    local trimmed = url:gsub("^%s+", ""):gsub("%s+$", "")
+    if trimmed == "" then
+        return false, "Empty URL", nil
+    end
+    if trimmed:find("[%s%c]") then
+        return false, "URL contains whitespace or control characters", nil
+    end
+
+    local scheme, rest = trimmed:match("^([%a][%w%+%-%.]*)://(.+)$")
+    if not scheme or not rest then
+        return false, "Malformed URL scheme", nil
+    end
+    scheme = string.lower(scheme)
+    if scheme ~= "https" and scheme ~= "http" then
+        return false, "Disallowed URL scheme: " .. scheme, nil
+    end
+    if opts.RequireHttps and scheme ~= "https" then
+        return false, "HTTPS is required", nil
+    end
+
+    local host = rest:match("^([^/%?#]+)")
+    if not host or host == "" or not host:find(".", 1, true) then
+        return false, "Invalid URL host", nil
+    end
+    host = string.lower(host:gsub(":%d+$", ""))
+
+    local trusted = opts.TrustedHosts or self._trustedHosts
+    if type(trusted) == "table" and #trusted > 0 then
+        local allowed = false
+        for _, h in ipairs(trusted) do
+            if string.lower(tostring(h)) == host then
+                allowed = true
+                break
+            end
+        end
+        if not allowed then
+            return false, "Host not in trusted list", { scheme = scheme, host = host }
+        end
+    end
+
+    return true, nil, {
+        scheme = scheme,
+        host = host,
+        isSecureScheme = (scheme == "https"),
+    }
+end
+
+function Security:ValidateMetadata(meta)
+    local errors = {}
+    if type(meta) ~= "table" then
+        return false, { "Metadata must be a table" }
+    end
+    if meta.version ~= nil and tostring(meta.version) ~= "" then
+        if not tostring(meta.version):match("^%d+%.%d+%.%d+") then
+            table.insert(errors, "Invalid semver version")
+        end
+    end
+    if meta.category ~= nil and tostring(meta.category) ~= "" then
+        if not VALID_CATEGORIES[tostring(meta.category)] then
+            table.insert(errors, "Unsupported category: " .. tostring(meta.category))
+        end
+    end
+    if type(meta.permissions) == "table" then
+        for _, perm in ipairs(meta.permissions) do
+            local p = string.lower(tostring(perm))
+            if not VALID_PERMISSIONS[p] then
+                table.insert(errors, "Unknown permission: " .. tostring(perm))
+            end
+        end
+    end
+    return #errors == 0, errors
+end
+
+function Security:Quarantine(pluginId, reason, details)
+    local key = tostring(pluginId or "unknown")
+    local rec = {
+        id = key,
+        reason = tostring(reason or "Validation failed"),
+        details = details,
+        at = os.time(),
+    }
+    self._quarantined[key] = rec
+    if self._logger then
+        self._logger:Warn("security", "Quarantined '" .. key .. "': " .. rec.reason)
+    end
+    return rec
+end
+
+function Security:IsQuarantined(pluginId)
+    return self._quarantined[tostring(pluginId or "")] ~= nil
+end
+
+function Security:GetQuarantined()
+    local list = {}
+    for _, rec in pairs(self._quarantined) do
+        table.insert(list, rec)
+    end
+    table.sort(list, function(a, b)
+        return a.id < b.id
+    end)
+    return list
+end
+
+function Security:ClearQuarantine(pluginId)
+    if pluginId == nil then
+        self._quarantined = {}
+    else
+        self._quarantined[tostring(pluginId)] = nil
+    end
+end
+
+function Security:RequiresApproval(pluginRecord)
+    if type(pluginRecord) ~= "table" then
+        return true, "External script - tidak bisa di-unload."
+    end
+    local status = tostring(pluginRecord.validationStatus or "unvalidated")
+    if status == "quarantined" then
+        return true, "Blocked: plugin is quarantined."
+    end
+    if status == "unvalidated" then
+        return true, "Newly discovered (unvalidated) - review before running."
+    end
+    local ptype = tostring(pluginRecord.type or "")
+    if ptype == "external_url" or ptype == "loadstring" or ptype == "external_text" or ptype == "raw_lua" or ptype == "quick_list" then
+        if pluginRecord.pinned == false then
+            return true, "External (dynamic) - tidak bisa di-unload."
+        end
+        return true, "External - tidak bisa di-unload."
+    end
+    if type(pluginRecord.permissions) == "table" then
+        for _, perm in ipairs(pluginRecord.permissions) do
+            if string.lower(tostring(perm)) == "external_exec" then
+                return true, "Requires external execution approval."
+            end
+        end
+    end
+    return false, nil
+end
+
+return Security
+]=]
+    BUNDLE_MODULES["core/cache.lua"] = [=[
+local HttpService = game:GetService("HttpService")
+
+local Cache = {}
+Cache.__index = Cache
+
+local ROOT_DIR = "SofwanGG"
+local CACHE_DIR = ROOT_DIR .. "/cache"
+local PLUGINS_DIR = CACHE_DIR .. "/plugins"
+local INDEX_FILE = CACHE_DIR .. "/index.json"
+local META_FILE = CACHE_DIR .. "/meta.json"
+local DEFAULT_MAX_PLUGINS = 80
+
+local function detectFS(customFS)
+    if type(customFS) == "table" then
+        return {
+            writefile = customFS.writefile,
+            readfile = customFS.readfile,
+            isfile = customFS.isfile,
+            isfolder = customFS.isfolder,
+            makefolder = customFS.makefolder,
+            delfile = customFS.delfile,
+            listfiles = customFS.listfiles,
+        }
+    end
+    return {
+        writefile = type(writefile) == "function" and writefile or nil,
+        readfile = type(readfile) == "function" and readfile or nil,
+        isfile = type(isfile) == "function" and isfile or nil,
+        isfolder = type(isfolder) == "function" and isfolder or nil,
+        makefolder = type(makefolder) == "function" and makefolder or nil,
+        delfile = type(delfile) == "function" and delfile or nil,
+        listfiles = type(listfiles) == "function" and listfiles or nil,
+    }
+end
+
+local function hasCoreFS(fs)
+    return type(fs.writefile) == "function"
+        and type(fs.readfile) == "function"
+        and type(fs.isfile) == "function"
+        and type(fs.isfolder) == "function"
+        and type(fs.makefolder) == "function"
+end
+
+local function sanitizeId(id)
+    local clean = string.lower(tostring(id or "item")):gsub("[^%w_%-%.]+", "_")
+    clean = clean:gsub("%.%.+", "_")
+    if clean == "" then
+        clean = "item"
+    end
+    return clean
+end
+
+function Cache.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    local fs = detectFS(deps.FS)
+    local diskOk = false
+
+    if hasCoreFS(fs) then
+        local okEnsure = pcall(function()
+            if not fs.isfolder(ROOT_DIR) then fs.makefolder(ROOT_DIR) end
+            if not fs.isfolder(CACHE_DIR) then fs.makefolder(CACHE_DIR) end
+            if not fs.isfolder(PLUGINS_DIR) then fs.makefolder(PLUGINS_DIR) end
+        end)
+        diskOk = okEnsure
+    end
+
+    local self = setmetatable({
+        _fs = fs,
+        _diskSupported = diskOk,
+        _logger = deps.Logger,
+        _security = deps.Security,
+        _maxPlugins = tonumber(deps.MaxPlugins) or DEFAULT_MAX_PLUGINS,
+        _memIndex = nil,
+        _memPlugins = {},
+        _meta = {
+            version = "2.0.0",
+            indexSha256 = nil,
+            etags = {},
+            plugins = {},
+        },
+    }, Cache)
+
+    if diskOk then
+        self:_loadMeta()
+    elseif self._logger then
+        self._logger:Info("cache", "Filesystem cache unavailable; using memory cache.")
+    end
+
+    return self
+end
+
+function Cache:IsDiskSupported()
+    return self._diskSupported
+end
+
+function Cache:_hash(text)
+    if self._security and type(self._security.Sha256Normalized) == "function" then
+        return self._security.Sha256Normalized(text)
+    end
+    return tostring(#tostring(text or ""))
+end
+
+function Cache:_safeDelete(path)
+    if self._diskSupported and type(self._fs.delfile) == "function" then
+        pcall(function()
+            if self._fs.isfile(path) then
+                self._fs.delfile(path)
+            end
+        end)
+    end
+end
+
+function Cache:_writeAtomic(path, content)
+    if not self._diskSupported then
+        return false
+    end
+    if type(content) ~= "string" or #content == 0 then
+        return false
+    end
+
+    local tmpPath = path .. ".tmp"
+    local expectedHash = self:_hash(content)
+
+    local okTmp = pcall(self._fs.writefile, tmpPath, content)
+    if not okTmp then
+        return false
+    end
+
+    local okVerify, readBack = pcall(self._fs.readfile, tmpPath)
+    if not okVerify or type(readBack) ~= "string" or self:_hash(readBack) ~= expectedHash then
+        self:_safeDelete(tmpPath)
+        return false
+    end
+
+    local okCommit = pcall(self._fs.writefile, path, content)
+    self:_safeDelete(tmpPath)
+    return okCommit
+end
+
+function Cache:_loadMeta()
+    if not self._diskSupported then
+        return
+    end
+    local okExists, exists = pcall(self._fs.isfile, META_FILE)
+    if not okExists or not exists then
+        return
+    end
+    local okRead, raw = pcall(self._fs.readfile, META_FILE)
+    if not okRead or type(raw) ~= "string" or raw == "" then
+        return
+    end
+    local okDec, decoded = pcall(function()
+        return HttpService:JSONDecode(raw)
+    end)
+    if okDec and type(decoded) == "table" then
+        self._meta.version = decoded.version or "2.0.0"
+        self._meta.indexSha256 = decoded.indexSha256
+        self._meta.etags = type(decoded.etags) == "table" and decoded.etags or {}
+        self._meta.plugins = type(decoded.plugins) == "table" and decoded.plugins or {}
+    else
+        if self._logger then
+            self._logger:Warn("cache", "Corrupt cache metadata detected; resetting cache metadata.")
+        end
+        self:_safeDelete(META_FILE)
+        self._meta = { version = "2.0.0", indexSha256 = nil, etags = {}, plugins = {} }
+    end
+end
+
+function Cache:_saveMeta()
+    if not self._diskSupported then
+        return true
+    end
+    local okEnc, encoded = pcall(function()
+        return HttpService:JSONEncode(self._meta)
+    end)
+    if not okEnc or type(encoded) ~= "string" then
+        return false
+    end
+    return self:_writeAtomic(META_FILE, encoded)
+end
+
+function Cache:GetETag(key)
+    return self._meta.etags[tostring(key or "default")]
+end
+
+function Cache:SetETag(key, etag)
+    local k = tostring(key or "default")
+    if type(etag) == "string" and etag ~= "" then
+        self._meta.etags[k] = etag
+        self:_saveMeta()
+    end
+end
+
+function Cache:SetIndex(indexTable, etag, version)
+    if type(indexTable) ~= "table" then
+        return false
+    end
+    local okEnc, encoded = pcall(function()
+        return HttpService:JSONEncode(indexTable)
+    end)
+    if not okEnc or type(encoded) ~= "string" or encoded == "" then
+        return false
+    end
+
+    local sha = self:_hash(encoded)
+    self._memIndex = indexTable
+    self._meta.indexSha256 = sha
+    if version then
+        self._meta.version = tostring(version)
+    end
+    if type(etag) == "string" and etag ~= "" then
+        self._meta.etags.index = etag
+    end
+
+    if self._diskSupported then
+        local okW = self:_writeAtomic(INDEX_FILE, encoded)
+        if not okW then
+            return false
+        end
+        self:_saveMeta()
+    end
+    return true
+end
+
+function Cache:GetIndex()
+    if type(self._memIndex) == "table" then
+        return self._memIndex
+    end
+    if not self._diskSupported then
+        return nil
+    end
+
+    local okExists, exists = pcall(self._fs.isfile, INDEX_FILE)
+    if not okExists or not exists then
+        return nil
+    end
+
+    local okRead, raw = pcall(self._fs.readfile, INDEX_FILE)
+    if not okRead or type(raw) ~= "string" or raw == "" then
+        self:_safeDelete(INDEX_FILE)
+        return nil
+    end
+
+    if self._meta.indexSha256 and self:_hash(raw) ~= self._meta.indexSha256 then
+        if self._logger then
+            self._logger:Warn("cache", "Corrupt cached index hash mismatch; evicting.")
+        end
+        self:_safeDelete(INDEX_FILE)
+        self._meta.indexSha256 = nil
+        self:_saveMeta()
+        return nil
+    end
+
+    local okDec, decoded = pcall(function()
+        return HttpService:JSONDecode(raw)
+    end)
+    if not okDec or type(decoded) ~= "table" then
+        if self._logger then
+            self._logger:Warn("cache", "Corrupt cached index JSON; evicting.")
+        end
+        self:_safeDelete(INDEX_FILE)
+        self._meta.indexSha256 = nil
+        self:_saveMeta()
+        return nil
+    end
+
+    self._memIndex = decoded
+    return decoded
+end
+
+function Cache:SetPlugin(pluginId, source, expectedSha256, version)
+    if type(source) ~= "string" or #source == 0 then
+        return false
+    end
+    local key = sanitizeId(pluginId)
+    local actualSha = self:_hash(source)
+    if type(expectedSha256) == "string" and #expectedSha256 == 64 then
+        if string.lower(expectedSha256) ~= actualSha then
+            if self._logger then
+                self._logger:Warn("cache", "Refused to cache '" .. key .. "': hash mismatch.")
+            end
+            return false
+        end
+    end
+
+    self._memPlugins[key] = {
+        source = source,
+        sha256 = actualSha,
+        version = tostring(version or "1.0.0"),
+        updatedAt = os.time(),
+    }
+
+    self._meta.plugins[key] = {
+        sha256 = actualSha,
+        version = tostring(version or "1.0.0"),
+        updatedAt = os.time(),
+    }
+
+    if self._diskSupported then
+        local filePath = PLUGINS_DIR .. "/" .. key .. ".cache"
+        if not self:_writeAtomic(filePath, source) then
+            return false
+        end
+        self:_saveMeta()
+    end
+
+    self:Prune(nil, self._maxPlugins)
+    return true
+end
+
+function Cache:GetPlugin(pluginId, expectedSha256)
+    local key = sanitizeId(pluginId)
+    local wantSha = (type(expectedSha256) == "string" and #expectedSha256 == 64) and string.lower(expectedSha256) or nil
+
+    local mem = self._memPlugins[key]
+    if mem and type(mem.source) == "string" then
+        if (not wantSha) or mem.sha256 == wantSha then
+            return mem.source, mem.sha256
+        end
+
+        self._memPlugins[key] = nil
+    end
+
+    if not self._diskSupported then
+        return nil, nil
+    end
+
+    local filePath = PLUGINS_DIR .. "/" .. key .. ".cache"
+    local okExists, exists = pcall(self._fs.isfile, filePath)
+    if not okExists or not exists then
+        return nil, nil
+    end
+
+    local okRead, raw = pcall(self._fs.readfile, filePath)
+    if not okRead or type(raw) ~= "string" or raw == "" then
+        self:_safeDelete(filePath)
+        self._meta.plugins[key] = nil
+        self:_saveMeta()
+        return nil, nil
+    end
+
+    local actualSha = self:_hash(raw)
+    local metaRec = self._meta.plugins[key]
+
+    if metaRec and metaRec.sha256 and metaRec.sha256 ~= actualSha then
+        if self._logger then
+            self._logger:Warn("cache", "Corrupt cached plugin '" .. key .. "'; evicting.")
+        end
+        self:_safeDelete(filePath)
+        self._meta.plugins[key] = nil
+        self:_saveMeta()
+        return nil, nil
+    end
+
+    if wantSha and actualSha ~= wantSha then
+
+        self:_safeDelete(filePath)
+        self._meta.plugins[key] = nil
+        self:_saveMeta()
+        return nil, nil
+    end
+
+    self._memPlugins[key] = {
+        source = raw,
+        sha256 = actualSha,
+        version = (metaRec and metaRec.version) or "1.0.0",
+        updatedAt = (metaRec and metaRec.updatedAt) or os.time(),
+    }
+    return raw, actualSha
+end
+
+function Cache:Prune(activeIds, maxEntries)
+    local limit = tonumber(maxEntries) or self._maxPlugins
+    local removed = 0
+
+    if type(activeIds) == "table" then
+        local keep = {}
+        for _, id in ipairs(activeIds) do
+            keep[sanitizeId(id)] = true
+        end
+        for key in pairs(self._meta.plugins) do
+            if not keep[key] then
+                self._memPlugins[key] = nil
+                self._meta.plugins[key] = nil
+                self:_safeDelete(PLUGINS_DIR .. "/" .. key .. ".cache")
+                removed = removed + 1
+            end
+        end
+    end
+
+    local entries = {}
+    for key, rec in pairs(self._meta.plugins) do
+        table.insert(entries, { key = key, at = tonumber(rec.updatedAt) or 0 })
+    end
+    if #entries > limit then
+        table.sort(entries, function(a, b)
+            return a.at < b.at
+        end)
+        local excess = #entries - limit
+        for i = 1, excess do
+            local key = entries[i].key
+            self._memPlugins[key] = nil
+            self._meta.plugins[key] = nil
+            self:_safeDelete(PLUGINS_DIR .. "/" .. key .. ".cache")
+            removed = removed + 1
+        end
+    end
+
+    if removed > 0 then
+        self:_saveMeta()
+    end
+    return removed
+end
+
+function Cache:ClearAll()
+    for key in pairs(self._meta.plugins) do
+        self:_safeDelete(PLUGINS_DIR .. "/" .. key .. ".cache")
+    end
+    self:_safeDelete(INDEX_FILE)
+    self:_safeDelete(META_FILE)
+    self._memIndex = nil
+    self._memPlugins = {}
+    self._meta = {
+        version = "2.0.0",
+        indexSha256 = nil,
+        etags = {},
+        plugins = {},
+    }
+end
+
+function Cache:GetStats()
+    local pluginCount = 0
+    for _ in pairs(self._meta.plugins) do
+        pluginCount = pluginCount + 1
+    end
+    return {
+        diskSupported = self._diskSupported,
+        cachedPlugins = pluginCount,
+        hasIndex = self._memIndex ~= nil or self._meta.indexSha256 ~= nil,
+        version = self._meta.version,
+    }
+end
+
+return Cache
+]=]
+    BUNDLE_MODULES["core/analyzer.lua"] = [=[
+local Analyzer = {}
+Analyzer.__index = Analyzer
+
+local CATEGORIES = {
+    "Admin",
+    "Farming",
+    "Combat",
+    "Utility",
+    "Movement",
+    "Teleport",
+    "Interface",
+    "Performance",
+    "Universal",
+    "Other",
+}
+
+local CATEGORY_ALIASES = {
+    admin = "Admin",
+    farming = "Farming",
+    farm = "Farming",
+    combat = "Combat",
+    utility = "Utility",
+    hubs = "Utility",
+    hub = "Utility",
+    misc = "Utility",
+    scripts = "Utility",
+    movement = "Movement",
+    move = "Movement",
+    speed = "Movement",
+    teleport = "Teleport",
+    tp = "Teleport",
+    interface = "Interface",
+    visuals = "Interface",
+    visual = "Interface",
+    performance = "Performance",
+    fps = "Performance",
+    universal = "Universal",
+    other = "Other",
+}
+
+local CATEGORY_RULES = {
+    { category = "Admin", keywords = { "admin", "infinite_yield", "nameless", "cmd", "command" } },
+    { category = "Farming", keywords = { "farm", "autofarm", "grind", "quest", "harvest", "chest", "collect", "fish" } },
+    { category = "Combat", keywords = { "combat", "aim", "kill", "parry", "pvp", "hitbox", "weapon", "esp" } },
+    { category = "Movement", keywords = { "speed", "walk", "jump", "noclip", "fly", "sprint", "dash", "move" } },
+    { category = "Teleport", keywords = { "teleport", "tp", "waypoint", "warp", "goto" } },
+    { category = "Interface", keywords = { "day", "night", "light", "fog", "bright", "sky", "visual", "hud", "ui" } },
+    { category = "Performance", keywords = { "fps", "boost", "perf", "antilag", "optimizer" } },
+    { category = "Utility", keywords = { "utility", "afk", "hub", "tool", "helper", "talentless" } },
+}
+
+local KNOWN_GAMES = {
+    [2753915549] = "Blox Fruits",
+    [4442272183] = "Blox Fruits",
+    [7449423635] = "Blox Fruits",
+    [994732206] = "Blox Fruits",
+    [4924922222] = "Brookhaven RP",
+    [6516141723] = "DOORS",
+    [6839171747] = "DOORS",
+    [8737899170] = "Pet Simulator 99",
+    [155615604] = "Prison Life",
+    [142823291] = "Murder Mystery 2",
+    [286090429] = "Arsenal",
+    [189707] = "Natural Disaster Survival",
+}
+
+local function trim(str)
+    return (tostring(str or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function normalizeLf(str)
+    return (tostring(str or ""):gsub("\r\n", "\n"):gsub("\r", "\n"))
+end
+
+local function slugify(text)
+    local s = string.lower(tostring(text or "")):gsub("[^a-z0-9]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+    return s ~= "" and s or "plugin"
+end
+
+local function prettifyName(rawName)
+    local clean = tostring(rawName or "Plugin")
+    clean = clean:gsub("%.lua[u]?$", ""):gsub("%.txt$", ""):gsub("%.list$", "")
+    clean = clean:gsub("[_%-]+", " ")
+    clean = clean:gsub("(%a)([%w']*)", function(first, rest)
+        return string.upper(first) .. rest
+    end)
+    return trim(clean)
+end
+
+local function deriveTitleFromUrl(url)
+    local clean = tostring(url or ""):gsub("%?.*$", ""):gsub("/+$", "")
+    local lastSeg = clean:match("/([^/]+)$") or clean:match("://([^/]+)") or "Script"
+    lastSeg = lastSeg:gsub("%%20", " ")
+    local low = string.lower(lastSeg)
+    if low == "source" or low == "main.lua" or low == "raw" then
+        local prevSeg = clean:match("/([^/]+)/[^/]+$")
+        if prevSeg and prevSeg ~= "" then
+            lastSeg = prevSeg
+        end
+    end
+    return prettifyName(lastSeg)
+end
+
+local function parseIdNumbers(rawText)
+    local seen = {}
+    local ids = {}
+    for digits in tostring(rawText or ""):gmatch("%d+") do
+        local num = tonumber(digits)
+        if num and not seen[num] then
+            seen[num] = true
+            table.insert(ids, num)
+        end
+    end
+    table.sort(ids)
+    return ids
+end
+
+local function parseCsvList(rawText)
+    local out = {}
+    local seen = {}
+    for part in tostring(rawText or ""):gmatch("[^,;]+") do
+        local t = trim(part)
+        if t ~= "" and not seen[t] then
+            seen[t] = true
+            table.insert(out, t)
+        end
+    end
+    return out
+end
+
+local function mergeIdLists(listA, listB)
+    local seen = {}
+    local out = {}
+    local function add(list)
+        if type(list) ~= "table" then
+            return
+        end
+        for _, v in ipairs(list) do
+            local num = tonumber(v)
+            if num and not seen[num] then
+                seen[num] = true
+                table.insert(out, num)
+            end
+        end
+    end
+    add(listA)
+    add(listB)
+    table.sort(out)
+    return out
+end
+
+local function normalizeCategory(raw)
+    if type(raw) ~= "string" then
+        return nil
+    end
+    return CATEGORY_ALIASES[string.lower(trim(raw))]
+end
+
+local function isLineMetaTag(line)
+    local trimmed = trim(line)
+    if trimmed == "" then
+        return true, nil, nil
+    end
+    local body = trimmed:match("^%-%-%s*(.*)$")
+        or trimmed:match("^#%s*(.*)$")
+        or trimmed:match("^//%s*(.*)$")
+    if not body then
+        return false, nil, nil
+    end
+    local tag, val = body:match("^@([%w_%-]+)%s*:%s*(.*)$")
+    if tag then
+        return true, string.lower(tag), trim(val)
+    end
+    return false, nil, nil
+end
+
+function Analyzer.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    return setmetatable({
+        _logger = deps.Logger,
+    }, Analyzer)
+end
+
+function Analyzer.GetCategories()
+    return CATEGORIES
+end
+
+function Analyzer.Slugify(text)
+    return slugify(text)
+end
+
+function Analyzer.PrettifyName(name)
+    return prettifyName(name)
+end
+
+function Analyzer.MergeIdLists(a, b)
+    return mergeIdLists(a, b)
+end
+
+function Analyzer.ParseMetadata(source)
+    local text = normalizeLf(source)
+    local meta = {
+        name = nil,
+        title = nil,
+        version = nil,
+        category = nil,
+        group = nil,
+        tab = nil,
+        icon = nil,
+        order = nil,
+        game = nil,
+        author = nil,
+        description = nil,
+        desc = nil,
+        type = nil,
+        entry = nil,
+        enabled = nil,
+        ids = {},
+        placeIds = {},
+        gameIds = {},
+        dependencies = {},
+        permissions = {},
+        tags = {},
+        hasSupfBlock = false,
+    }
+    local warnings = {}
+
+    local function applyTag(tag, val)
+        if not tag or not val or val == "" then
+            return
+        end
+        tag = string.lower(tag)
+        if tag == "name" and not meta.name then
+            meta.name = val
+        elseif tag == "title" and not meta.title then
+            meta.title = val
+        elseif tag == "version" and not meta.version then
+            meta.version = val
+        elseif tag == "category" and not meta.category then
+            local norm = normalizeCategory(val)
+            if norm then
+                meta.category = norm
+            else
+                table.insert(warnings, "Unknown category: " .. val)
+            end
+        elseif (tag == "group" or tag == "section") and not meta.group then
+            meta.group = val
+        elseif tag == "tab" and not meta.tab then
+            meta.tab = val
+        elseif tag == "icon" and not meta.icon then
+            meta.icon = val
+        elseif tag == "order" and meta.order == nil then
+            local num = tonumber(val)
+            if num then
+                meta.order = num
+            else
+                table.insert(warnings, "Invalid @order: " .. val)
+            end
+        elseif tag == "game" and not meta.game then
+            meta.game = val
+        elseif tag == "author" and not meta.author then
+            meta.author = val
+        elseif (tag == "description" or tag == "desc") and not meta.description then
+            meta.description = val
+            meta.desc = val
+        elseif tag == "type" and not meta.type then
+            meta.type = string.lower(val)
+        elseif tag == "entry" and meta.entry == nil then
+            local low = string.lower(val)
+            if low == "true" or low == "1" or low == "yes" then
+                meta.entry = true
+            elseif low == "false" or low == "0" or low == "no" then
+                meta.entry = false
+            else
+                table.insert(warnings, "Invalid @entry: " .. val)
+            end
+        elseif tag == "enabled" and meta.enabled == nil then
+            local low = string.lower(val)
+            meta.enabled = (low == "true" or low == "1" or low == "yes")
+        elseif tag == "placeid" or tag == "placeids" or tag == "ids" then
+            local nums = parseIdNumbers(val)
+            meta.placeIds = mergeIdLists(meta.placeIds, nums)
+            meta.ids = mergeIdLists(meta.ids, nums)
+        elseif tag == "gameid" or tag == "gameids" then
+            local nums = parseIdNumbers(val)
+            meta.gameIds = mergeIdLists(meta.gameIds, nums)
+            meta.ids = mergeIdLists(meta.ids, nums)
+        elseif tag == "dependencies" or tag == "deps" then
+            for _, d in ipairs(parseCsvList(val)) do
+                table.insert(meta.dependencies, d)
+            end
+        elseif tag == "permissions" or tag == "perms" then
+            for _, p in ipairs(parseCsvList(val)) do
+                table.insert(meta.permissions, p)
+            end
+        elseif tag == "tags" then
+            for _, t in ipairs(parseCsvList(val)) do
+                table.insert(meta.tags, t)
+            end
+        end
+    end
+
+    local body = text
+    local blockStart, eqs, afterOpen = text:match("^%s*()%-%-%[(=*)%[()")
+    if blockStart and eqs and afterOpen then
+        local closeTok = "]" .. eqs .. "]"
+        local closeIdx = text:find(closeTok, afterOpen, true)
+        if closeIdx then
+            local blockContent = text:sub(afterOpen, closeIdx - 1)
+            local foundAnyTag = false
+            for line in (blockContent .. "\n"):gmatch("(.-)\n") do
+                local t = trim(line)
+                local tag, val = t:match("^@([%w_%-]+)%s*:%s*(.*)$")
+                if tag then
+                    foundAnyTag = true
+                    applyTag(tag, trim(val))
+                end
+            end
+            if foundAnyTag then
+                meta.hasSupfBlock = true
+                body = text:sub(closeIdx + #closeTok):gsub("^\n+", "")
+            end
+        end
+    end
+
+    local lines = {}
+    for line in (body .. "\n"):gmatch("(.-)\n") do
+        table.insert(lines, line)
+    end
+
+    local maxScan = math.min(#lines, 25)
+    for i = 1, maxScan do
+        local _, tag, val = isLineMetaTag(lines[i])
+        if tag then
+            applyTag(tag, val)
+        end
+    end
+
+    local startIdx = 1
+    while startIdx <= #lines do
+        local isHeader = isLineMetaTag(lines[startIdx])
+        local trimmed = trim(lines[startIdx])
+        if isHeader or trimmed:sub(1, 1) == "#" then
+            startIdx = startIdx + 1
+        else
+            break
+        end
+    end
+
+    local bodyLines = {}
+    for i = startIdx, #lines do
+        table.insert(bodyLines, lines[i])
+    end
+    local cleanBody = trim(table.concat(bodyLines, "\n"))
+
+    if not meta.title and meta.name then
+        meta.title = meta.name
+    elseif not meta.name and meta.title then
+        meta.name = meta.title
+    end
+
+    return meta, cleanBody, warnings
+end
+
+function Analyzer.StripHeaders(source)
+    local _, cleanBody = Analyzer.ParseMetadata(source)
+    return cleanBody
+end
+
+function Analyzer.ExtractSingleUrl(source)
+    local cleanBody = Analyzer.StripHeaders(source)
+    if cleanBody == "" then
+        return nil
+    end
+    if not cleanBody:find("\n") and cleanBody:match("^https?://%S+$") then
+        return cleanBody
+    end
+    local nonComment = {}
+    for line in (cleanBody .. "\n"):gmatch("(.-)\n") do
+        local t = trim(line)
+        if t ~= "" and t:sub(1, 2) ~= "--" and t:sub(1, 1) ~= "#" and t:sub(1, 2) ~= "//" then
+            table.insert(nonComment, t)
+        end
+    end
+    if #nonComment == 1 and nonComment[1]:match("^https?://%S+$") then
+        return nonComment[1]
+    end
+    return nil
+end
+
+function Analyzer.LooksLikeModuleContract(source)
+    local stripped = tostring(source or ""):gsub("%-%-%[%[.-%]%]", ""):gsub("%-%-[^\n]*", "")
+    if stripped:match("return%s+function%s*%(") ~= nil then
+        return true
+    end
+    if stripped:match("return%s*{") ~= nil then
+        return stripped:match("Elements%s*=") ~= nil
+            or stripped:match("Name%s*=") ~= nil
+            or stripped:match("Tab%s*=") ~= nil
+            or stripped:match("Init%s*=") ~= nil
+            or stripped:match("__sofwan_quick_list%s*=") ~= nil
+    end
+    if stripped:match("return%s+[%a_][%w_]*%s*$") ~= nil then
+        return stripped:match("Elements%s*=") ~= nil
+            or stripped:match("__sofwan_quick_list%s*=") ~= nil
+    end
+    return false
+end
+
+function Analyzer.ParseQuickList(source, defaultGroup)
+    local normalized = normalizeLf(source)
+    local currentGroup = tostring(defaultGroup or "Utility")
+    local sectionIds = {}
+    local items = {}
+
+    for rawLine in (normalized .. "\n"):gmatch("(.-)\n") do
+        local line = trim(rawLine)
+        if line ~= "" and line:sub(1, 1) ~= "#" and line:sub(1, 2) ~= "--" and line:sub(1, 2) ~= "//" then
+            local secHeader = line:match("^%[(.-)%]$")
+            if secHeader then
+                local secName, secIdPart = secHeader:match("^(.-)%s*|%s*(.+)$")
+                if secName then
+                    currentGroup = trim(secName)
+                    sectionIds = parseIdNumbers(secIdPart)
+                else
+                    currentGroup = trim(secHeader)
+                    sectionIds = {}
+                end
+            else
+                local titlePart = nil
+                local payloadRaw = line
+                local lhs, maybeRhs = line:match("^(.-)%s*=%s*(.+)$")
+                if lhs and maybeRhs then
+                    local lhsClean = trim(lhs)
+                    local lhsLow = string.lower(lhsClean)
+                    if not lhsLow:match("^https?://")
+                        and not lhsLow:match("^loadstring%s*%(")
+                        and not lhsLow:match("^local%s+") then
+                        titlePart = lhsClean
+                        payloadRaw = trim(maybeRhs)
+                    end
+                end
+                local payloadBody, idSuffix = payloadRaw:match("^(.-)%s*|%s*([%d,%s]+)$")
+                local entryIds = mergeIdLists(sectionIds, idSuffix and parseIdNumbers(idSuffix) or nil)
+                local payload = trim(payloadBody or payloadRaw)
+
+                if payload ~= "" then
+                    local isUrl = payload:match("^https?://%S+$") ~= nil
+                    local title = titlePart and trim(titlePart) or nil
+                    if not title or title == "" then
+                        local quotedUrl = payload:match("[\"'](https?://[^\"'%s]+)[\"']")
+                        if isUrl then
+                            title = deriveTitleFromUrl(payload)
+                        elseif quotedUrl then
+                            title = deriveTitleFromUrl(quotedUrl)
+                        else
+                            title = "Script " .. tostring(#items + 1)
+                        end
+                    end
+
+                    table.insert(items, {
+                        title = title,
+                        group = currentGroup ~= "" and currentGroup or "Utility",
+                        ids = entryIds,
+                        isUrl = isUrl,
+                        payload = payload,
+                    })
+                end
+            end
+        end
+    end
+
+    return items
+end
+
+function Analyzer.InferCategory(name, group, path, body, meta)
+    local evidence = {}
+    if meta and meta.category then
+        table.insert(evidence, "metadata:@category=" .. tostring(meta.category))
+        return meta.category, 1.0, evidence
+    end
+    local groupCat = normalizeCategory(group)
+    if groupCat then
+        table.insert(evidence, "group=" .. tostring(group))
+        return groupCat, 0.9, evidence
+    end
+
+    local haystack = string.lower(tostring(path or "") .. " " .. tostring(name or "") .. " " .. tostring(group or ""))
+    local bestCat = nil
+    local bestCount = 0
+    for _, rule in ipairs(CATEGORY_RULES) do
+        local hits = 0
+        for _, kw in ipairs(rule.keywords) do
+            if haystack:find(kw, 1, true) then
+                hits = hits + 1
+            end
+        end
+        if hits > bestCount then
+            bestCount = hits
+            bestCat = rule.category
+        end
+    end
+    if bestCat then
+        table.insert(evidence, "keyword_match:" .. bestCat)
+        return bestCat, math.min(0.85, 0.65 + 0.1 * bestCount), evidence
+    end
+
+    local bodyLow = string.lower(tostring(body or ""))
+    if bodyLow:find("walkspeed", 1, true) or bodyLow:find("cancollide", 1, true) then
+        table.insert(evidence, "code:movement")
+        return "Movement", 0.75, evidence
+    end
+    if bodyLow:find("lighting", 1, true) and bodyLow:find("clocktime", 1, true) then
+        table.insert(evidence, "code:lighting")
+        return "Interface", 0.75, evidence
+    end
+
+    table.insert(evidence, "fallback:Utility")
+    return "Utility", 0.5, evidence
+end
+
+function Analyzer.ClassifyType(path, bucket, cleanBody, meta, singleUrl)
+    if meta and meta.type then
+        return meta.type
+    end
+    local lowPath = string.lower(tostring(path or ""))
+    if lowPath:sub(-5) == ".list" then
+        return "quick_list"
+    end
+    if singleUrl then
+        return "external_url"
+    end
+    if Analyzer.LooksLikeModuleContract(cleanBody) then
+        if bucket == "games" then return "game" end
+        if bucket == "universal" then return "universal" end
+        return "module"
+    end
+    if string.lower(cleanBody):find("loadstring", 1, true) then
+        return "loadstring"
+    end
+    if lowPath:sub(-4) == ".txt" then
+        return "external_text"
+    end
+    return "raw_lua"
+end
+
+function Analyzer.ResolveGameLabel(metaGame, ids)
+    if type(metaGame) == "string" and metaGame ~= "" then
+        return metaGame
+    end
+    if type(ids) == "table" then
+        for _, id in ipairs(ids) do
+            if KNOWN_GAMES[tonumber(id)] then
+                return KNOWN_GAMES[tonumber(id)]
+            end
+        end
+        if #ids > 0 then
+            return "Experience " .. tostring(ids[1])
+        end
+    end
+    return "Universal"
+end
+
+function Analyzer:Analyze(path, bucket, source, entryMeta)
+    local meta, cleanBody, warnings = Analyzer.ParseMetadata(source)
+    local singleUrl = Analyzer.ExtractSingleUrl(source)
+    local stem = tostring(path or "plugin"):match("([^/]+)$") or "plugin"
+    local name = meta.name or meta.title or (entryMeta and entryMeta.title) or prettifyName(stem)
+    local group = meta.group or (entryMeta and entryMeta.group) or "Utility"
+    local ptype = Analyzer.ClassifyType(path, bucket, cleanBody, meta, singleUrl)
+    local cat, confidence, evidence = Analyzer.InferCategory(name, group, path, cleanBody, meta)
+    local combinedIds = mergeIdLists(entryMeta and entryMeta.ids or nil, meta.ids)
+    local gameLabel = Analyzer.ResolveGameLabel(meta.game, combinedIds)
+
+    local noExt = tostring(path or "plugin"):gsub("^features/", ""):gsub("%.[^%.]+$", "")
+    local idParts = {}
+    for seg in noExt:gmatch("[^/]+") do
+        table.insert(idParts, slugify(seg))
+    end
+    local pluginId = (entryMeta and entryMeta.id) or table.concat(idParts, ".")
+
+    return {
+        id = pluginId,
+        name = name,
+        description = meta.description or "",
+        version = meta.version or (entryMeta and entryMeta.version) or "1.0.0",
+        author = meta.author or "Sofwan.GG",
+        category = cat,
+        type = ptype,
+        game = gameLabel,
+        placeIds = meta.placeIds,
+        gameIds = meta.gameIds,
+        ids = combinedIds,
+        group = group,
+        tab = meta.tab,
+        icon = meta.icon,
+        order = meta.order,
+        dependencies = meta.dependencies,
+        permissions = meta.permissions,
+        confidence = confidence,
+        evidence = evidence,
+        warnings = warnings,
+        cleanBody = cleanBody,
+        singleUrl = singleUrl,
+        meta = meta,
+    }
+end
+
+return Analyzer
+]=]
+    BUNDLE_MODULES["core/discovery.lua"] = [=[
+local Discovery = {}
+Discovery.__index = Discovery
+
+local VALID_EXTS = {
+    [".lua"] = true,
+    [".luau"] = true,
+    [".txt"] = true,
+    [".list"] = true,
+}
+
+local function splitPathParts(relPath)
+    local parts = {}
+    for part in tostring(relPath):gmatch("[^/]+") do
+        table.insert(parts, part)
+    end
+    return parts
+end
+
+local function getExtAndStem(filename)
+    local ext = filename:match("(%.[^%.]+)$")
+    if not ext then
+        return "", filename
+    end
+    return string.lower(ext), filename:sub(1, #filename - #ext)
+end
+
+local function hasIgnoredSegment(parts)
+    for _, part in ipairs(parts) do
+        local first = part:sub(1, 1)
+        if first == "_" or first == "." then
+            return true
+        end
+    end
+    return false
+end
+
+local function slugify(text)
+    local s = string.lower(tostring(text or "")):gsub("[^a-z0-9]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+    return s ~= "" and s or "plugin"
+end
+
+local function makeStableId(path)
+    local trimmed = tostring(path or "plugin"):gsub("^features/", ""):gsub("%.[^%.]+$", "")
+    local parts = {}
+    for seg in trimmed:gmatch("[^/]+") do
+        table.insert(parts, slugify(seg))
+    end
+    return table.concat(parts, ".")
+end
+
+local function extractDigitsFromParts(parts, lastIndex)
+    local seen = {}
+    local ids = {}
+    for i = 1, lastIndex do
+        for digits in tostring(parts[i]):gmatch("%d+") do
+            local num = tonumber(digits)
+            if num and not seen[num] then
+                seen[num] = true
+                table.insert(ids, num)
+            end
+        end
+    end
+    table.sort(ids)
+    return ids
+end
+
+local function buildIndexLookup(baseIndex)
+    local byPath = {}
+    local bySha = {}
+    if type(baseIndex) ~= "table" then
+        return byPath, bySha
+    end
+
+    local function register(entry)
+        if type(entry) == "table" and type(entry.path) == "string" then
+            if not byPath[entry.path] then
+                byPath[entry.path] = entry
+            end
+            local blob = entry.blobSha or (type(baseIndex.blobs) == "table" and baseIndex.blobs[entry.path])
+            if type(blob) == "string" and blob ~= "" then
+                bySha[blob] = entry
+            end
+        end
+    end
+
+    if type(baseIndex.plugins) == "table" then
+        for _, entry in ipairs(baseIndex.plugins) do
+            register(entry)
+        end
+    end
+    for _, bucket in ipairs({ "universal", "games", "external" }) do
+        if type(baseIndex[bucket]) == "table" then
+            for _, entry in ipairs(baseIndex[bucket]) do
+                register(entry)
+            end
+        end
+    end
+    return byPath, bySha
+end
+
+function Discovery.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    return setmetatable({
+        _logger = deps.Logger,
+        _cache = deps.Cache,
+        _analyzer = deps.Analyzer,
+        _fetchLiveTree = deps.FetchLiveTree,
+        _fetchBaseIndex = deps.FetchBaseIndex,
+        _lastDelta = nil,
+    }, Discovery)
+end
+
+function Discovery:GetLastDelta()
+    return self._lastDelta
+end
+
+function Discovery:MergeLiveTree(treePayload, baseIndex, corePaths)
+    if type(treePayload) ~= "table" or type(treePayload.tree) ~= "table" then
+        return nil, false, nil
+    end
+
+    local coreSet = {}
+    for _, p in ipairs(corePaths or {}) do
+        coreSet[p] = true
+    end
+
+    local byPath, bySha = buildIndexLookup(baseIndex)
+    local baseBlobs = (type(baseIndex) == "table" and type(baseIndex.blobs) == "table") and baseIndex.blobs or nil
+
+    local liveBlobs = {}
+    local liveFeaturePaths = {}
+    local seenIds = {}
+    local collisions = {}
+    local coreChanged = false
+    local featuresChanged = false
+
+    local added = {}
+    local modified = {}
+    local deleted = {}
+    local renamed = {}
+
+    local universal = {}
+    local games = {}
+    local external = {}
+    local plugins = {}
+
+    for _, item in ipairs(treePayload.tree) do
+        if type(item) == "table" and item.type == "blob" and type(item.path) == "string" then
+            local path = item.path
+            local blobSha = type(item.sha) == "string" and item.sha or nil
+
+            if coreSet[path] then
+                liveBlobs[path] = blobSha
+                if baseBlobs and blobSha and baseBlobs[path] ~= blobSha then
+                    coreChanged = true
+                end
+            elseif path:sub(1, 9) == "features/" then
+                local subPath = path:sub(10)
+                local parts = splitPathParts(subPath)
+                if #parts >= 1 and not hasIgnoredSegment(parts) then
+                    local filename = parts[#parts]
+                    local ext, stem = getExtAndStem(filename)
+                    if VALID_EXTS[ext] then
+                        liveFeaturePaths[path] = true
+                        liveBlobs[path] = blobSha
+
+                        local existing = byPath[path]
+                        local isNew = (existing == nil)
+                        local isModified = false
+                        local renamedFrom = nil
+
+                        if isNew then
+                            featuresChanged = true
+                            if blobSha and bySha[blobSha] and bySha[blobSha].path ~= path then
+                                renamedFrom = bySha[blobSha].path
+                                table.insert(renamed, { fromPath = renamedFrom, toPath = path, sha = blobSha })
+                            else
+                                table.insert(added, { path = path })
+                            end
+                        elseif baseBlobs and blobSha and baseBlobs[path] ~= blobSha then
+                            isModified = true
+                            featuresChanged = true
+                            table.insert(modified, { path = path })
+                        end
+
+                        local bucket = parts[1]
+                        local targetBucket = nil
+                        local folderGroup = nil
+                        local folderIds = nil
+
+                        if bucket == "universal" and #parts >= 2 then
+                            targetBucket = "universal"
+                            if #parts > 2 then
+                                local g = {}
+                                for i = 2, #parts - 1 do table.insert(g, parts[i]) end
+                                folderGroup = table.concat(g, " / ")
+                            end
+                        elseif bucket == "games" and #parts >= 2 then
+                            targetBucket = "games"
+                            folderIds = extractDigitsFromParts(parts, #parts - 1)
+                            if #parts > 3 then
+                                local g = {}
+                                for i = 3, #parts - 1 do table.insert(g, parts[i]) end
+                                folderGroup = table.concat(g, " / ")
+                            end
+                        elseif bucket == "external" and #parts >= 2 then
+                            targetBucket = "external"
+                            if #parts > 2 then
+                                local g = {}
+                                for i = 2, #parts - 1 do table.insert(g, parts[i]) end
+                                folderGroup = table.concat(g, " / ")
+                            end
+                        elseif #parts == 1 then
+                            targetBucket = (ext == ".txt" or ext == ".list") and "external" or "universal"
+                        end
+
+                        if targetBucket then
+                            local pluginId = (existing and existing.id) or makeStableId(path)
+                            if seenIds[pluginId] then
+                                table.insert(collisions, { id = pluginId, first = seenIds[pluginId], second = path })
+                            else
+                                seenIds[pluginId] = path
+                                local status = "published"
+                                if isNew or isModified or (existing and existing.validationStatus == "unvalidated") then
+                                    status = "unvalidated"
+                                elseif existing and existing.validationStatus then
+                                    status = existing.validationStatus
+                                end
+
+                                local entry = {
+                                    id = pluginId,
+                                    path = path,
+                                    name = stem,
+                                    title = (existing and (existing.title or existing.name)) or nil,
+                                    version = (existing and existing.version) or "1.0.0",
+                                    category = (existing and existing.category) or nil,
+                                    type = (existing and existing.type) or nil,
+                                    group = (existing and (existing.group or existing.section)) or folderGroup,
+                                    ids = (existing and existing.ids) or (folderIds and #folderIds > 0 and folderIds or nil),
+                                    dependencies = existing and existing.dependencies or nil,
+                                    permissions = existing and existing.permissions or nil,
+                                    pinned = existing and existing.pinned,
+                                    sha256 = (not isNew and not isModified and existing) and existing.sha256 or nil,
+                                    blobSha = blobSha,
+                                    sourceBucket = targetBucket,
+                                    validationStatus = status,
+                                }
+
+                                if targetBucket == "universal" then
+                                    table.insert(universal, entry)
+                                elseif targetBucket == "games" then
+                                    table.insert(games, entry)
+                                else
+                                    table.insert(external, entry)
+                                end
+                                table.insert(plugins, entry)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local renamedOldPaths = {}
+    for _, r in ipairs(renamed) do
+        renamedOldPaths[r.fromPath] = true
+    end
+    for oldPath in pairs(byPath) do
+        if not liveFeaturePaths[oldPath] and not renamedOldPaths[oldPath] then
+            featuresChanged = true
+            table.insert(deleted, { path = oldPath })
+        end
+    end
+
+    local function byPathSort(a, b)
+        return a.path < b.path
+    end
+    table.sort(universal, byPathSort)
+    table.sort(games, byPathSort)
+    table.sort(external, byPathSort)
+    table.sort(plugins, byPathSort)
+
+    local treeShort = type(treePayload.sha) == "string" and treePayload.sha:sub(1, 7) or "live"
+    local isDirty = coreChanged or featuresChanged or (type(baseIndex) ~= "table")
+    local baseBuild = (type(baseIndex) == "table" and type(baseIndex.build_id) == "string") and baseIndex.build_id or nil
+
+    local delta = {
+        added = added,
+        modified = modified,
+        deleted = deleted,
+        renamed = renamed,
+        collisions = collisions,
+        coreChanged = coreChanged,
+        featuresChanged = featuresChanged,
+    }
+    self._lastDelta = delta
+
+    local merged = {
+        schemaVersion = (type(baseIndex) == "table" and baseIndex.schemaVersion) or "2.0.0",
+        version = (type(baseIndex) == "table" and baseIndex.version) or "2.0.0",
+        build_id = isDirty and ("live-" .. treeShort) or (baseBuild or ("live-" .. treeShort)),
+        commit = (not isDirty and type(baseIndex) == "table") and baseIndex.commit or nil,
+        channel = (type(baseIndex) == "table" and baseIndex.channel) or "stable",
+        source_mode = isDirty and "Live" or "Synced",
+        core = (type(baseIndex) == "table" and baseIndex.core) or {},
+        plugins = plugins,
+        quarantined = (type(baseIndex) == "table" and baseIndex.quarantined) or {},
+        universal = universal,
+        games = games,
+        external = external,
+        blobs = liveBlobs,
+    }
+
+    return merged, isDirty, delta
+end
+
+function Discovery:Discover(opts)
+    opts = type(opts) == "table" and opts or {}
+    local corePaths = opts.CorePaths or {}
+    local baseIndex = opts.BaseIndex
+
+    if not baseIndex and type(self._fetchBaseIndex) == "function" then
+        local okBase, fetched = pcall(self._fetchBaseIndex)
+        if okBase and type(fetched) == "table" then
+            baseIndex = fetched
+            if self._cache then
+                self._cache:SetIndex(baseIndex, nil, baseIndex.version)
+            end
+        end
+    end
+
+    if opts.EnableLive ~= false and type(self._fetchLiveTree) == "function" then
+        local cachedEtag = self._cache and self._cache:GetETag("live_tree") or nil
+        local okLive, treePayload, newEtag, notModified = pcall(self._fetchLiveTree, cachedEtag)
+        if okLive then
+            if notModified == true and type(baseIndex) == "table" then
+                baseIndex.source_mode = "Synced"
+                return baseIndex, false, { notModified = true }
+            end
+            if type(treePayload) == "table" and type(treePayload.tree) == "table" then
+                if self._cache and type(newEtag) == "string" and newEtag ~= "" then
+                    self._cache:SetETag("live_tree", newEtag)
+                end
+                local merged, isDirty, delta = self:MergeLiveTree(treePayload, baseIndex, corePaths)
+                if merged then
+                    if self._cache then
+                        self._cache:SetIndex(merged, newEtag, merged.version)
+                    end
+                    return merged, isDirty, delta
+                end
+            end
+        elseif self._logger then
+            self._logger:Info("discovery", "Live discovery unavailable; using index fallback.")
+        end
+    end
+
+    if type(baseIndex) == "table" then
+        baseIndex.source_mode = baseIndex.source_mode or "Index"
+        return baseIndex, false, nil
+    end
+
+    if self._cache then
+        local offlineIndex = self._cache:GetIndex()
+        if type(offlineIndex) == "table" then
+            offlineIndex.source_mode = "Cached"
+            if self._logger then
+                self._logger:Warn("discovery", "Using cached offline registry index.")
+            end
+            return offlineIndex, false, nil
+        end
+    end
+
+    return nil, false, nil
+end
+
+return Discovery
+]=]
+    BUNDLE_MODULES["core/dependency.lua"] = [=[
+local Dependency = {}
+Dependency.__index = Dependency
+
+local CORE_PROVIDERS = {
+    ["Core.Maid"] = "2.0.0",
+    ["Core.Logger"] = "2.0.0",
+    ["Core.State"] = "2.0.0",
+    ["Core.Config"] = "2.0.0",
+    ["Core.Security"] = "2.0.0",
+    ["Core.Cache"] = "2.0.0",
+    ["Core.Analyzer"] = "2.0.0",
+    ["Core.Discovery"] = "2.0.0",
+    ["Core.Dependency"] = "2.0.0",
+    ["Core.Updater"] = "2.0.0",
+    ["Core.UI"] = "2.0.0",
+    ["Core.Loader"] = "2.0.0",
+}
+
+local function parseSemver(ver)
+    local maj, min, pat = tostring(ver or ""):match("^(%d+)%.(%d+)%.(%d+)")
+    if not maj then
+        return nil
+    end
+    return tonumber(maj), tonumber(min), tonumber(pat)
+end
+
+function Dependency.CompareSemver(v1, v2)
+    local a1, a2, a3 = parseSemver(v1)
+    local b1, b2, b3 = parseSemver(v2)
+    if not a1 or not b1 then
+        return 0
+    end
+    if a1 ~= b1 then return a1 < b1 and -1 or 1 end
+    if a2 ~= b2 then return a2 < b2 and -1 or 1 end
+    if a3 ~= b3 then return a3 < b3 and -1 or 1 end
+    return 0
+end
+
+function Dependency.Satisfies(actual, op, required)
+    if not op or not required or required == "" then
+        return true
+    end
+    local a1, a2, a3 = parseSemver(actual)
+    local r1, r2, r3 = parseSemver(required)
+    if not a1 or not r1 then
+        return false
+    end
+    local cmp = Dependency.CompareSemver(actual, required)
+    if op == ">=" then return cmp >= 0 end
+    if op == "<=" then return cmp <= 0 end
+    if op == ">" then return cmp > 0 end
+    if op == "<" then return cmp < 0 end
+    if op == "=" then return cmp == 0 end
+    if op == "^" then return cmp >= 0 and a1 == r1 end
+    if op == "~" then return cmp >= 0 and a1 == r1 and a2 == r2 end
+    return false
+end
+
+local function matchRangeOp(str)
+    local op, ver = str:match("^([><]=)%s*(%d+%.%d+%.%d+)$")
+    if op then
+        return op, ver
+    end
+    op, ver = str:match("^([><=%^~])%s*(%d+%.%d+%.%d+)$")
+    if op then
+        return op, ver
+    end
+    return nil, nil
+end
+
+function Dependency.ParseSpec(raw)
+    if type(raw) == "table" then
+        local id = tostring(raw.id or raw.Id or "")
+        local rangeStr = tostring(raw.version or raw.Version or ""):gsub("^%s+", ""):gsub("%s+$", "")
+        local op, ver = matchRangeOp(rangeStr)
+        if not op and rangeStr:match("^%d+%.%d+%.%d+$") then
+            op, ver = ">=", rangeStr
+        end
+        return {
+            id = id,
+            op = op,
+            version = ver,
+            optional = raw.optional == true or raw.Optional == true,
+        }
+    end
+    if type(raw) ~= "string" then
+        return nil
+    end
+    local trimmed = raw:gsub("^%s+", ""):gsub("%s+$", "")
+    local id, rest = trimmed:match("^([%w_%.%-]+)%s*(.*)$")
+    if id then
+        if rest == "" then
+            return { id = id, op = nil, version = nil, optional = false }
+        end
+        local op, ver = matchRangeOp(rest)
+        if op and ver then
+            return { id = id, op = op, version = ver, optional = false }
+        end
+    end
+    return nil
+end
+
+function Dependency.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    local providers = {}
+    for k, v in pairs(CORE_PROVIDERS) do
+        providers[k] = v
+    end
+    if type(deps.Providers) == "table" then
+        for k, v in pairs(deps.Providers) do
+            providers[k] = tostring(v)
+        end
+    end
+    return setmetatable({
+        _logger = deps.Logger,
+        _providers = providers,
+    }, Dependency)
+end
+
+function Dependency:RegisterProvider(id, version)
+    self._providers[tostring(id)] = tostring(version or "1.0.0")
+end
+
+function Dependency:CheckSingle(pluginRecord, allProviders)
+    local providers = allProviders or self._providers
+    local depsList = pluginRecord and (pluginRecord.dependencies or pluginRecord.Dependencies)
+    if type(depsList) ~= "table" or #depsList == 0 then
+        return true, {}
+    end
+
+    local errors = {}
+    for _, rawSpec in ipairs(depsList) do
+        local spec = Dependency.ParseSpec(rawSpec)
+        if not spec or spec.id == "" then
+            table.insert(errors, "Invalid dependency spec: " .. tostring(rawSpec))
+        else
+            local foundVer = providers[spec.id]
+            if not foundVer then
+                if not spec.optional then
+                    table.insert(errors, "Missing dependency: " .. spec.id)
+                end
+            elseif spec.op and spec.version then
+                if not Dependency.Satisfies(foundVer, spec.op, spec.version) then
+                    table.insert(
+                        errors,
+                        string.format(
+                            "Incompatible dependency %s (need %s%s, have %s)",
+                            spec.id,
+                            spec.op,
+                            spec.version,
+                            foundVer
+                        )
+                    )
+                end
+            end
+        end
+    end
+
+    return #errors == 0, errors
+end
+
+function Dependency:Resolve(pluginRecords)
+    local providers = {}
+    for k, v in pairs(self._providers) do
+        providers[k] = v
+    end
+
+    local byId = {}
+    local idList = {}
+    for _, rec in ipairs(pluginRecords or {}) do
+        if type(rec) == "table" and type(rec.id) == "string" and rec.id ~= "" then
+            byId[rec.id] = rec
+            providers[rec.id] = tostring(rec.version or "1.0.0")
+            table.insert(idList, rec.id)
+        end
+    end
+    table.sort(idList)
+
+    local errors = {}
+    local missing = {}
+    local graph = {}
+
+    local function addError(pid, msg)
+        errors[pid] = errors[pid] or {}
+        for _, existing in ipairs(errors[pid]) do
+            if existing == msg then
+                return
+            end
+        end
+        table.insert(errors[pid], msg)
+    end
+
+    for _, pid in ipairs(idList) do
+        local rec = byId[pid]
+        local edges = {}
+        local depsList = rec.dependencies or rec.Dependencies or {}
+        for _, rawSpec in ipairs(depsList) do
+            local spec = Dependency.ParseSpec(rawSpec)
+            if not spec or spec.id == "" then
+                addError(pid, "Invalid dependency spec: " .. tostring(rawSpec))
+            elseif spec.id == pid then
+                addError(pid, "Self-dependency cycle: " .. pid)
+            else
+                local foundVer = providers[spec.id]
+                if not foundVer then
+                    if not spec.optional then
+                        addError(pid, "Missing dependency: " .. spec.id)
+                        missing[pid] = missing[pid] or {}
+                        table.insert(missing[pid], spec.id)
+                    end
+                elseif spec.op and spec.version and not Dependency.Satisfies(foundVer, spec.op, spec.version) then
+                    addError(
+                        pid,
+                        string.format("Incompatible dependency %s (need %s%s, have %s)", spec.id, spec.op, spec.version, foundVer)
+                    )
+                elseif byId[spec.id] then
+                    table.insert(edges, spec.id)
+                end
+            end
+        end
+        graph[pid] = edges
+    end
+
+    local visitState = {}
+    local orderedIds = {}
+    local cycles = {}
+
+    local function dfs(node, stack)
+        visitState[node] = 1
+        for _, depId in ipairs(graph[node] or {}) do
+            if visitState[depId] == 1 then
+                local startIdx = 1
+                for i, s in ipairs(stack) do
+                    if s == depId then
+                        startIdx = i
+                        break
+                    end
+                end
+                local cycle = {}
+                for i = startIdx, #stack do
+                    table.insert(cycle, stack[i])
+                end
+                table.insert(cycle, depId)
+                table.insert(cycles, cycle)
+                local msg = "Circular dependency: " .. table.concat(cycle, " -> ")
+                for _, member in ipairs(cycle) do
+                    if byId[member] then
+                        addError(member, msg)
+                    end
+                end
+            elseif visitState[depId] == nil then
+                local nextStack = {}
+                for i, s in ipairs(stack) do nextStack[i] = s end
+                table.insert(nextStack, depId)
+                dfs(depId, nextStack)
+            end
+        end
+        visitState[node] = 2
+        table.insert(orderedIds, node)
+    end
+
+    for _, pid in ipairs(idList) do
+        if visitState[pid] == nil then
+            dfs(pid, { pid })
+        end
+    end
+
+    local changed = true
+    while changed do
+        changed = false
+        for _, pid in ipairs(idList) do
+            if not errors[pid] then
+                for _, depId in ipairs(graph[pid] or {}) do
+                    if errors[depId] then
+                        addError(pid, "Blocked by failed dependency: " .. depId)
+                        changed = true
+                    end
+                end
+            end
+        end
+    end
+
+    local ordered = {}
+    local validMap = {}
+    for _, pid in ipairs(orderedIds) do
+        if not errors[pid] and byId[pid] then
+            table.insert(ordered, byId[pid])
+            validMap[pid] = true
+        end
+    end
+
+    return {
+        ordered = ordered,
+        validMap = validMap,
+        errors = errors,
+        cycles = cycles,
+        missing = missing,
+    }
+end
+
+return Dependency
+]=]
+    BUNDLE_MODULES["core/updater.lua"] = [=[
+local Updater = {}
+Updater.__index = Updater
+
+local VALID_CHANNELS = {
+    stable = true,
+    beta = true,
+    dev = true,
+}
+
+local function parseSemver(ver)
+    local maj, min, pat, pre = tostring(ver or "0.0.0"):match("^(%d+)%.(%d+)%.(%d+)%-?(.*)$")
+    if not maj then
+        return 0, 0, 0, ""
+    end
+    return tonumber(maj), tonumber(min), tonumber(pat), pre or ""
+end
+
+function Updater.CompareVersion(v1, v2)
+    local a1, a2, a3, ap = parseSemver(v1)
+    local b1, b2, b3, bp = parseSemver(v2)
+    if a1 ~= b1 then return a1 < b1 and -1 or 1 end
+    if a2 ~= b2 then return a2 < b2 and -1 or 1 end
+    if a3 ~= b3 then return a3 < b3 and -1 or 1 end
+    if ap == bp then return 0 end
+    if ap == "" then return 1 end
+    if bp == "" then return -1 end
+    return ap < bp and -1 or 1
+end
+
+local function indexByPath(list)
+    local out = {}
+    if type(list) ~= "table" then
+        return out
+    end
+    for _, item in ipairs(list) do
+        if type(item) == "table" and type(item.path) == "string" then
+            out[item.path] = item
+        end
+    end
+    return out
+end
+
+function Updater.new(deps)
+    deps = type(deps) == "table" and deps or {}
+    local config = deps.Config
+    local savedChannel = config and config:Get("SofwanGG::ReleaseChannel", nil) or nil
+    local initialChannel = (savedChannel and VALID_CHANNELS[savedChannel]) and savedChannel
+        or (deps.Channel and VALID_CHANNELS[deps.Channel] and deps.Channel)
+        or "stable"
+
+    return setmetatable({
+        _logger = deps.Logger,
+        _config = config,
+        _security = deps.Security,
+        _cache = deps.Cache,
+        _currentIndex = deps.CurrentIndex,
+        _fetchRemoteIndex = deps.FetchRemoteIndex,
+        _applyUpdateCallback = deps.ApplyUpdateCallback,
+        _rollbackCallback = deps.RollbackCallback,
+        _channel = initialChannel,
+        _snapshots = {},
+        _lastPreview = nil,
+    }, Updater)
+end
+
+function Updater:GetChannel()
+    return self._channel
+end
+
+function Updater:SetChannel(channel)
+    local ch = string.lower(tostring(channel or "stable"))
+    if not VALID_CHANNELS[ch] then
+        return false, "Invalid channel"
+    end
+    self._channel = ch
+    if self._config then
+        self._config:Set("SofwanGG::ReleaseChannel", ch)
+        self._config:Save()
+    end
+    return true, nil
+end
+
+function Updater:GetChannels()
+    return { "stable", "beta", "dev" }
+end
+
+function Updater:VerifyPayload(source, expectedSha256)
+    if type(source) ~= "string" or #source == 0 then
+        return false, "Empty downloaded payload"
+    end
+    if self._security and type(self._security.VerifyHash) == "function" then
+        local ok, _, err = self._security:VerifyHash(source, expectedSha256)
+        if not ok then
+            return false, err or "Integrity mismatch"
+        end
+    end
+    return true, nil
+end
+
+function Updater:PreviewUpdates(remoteIndex)
+    if type(remoteIndex) ~= "table" then
+        return nil, "Invalid remote index"
+    end
+
+    local curr = type(self._currentIndex) == "table" and self._currentIndex or {}
+    local currVer = tostring(curr.version or "2.0.0")
+    local targetVer = tostring(remoteIndex.version or "2.0.0")
+    local currBuild = tostring(curr.build_id or "local")
+    local targetBuild = tostring(remoteIndex.build_id or "local")
+
+    local currCore = indexByPath(curr.core)
+    local nextCore = indexByPath(remoteIndex.core)
+    local coreChanges = {}
+    local uiChanges = {}
+
+    for path, nextRec in pairs(nextCore) do
+        local prevRec = currCore[path]
+        if not prevRec or prevRec.sha256 ~= nextRec.sha256 then
+            local targetList = (nextRec.scope == "ui") and uiChanges or coreChanges
+            table.insert(targetList, {
+                id = nextRec.id,
+                path = path,
+                fromSha = prevRec and prevRec.sha256 or nil,
+                toSha = nextRec.sha256,
+            })
+        end
+    end
+
+    local currPlugins = indexByPath(curr.plugins)
+    local nextPlugins = indexByPath(remoteIndex.plugins)
+    local addedPlugins = {}
+    local updatedPlugins = {}
+    local removedPlugins = {}
+
+    for path, nextRec in pairs(nextPlugins) do
+        local prevRec = currPlugins[path]
+        if not prevRec then
+            table.insert(addedPlugins, { id = nextRec.id, name = nextRec.name, path = path })
+        elseif prevRec.sha256 ~= nextRec.sha256 or prevRec.version ~= nextRec.version then
+            table.insert(updatedPlugins, {
+                id = nextRec.id,
+                name = nextRec.name,
+                path = path,
+                fromVersion = prevRec.version,
+                toVersion = nextRec.version,
+            })
+        end
+    end
+    for path, prevRec in pairs(currPlugins) do
+        if not nextPlugins[path] then
+            table.insert(removedPlugins, { id = prevRec.id, name = prevRec.name, path = path })
+        end
+    end
+
+    local versionCmp = Updater.CompareVersion(targetVer, currVer)
+    local registryChanged = (currBuild ~= targetBuild) or (versionCmp ~= 0)
+    local hasUpdates = registryChanged
+        or (#coreChanges > 0)
+        or (#uiChanges > 0)
+        or (#addedPlugins > 0)
+        or (#updatedPlugins > 0)
+        or (#removedPlugins > 0)
+
+    local preview = {
+        hasUpdates = hasUpdates,
+        channel = self._channel,
+        currentVersion = currVer,
+        targetVersion = targetVer,
+        versionComparison = versionCmp,
+        currentBuild = currBuild,
+        targetBuild = targetBuild,
+        registryChanged = registryChanged,
+        coreChanges = coreChanges,
+        uiChanges = uiChanges,
+        pluginChanges = {
+            added = addedPlugins,
+            updated = updatedPlugins,
+            removed = removedPlugins,
+        },
+        remoteIndex = remoteIndex,
+    }
+
+    self._lastPreview = preview
+    return preview, nil
+end
+
+function Updater:FormatPreview(preview)
+    if type(preview) ~= "table" then
+        return "No update data."
+    end
+    if not preview.hasUpdates then
+        return string.format("Up to date (v%s | %s)", preview.currentVersion, preview.currentBuild)
+    end
+    local pc = preview.pluginChanges or { added = {}, updated = {}, removed = {} }
+    return string.format(
+        "Update available: v%s (%s -> %s)\nCore: %d | UI: %d | Plugins: +%d ~%d -%d",
+        preview.targetVersion,
+        preview.currentBuild,
+        preview.targetBuild,
+        #(preview.coreChanges or {}),
+        #(preview.uiChanges or {}),
+        #(pc.added or {}),
+        #(pc.updated or {}),
+        #(pc.removed or {})
+    )
+end
+
+function Updater:CheckUpdates()
+    if type(self._fetchRemoteIndex) ~= "function" then
+        return nil, "Remote update check unavailable in offline/bundle mode"
+    end
+    local ok, remoteIndex, err = pcall(self._fetchRemoteIndex, self._channel)
+    if not ok or type(remoteIndex) ~= "table" then
+        local reason = (not ok and tostring(remoteIndex)) or tostring(err or "network unavailable")
+        if self._logger then
+            self._logger:Warn("updater", "Update check failed: " .. reason)
+        end
+        return nil, reason
+    end
+    return self:PreviewUpdates(remoteIndex)
+end
+
+function Updater:CreateSnapshot(snapshot)
+    if type(snapshot) ~= "table" then
+        return false
+    end
+    table.insert(self._snapshots, snapshot)
+    if #self._snapshots > 3 then
+        table.remove(self._snapshots, 1)
+    end
+    return true
+end
+
+function Updater:HasRollback()
+    return #self._snapshots > 0
+end
+
+function Updater:GetLatestSnapshot()
+    return self._snapshots[#self._snapshots]
+end
+
+function Updater:Rollback()
+    local snap = table.remove(self._snapshots)
+    if not snap then
+        return false, "No rollback snapshot available"
+    end
+    if type(self._rollbackCallback) == "function" then
+        local ok, err = pcall(self._rollbackCallback, snap)
+        if not ok then
+            return false, tostring(err)
+        end
+        return true, nil
+    end
+    self._currentIndex = snap.index or self._currentIndex
+    return true, nil
+end
+
+return Updater
+]=]
     BUNDLE_MODULES["core/ui_adapter.lua"] = [=[
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
@@ -837,7 +3205,18 @@ end
 
 local function inferElementType(elementDef)
     if elementDef.Type and tostring(elementDef.Type) ~= "" then
-        return tostring(elementDef.Type)
+        local rawType = tostring(elementDef.Type)
+        local low = string.lower(rawType)
+        if low == "textbox" or low == "textinput" then
+            return "Input"
+        end
+        if low == "colorpicker" or low == "color" then
+            return "ColorPicker"
+        end
+        return rawType
+    end
+    if typeof(elementDef.Default) == "Color3" then
+        return "ColorPicker"
     end
     if type(elementDef.Options) == "table" or type(elementDef.Values) == "table" then
         return "Dropdown"
@@ -1073,6 +3452,7 @@ function UIAdapter.new(deps)
         _window = nil,
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
+        _mountedKeys = {},
         _dialogOpen = false,
         _dialogOpenedAt = 0,
         _motionConns = {},
@@ -1435,8 +3815,12 @@ function UIAdapter:_resolveLockState(elementDef)
 end
 
 function UIAdapter:AddElement(sectionObj, elementDef, ctx)
-    assert(sectionObj ~= nil, "UIAdapter:AddElement requires sectionObj")
-    assert(type(elementDef) == "table", "UIAdapter:AddElement requires elementDef table")
+    if sectionObj == nil or type(elementDef) ~= "table" then
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Skipped invalid UI element definition.")
+        end
+        return nil
+    end
 
     ctx = ctx or {}
     local moduleName = tostring(ctx.ModuleName or "Module")
@@ -1447,6 +3831,24 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
     local configKey = saveEnabled and self._config.MakeKey(moduleName, elementDef) or nil
     local sourceLabel = moduleName .. ":" .. title
     local isLocked, lockReason = self:_resolveLockState(elementDef)
+
+    local explicitMountId = elementDef.Flag or elementDef.Id
+    local mountKey = (explicitMountId and tostring(explicitMountId) ~= "")
+        and (moduleName .. "::" .. tostring(explicitMountId))
+        or nil
+    if mountKey and elementDef.AllowDuplicate ~= true and self._mountedKeys[mountKey] then
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Prevented duplicate mount for '" .. mountKey .. "'.")
+        end
+        return self._mountedKeys[mountKey]
+    end
+
+    local function registerMounted(handle)
+        if mountKey and handle ~= nil then
+            self._mountedKeys[mountKey] = handle
+        end
+        return handle
+    end
 
     if isLocked and lockReason and not desc then
         desc = lockReason
@@ -1502,11 +3904,17 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Slider" then
         local minVal = tonumber(elementDef.Min) or 0
         local maxVal = tonumber(elementDef.Max) or 100
+        if maxVal <= minVal then
+            maxVal = minVal + 1
+        end
         local stepVal = tonumber(elementDef.Step) or 1
+        if stepVal <= 0 then
+            stepVal = 1
+        end
         local savedVal = (not isLocked) and tonumber(self:_readSavedValue(moduleName, elementDef, configKey)) or nil
         local defaultVal = savedVal or tonumber(elementDef.Default) or minVal
         defaultVal = math.clamp(defaultVal, minVal, maxVal)
@@ -1551,7 +3959,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Button" then
         local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
         local control = sectionObj:Button({
@@ -1568,7 +3976,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
                 self:_safeInvoke(sourceLabel, elementDef.Callback, elementCtx)
             end,
         })
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Dropdown" then
         local options = cloneArray(elementDef.Options or elementDef.Values or {})
         local isMulti = elementDef.Multi == true
@@ -1605,7 +4013,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Input" then
         local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialText = tostring(if savedVal ~= nil then savedVal else (elementDef.Default or ""))
@@ -1648,7 +4056,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Keybind" then
         local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialKey = savedVal or elementDef.Default or "F"
@@ -1673,7 +4081,44 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
                 self:_safeInvoke(sourceLabel, elementDef.Callback, keyName, elementCtx)
             end,
         })
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
+    elseif elType == "ColorPicker" then
+        local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
+        local initialColor = (typeof(savedVal) == "Color3") and savedVal
+            or (typeof(elementDef.Default) == "Color3" and elementDef.Default)
+            or Color3.fromRGB(10, 132, 255)
+        local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
+
+        if type(sectionObj.Colorpicker) == "function" then
+            local okCp, control = pcall(function()
+                return sectionObj:Colorpicker({
+                    Title = title,
+                    Desc = desc,
+                    Default = initialColor,
+                    Transparency = elementDef.Transparency,
+                    Locked = isLocked,
+                    LockedTitle = lockReason,
+                    Callback = function(color)
+                        if isLocked then
+                            return
+                        end
+                        if saveEnabled and typeof(color) == "Color3" then
+                            self._config:Set(configKey, color)
+                        end
+                        self:_safeInvoke(sourceLabel, elementDef.Callback, color, elementCtx)
+                    end,
+                })
+            end)
+            if okCp and control then
+                return registerMounted(wrapControlHandle(control))
+            end
+        end
+
+        local fallback = sectionObj:Paragraph({
+            Title = title,
+            Desc = desc or "Color picker unavailable",
+        })
+        return registerMounted(wrapControlHandle(fallback))
     elseif elType == "Label" or elType == "Paragraph" then
         local contentText = tostring(elementDef.Content or elementDef.Desc or "")
         local para = sectionObj:Paragraph({
@@ -1681,7 +4126,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             Desc = contentText,
         })
 
-        return {
+        return registerMounted({
             _raw = para,
             SetTitle = function(_, newTitle)
                 if para and type(para.SetTitle) == "function" then
@@ -1703,13 +4148,13 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end,
             Lock = function() end,
             Unlock = function() end,
-        }
+        })
     end
 
     if self._logger then
         self._logger:Warn(sourceLabel, "Unsupported control type '" .. elType .. "', rendering button fallback.")
     end
-    return wrapControlHandle(sectionObj:Button({
+    return registerMounted(wrapControlHandle(sectionObj:Button({
         Title = title,
         Desc = desc or "Run action",
         Locked = isLocked,
@@ -1721,7 +4166,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end
             self:_safeInvoke(sourceLabel, elementDef.Callback, self:_buildElementCtx(ctx, ctx.Maid))
         end,
-    }))
+    })))
 end
 
 function UIAdapter:Notify(title, content, duration)
@@ -1782,6 +4227,7 @@ function UIAdapter:Destroy()
 
     self._tabs = {}
     self._sections = setmetatable({}, { __mode = "k" })
+    self._mountedKeys = {}
 end
 
 return UIAdapter
@@ -1838,7 +4284,6 @@ local function checkRequires(requiresSpec)
     if requiresSpec == nil then
         return true, nil
     end
-
     if type(requiresSpec) == "function" then
         local okCall, supported, reason = pcall(requiresSpec, getRuntimeEnv())
         if not okCall then
@@ -1849,7 +4294,6 @@ local function checkRequires(requiresSpec)
         end
         return true, nil
     end
-
     if type(requiresSpec) == "string" then
         local alias = CAPABILITY_ALIASES[string.lower(requiresSpec)]
         if alias then
@@ -1875,13 +4319,11 @@ local function checkRequires(requiresSpec)
             end
             return true, nil
         end
-
         if isGlobalCallable(requiresSpec) then
             return true, nil
         end
         return false, "Missing: " .. requiresSpec
     end
-
     if type(requiresSpec) == "table" then
         if type(requiresSpec.Check) == "function" then
             local okCall, supported, reason = pcall(requiresSpec.Check, getRuntimeEnv())
@@ -1892,7 +4334,6 @@ local function checkRequires(requiresSpec)
                 return false, tostring(reason or requiresSpec.Reason or "Unsupported by executor")
             end
         end
-
         local list = requiresSpec.Globals or requiresSpec
         local customReason = requiresSpec.Reason
         if type(list) == "table" then
@@ -1911,7 +4352,6 @@ local function checkRequires(requiresSpec)
             end
         end
     end
-
     return true, nil
 end
 
@@ -1944,29 +4384,16 @@ local function prettifyName(rawName)
     return trim(clean)
 end
 
-local function deriveTitleFromUrl(url)
-    local clean = tostring(url or ""):gsub("%?.*$", ""):gsub("/+$", "")
-    local lastSeg = clean:match("/([^/]+)$") or clean:match("://([^/]+)") or "Script"
-    lastSeg = lastSeg:gsub("%%20", " ")
-    if string.lower(lastSeg) == "source" or string.lower(lastSeg) == "main.lua" or string.lower(lastSeg) == "raw" then
-        local prevSeg = clean:match("/([^/]+)/[^/]+$")
-        if prevSeg and prevSeg ~= "" then
-            lastSeg = prevSeg
-        end
-    end
-    return prettifyName(lastSeg)
-end
-
 local TAB_HINTS = {
     { keywords = { "speed", "walk", "jump", "noclip", "fly", "dash", "sprint", "move" }, tab = "Movement", icon = "footprints" },
-    { keywords = { "day", "night", "light", "fog", "esp", "cam", "fov", "bright", "sky", "visual" }, tab = "Visuals", icon = "eye" },
+    { keywords = { "day", "night", "light", "fog", "esp", "cam", "fov", "bright", "sky", "visual", "interface" }, tab = "Visuals", icon = "eye" },
     { keywords = { "aim", "combat", "hit", "kill", "parry", "pvp", "weapon" }, tab = "Combat", icon = "crosshair" },
-    { keywords = { "farm", "collect", "quest", "teleport", "tp", "grind" }, tab = "Farm", icon = "zap" },
+    { keywords = { "farm", "farming", "collect", "quest", "teleport", "tp", "grind" }, tab = "Farm", icon = "zap" },
     { keywords = { "admin", "hub", "addon", "script" }, tab = "Addons", icon = "terminal" },
 }
 
-local function inferTabAndIcon(rawName, groupName)
-    local haystack = string.lower(tostring(rawName or "") .. " " .. tostring(groupName or ""))
+local function inferTabAndIcon(rawName, groupName, categoryName)
+    local haystack = string.lower(tostring(rawName or "") .. " " .. tostring(groupName or "") .. " " .. tostring(categoryName or ""))
     for _, rule in ipairs(TAB_HINTS) do
         for _, kw in ipairs(rule.keywords) do
             if haystack:find(kw, 1, true) then
@@ -1975,19 +4402,6 @@ local function inferTabAndIcon(rawName, groupName)
         end
     end
     return "Universal", "sparkles"
-end
-
-local function parseIdNumbers(rawText)
-    local seen = {}
-    local ids = {}
-    for digits in tostring(rawText or ""):gmatch("%d+") do
-        local num = tonumber(digits)
-        if num and not seen[num] then
-            seen[num] = true
-            table.insert(ids, num)
-        end
-    end
-    return ids
 end
 
 local function mergeIdLists(listA, listB)
@@ -2007,6 +4421,7 @@ local function mergeIdLists(listA, listB)
     end
     appendList(listA)
     appendList(listB)
+    table.sort(out)
     return out
 end
 
@@ -2014,7 +4429,6 @@ local function matchesGameIds(idList)
     if type(idList) ~= "table" or #idList == 0 then
         return true
     end
-
     local currentPlace = game.PlaceId
     local currentGame = game.GameId
     for _, rawId in ipairs(idList) do
@@ -2042,191 +4456,6 @@ local function moduleMatchesCurrentGame(mod, indexIds)
     return true
 end
 
-local function isMetaTagLine(line)
-    local trimmed = trim(line)
-    if trimmed == "" then
-        return true, nil, nil
-    end
-    local body = trimmed:match("^%-%-%s*(.*)$")
-        or trimmed:match("^#%s*(.*)$")
-        or trimmed:match("^//%s*(.*)$")
-    if not body then
-        return false, nil, nil
-    end
-    local tag, val = body:match("^@([%w_%-]+)%s*:%s*(.*)$")
-    if tag then
-        return true, string.lower(tag), trim(val)
-    end
-    return false, nil, nil
-end
-
-local function parseMetaAndBody(source)
-    local normalized = tostring(source or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
-    local lines = {}
-    for line in (normalized .. "\n"):gmatch("(.-)\n") do
-        table.insert(lines, line)
-    end
-
-    local meta = { ids = {} }
-    local idSeen = {}
-    local maxScan = math.min(#lines, 25)
-    for i = 1, maxScan do
-        local _, tag, val = isMetaTagLine(lines[i])
-        if tag and val and val ~= "" then
-            if tag == "title" and not meta.title then
-                meta.title = val
-            elseif (tag == "group" or tag == "section") and not meta.group then
-                meta.group = val
-            elseif tag == "tab" and not meta.tab then
-                meta.tab = val
-            elseif tag == "icon" and not meta.icon then
-                meta.icon = val
-            elseif tag == "desc" and not meta.desc then
-                meta.desc = val
-            elseif tag == "order" and not meta.order then
-                meta.order = tonumber(val)
-            elseif tag == "placeid" or tag == "gameid" or tag == "ids" then
-                for _, num in ipairs(parseIdNumbers(val)) do
-                    if not idSeen[num] then
-                        idSeen[num] = true
-                        table.insert(meta.ids, num)
-                    end
-                end
-            end
-        end
-    end
-
-    local startIdx = 1
-    while startIdx <= #lines do
-        local isHeader = isMetaTagLine(lines[startIdx])
-        local trimmed = trim(lines[startIdx])
-        if isHeader or trimmed:sub(1, 1) == "#" then
-            startIdx = startIdx + 1
-        else
-            break
-        end
-    end
-
-    local bodyLines = {}
-    for i = startIdx, #lines do
-        table.insert(bodyLines, lines[i])
-    end
-    local cleanBody = trim(table.concat(bodyLines, "\n"))
-    return meta, cleanBody
-end
-
-local function extractSingleUrl(cleanBody)
-    if cleanBody == "" then
-        return nil
-    end
-    if not cleanBody:find("\n") and cleanBody:match("^https?://%S+$") then
-        return cleanBody
-    end
-
-    local nonComment = {}
-    for line in (cleanBody .. "\n"):gmatch("(.-)\n") do
-        local t = trim(line)
-        if t ~= ""
-            and t:sub(1, 2) ~= "--"
-            and t:sub(1, 1) ~= "#"
-            and t:sub(1, 2) ~= "//" then
-            table.insert(nonComment, t)
-        end
-    end
-    if #nonComment == 1 and nonComment[1]:match("^https?://%S+$") then
-        return nonComment[1]
-    end
-    return nil
-end
-
-local function looksLikeModuleContract(source)
-    local stripped = source:gsub("%-%-%[%[.-%]%]", ""):gsub("%-%-[^\n]*", "")
-    if stripped:match("return%s+function%s*%(") ~= nil then
-        return true
-    end
-    if stripped:match("return%s*{") ~= nil then
-        return stripped:match("Elements%s*=") ~= nil
-            or stripped:match("Name%s*=") ~= nil
-            or stripped:match("Tab%s*=") ~= nil
-            or stripped:match("Init%s*=") ~= nil
-            or stripped:match("__sofwan_quick_list%s*=") ~= nil
-    end
-    if stripped:match("return%s+[%a_][%w_]*%s*$") ~= nil then
-        return stripped:match("Elements%s*=") ~= nil
-            or stripped:match("__sofwan_quick_list%s*=") ~= nil
-    end
-    return false
-end
-
-local function parseQuickListText(source, defaultGroup)
-    local normalized = tostring(source or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
-    local currentGroup = tostring(defaultGroup or "Quick Addons")
-    local sectionIds = {}
-    local items = {}
-
-    for rawLine in (normalized .. "\n"):gmatch("(.-)\n") do
-        local line = trim(rawLine)
-        if line ~= ""
-            and line:sub(1, 1) ~= "#"
-            and line:sub(1, 2) ~= "--"
-            and line:sub(1, 2) ~= "//" then
-            local secHeader = line:match("^%[(.-)%]$")
-            if secHeader then
-                local secName, secIdPart = secHeader:match("^(.-)%s*|%s*(.+)$")
-                if secName then
-                    currentGroup = trim(secName)
-                    sectionIds = parseIdNumbers(secIdPart)
-                else
-                    currentGroup = trim(secHeader)
-                    sectionIds = {}
-                end
-            else
-                local titlePart = nil
-                local payloadRaw = line
-                local lhs, maybeRhs = line:match("^(.-)%s*=%s*(.+)$")
-                if lhs and maybeRhs then
-                    local lhsClean = trim(lhs)
-                    local lhsLow = string.lower(lhsClean)
-                    if not lhsLow:match("^https?://")
-                        and not lhsLow:match("^loadstring%s*%(")
-                        and not lhsLow:match("^local%s+") then
-                        titlePart = lhsClean
-                        payloadRaw = trim(maybeRhs)
-                    end
-                end
-                local payloadBody, idSuffix = payloadRaw:match("^(.-)%s*|%s*([%d,%s]+)$")
-                local entryIds = mergeIdLists(sectionIds, idSuffix and parseIdNumbers(idSuffix) or nil)
-                local payload = trim(payloadBody or payloadRaw)
-
-                if payload ~= "" then
-                    local isUrl = payload:match("^https?://%S+$") ~= nil
-                    local title = titlePart and trim(titlePart) or nil
-                    if not title or title == "" then
-                        local quotedUrl = payload:match("[\"'](https?://[^\"'%s]+)[\"']")
-                        if isUrl then
-                            title = deriveTitleFromUrl(payload)
-                        elseif quotedUrl then
-                            title = deriveTitleFromUrl(quotedUrl)
-                        else
-                            title = "Script " .. tostring(#items + 1)
-                        end
-                    end
-
-                    table.insert(items, {
-                        title = title,
-                        group = currentGroup ~= "" and currentGroup or "Quick Addons",
-                        ids = entryIds,
-                        isUrl = isUrl,
-                        payload = payload,
-                    })
-                end
-            end
-        end
-    end
-
-    return items
-end
-
 local function sortElements(elements)
     local indexed = {}
     for idx, el in ipairs(elements) do
@@ -2240,7 +4469,6 @@ local function sortElements(elements)
         end
         return orderA < orderB
     end)
-
     local sorted = {}
     for i, item in ipairs(indexed) do
         sorted[i] = item.el
@@ -2279,6 +4507,11 @@ local function getLaunchedRegistry()
     return env.__SOFWAN_LAUNCHED_ADDONS
 end
 
+local function fallbackParseMeta(source)
+    local normalized = tostring(source or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    return { ids = {}, placeIds = {}, gameIds = {}, dependencies = {}, permissions = {} }, trim(normalized), {}
+end
+
 function Loader.new(deps)
     local ui = deps.UI
     if ui and type(ui.SetRequiresChecker) == "function" then
@@ -2295,12 +4528,107 @@ function Loader.new(deps)
         _logger = deps.Logger,
         _state = deps.State,
         _config = deps.Config,
+        _security = deps.Security,
+        _cache = deps.Cache,
+        _analyzer = deps.Analyzer,
+        _discovery = deps.Discovery,
+        _dependency = deps.Dependency,
+        _updater = deps.Updater,
         _ui = ui,
         _reloadCallback = deps.ReloadCallback,
         _unloadCallback = deps.UnloadCallback,
         _diagRefs = {},
         _inFlightAddons = {},
+        _catalogItems = {},
+        _catalogState = {
+            query = "",
+            category = "All",
+            compatibleOnly = false,
+            favoritesOnly = false,
+            selectedId = nil,
+        },
+        _catalogRefs = {},
     }, Loader)
+end
+
+function Loader:_parseMetaAndBody(source)
+    if self._analyzer and type(self._analyzer.ParseMetadata) == "function" then
+        return self._analyzer.ParseMetadata(source)
+    end
+    return fallbackParseMeta(source)
+end
+
+function Loader:_extractSingleUrl(source)
+    if self._analyzer and type(self._analyzer.ExtractSingleUrl) == "function" then
+        return self._analyzer.ExtractSingleUrl(source)
+    end
+    local _, body = self:_parseMetaAndBody(source)
+    if body ~= "" and not body:find("\n") and body:match("^https?://%S+$") then
+        return body
+    end
+    return nil
+end
+
+function Loader:_looksLikeModuleContract(body)
+    if self._analyzer and type(self._analyzer.LooksLikeModuleContract) == "function" then
+        return self._analyzer.LooksLikeModuleContract(body)
+    end
+    local stripped = tostring(body or ""):gsub("%-%-%[%[.-%]%]", ""):gsub("%-%-[^\n]*", "")
+    return stripped:match("return%s*{") ~= nil and stripped:match("Elements%s*=") ~= nil
+end
+
+function Loader:_parseQuickList(source, defaultGroup)
+    if self._analyzer and type(self._analyzer.ParseQuickList) == "function" then
+        return self._analyzer.ParseQuickList(source, defaultGroup)
+    end
+    return {}
+end
+
+function Loader:_getDisabledMap()
+    if not self._config then
+        return {}
+    end
+    local raw = self._config:Get("SofwanGG::DisabledPlugins", {})
+    return type(raw) == "table" and raw or {}
+end
+
+function Loader:_setPluginDisabled(pluginId, isDisabled)
+    if not self._config then
+        return
+    end
+    local map = self:_getDisabledMap()
+    if isDisabled then
+        map[tostring(pluginId)] = true
+    else
+        map[tostring(pluginId)] = nil
+    end
+    self._config:Set("SofwanGG::DisabledPlugins", map)
+    self._config:Save()
+end
+
+function Loader:_getFavoritesMap()
+    if not self._config then
+        return {}
+    end
+    local raw = self._config:Get("SofwanGG::Favorites", {})
+    return type(raw) == "table" and raw or {}
+end
+
+function Loader:_toggleFavorite(pluginId)
+    if not self._config then
+        return false
+    end
+    local map = self:_getFavoritesMap()
+    local key = tostring(pluginId)
+    local nextVal = not (map[key] == true)
+    if nextVal then
+        map[key] = true
+    else
+        map[key] = nil
+    end
+    self._config:Set("SofwanGG::Favorites", map)
+    self._config:Save()
+    return nextVal
 end
 
 function Loader:_createContext(moduleName, moduleMaid)
@@ -2311,6 +4639,11 @@ function Loader:_createContext(moduleName, moduleMaid)
         Maid = moduleMaid,
         Logger = logger,
         Config = self._config,
+        Security = self._security,
+        Cache = self._cache,
+        Analyzer = self._analyzer,
+        Dependency = self._dependency,
+        Updater = self._updater,
         UI = ui,
         ModuleName = moduleName,
         CheckRequires = checkRequires,
@@ -2318,6 +4651,39 @@ function Loader:_createContext(moduleName, moduleMaid)
             ui:Notify(title, content, duration)
         end,
     }
+end
+
+function Loader:_fetchPluginSource(entry, buildId)
+    local pluginId = tostring(entry.id or entry.path or entry.name or "plugin")
+    local expectedSha = (self._sourceMode ~= "Bundle" and type(entry.sha256) == "string" and #entry.sha256 == 64)
+        and entry.sha256
+        or nil
+
+    if self._cache and expectedSha then
+        local cachedSrc = self._cache:GetPlugin(pluginId, expectedSha)
+        if type(cachedSrc) == "string" and #cachedSrc > 0 then
+            return true, cachedSrc, true
+        end
+    end
+
+    local okFetch, source = pcall(self._fetchRaw, entry.path, buildId)
+    if not okFetch or type(source) ~= "string" then
+        return false, "Unable to read plugin source", false
+    end
+
+    if self._security and expectedSha then
+        local okHash, _, hashErr = self._security:VerifyHash(source, expectedSha)
+        if not okHash then
+            self._security:Quarantine(pluginId, hashErr or "SHA-256 mismatch")
+            return false, hashErr or "SHA-256 integrity mismatch", false
+        end
+    end
+
+    if self._cache and expectedSha then
+        self._cache:SetPlugin(pluginId, source, expectedSha, entry.version or "1.0.0")
+    end
+
+    return true, source, false
 end
 
 function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon, meta)
@@ -2336,9 +4702,23 @@ function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon
         return true
     end
 
+    if self._dependency and type(mod.Dependencies) == "table" and #mod.Dependencies > 0 then
+        local okDep, depErrs = self._dependency:CheckSingle(mod)
+        if not okDep then
+            local reason = table.concat(depErrs, "; ")
+            if self._security then
+                self._security:Quarantine(entry.id or logSource, reason)
+            end
+            self._state:RecordQuarantined(category, logSource, reason)
+            self._logger:Error(logSource, "Dependency failed: " .. reason)
+            return false
+        end
+    end
+
     local moduleName = tostring(mod.Name or logSource)
     local groupName = (meta and meta.group) or entry.group
-    local inferredTab, inferredIcon = inferTabAndIcon(moduleName, groupName)
+    local categoryName = mod.Category or (meta and meta.category) or entry.category
+    local inferredTab, inferredIcon = inferTabAndIcon(moduleName, groupName, categoryName)
     local tabName = tostring(mod.Tab or (meta and meta.tab) or (category == "games" and defaultTab) or inferredTab or defaultTab or "Universal")
     local tabIcon = mod.TabIcon or (meta and meta.icon) or (category == "games" and defaultIcon) or inferredIcon or defaultIcon or "sliders-horizontal"
     local defaultSection = tostring(mod.Section or groupName or moduleName)
@@ -2364,22 +4744,16 @@ function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon
 
         for _, el in ipairs(elements) do
             local lockedCopy = {}
-            for k, v in pairs(el) do
-                lockedCopy[k] = v
-            end
+            for k, v in pairs(el) do lockedCopy[k] = v end
             lockedCopy.Locked = true
             lockedCopy.LockedTitle = reasonText
             lockedCopy.RunOnLoad = false
             lockedCopy.Save = false
             lockedCopy.Callback = nil
-
             local sectionName = tostring(el.Section or defaultSection)
             local sectionObj = self._ui:GetOrCreateSection(tabObj, sectionName)
-            pcall(function()
-                self._ui:AddElement(sectionObj, lockedCopy, ctx)
-            end)
+            pcall(function() self._ui:AddElement(sectionObj, lockedCopy, ctx) end)
         end
-
         return true
     end
 
@@ -2399,7 +4773,6 @@ function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon
     end
 
     local tabObj = self._ui:GetOrCreateTab(tabName, tabIcon)
-
     local elements = sortElements(mod.Elements or {})
     for _, el in ipairs(elements) do
         local sectionName = tostring(el.Section or defaultSection)
@@ -2412,29 +4785,25 @@ function Loader:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon
         end
     end
 
-    self._state:RecordLoaded(category, {
-        name = moduleName,
-        tab = tabName,
-    })
+    self._state:RecordLoaded(category, { name = moduleName, tab = tabName, id = entry.id })
     self._logger:Info(moduleName, "Loaded into tab '" .. tabName .. "'.")
     return true
 end
 
 function Loader:_executeRawCode(sourceCode, label)
-    local fn, compileErr = loadstring(sourceCode, "@" .. tostring(label))
+    local cleanSource = self._analyzer and self._analyzer.StripHeaders(sourceCode) or sourceCode
+    local fn, compileErr = loadstring(cleanSource, "@" .. tostring(label))
     if not fn then
         self._logger:Error(label, "Compile error: " .. tostring(compileErr))
         self._ui:Notify("Script Error", label .. ": compile error", 4)
         return false
     end
-
     local okExec, execErr = xpcall(fn, debug.traceback)
     if not okExec then
         self._logger:Error(label, "Runtime error: " .. tostring(execErr))
         self._ui:Notify("Script Error", label .. ": execution failed", 4)
         return false
     end
-
     self._logger:Info(label, "Launched script.")
     self._ui:Notify("Sofwan.gg", label .. " launched.", 3)
     return true
@@ -2449,6 +4818,7 @@ function Loader:_registerScriptButton(opts)
     local desc = opts.desc
     local addonKey = string.lower(tostring(opts.addonKey or (tabName .. "_" .. title))):gsub("[^%w_]+", "_")
     local isPinned = opts.isPinned
+    local validationStatus = tostring(opts.validationStatus or "published")
     local runFn = opts.runFn
 
     local tabObj = self._ui:GetOrCreateTab(tabName, tabIcon)
@@ -2457,9 +4827,15 @@ function Loader:_registerScriptButton(opts)
     local launchedRegistry = getLaunchedRegistry()
     local alreadyLaunched = launchedRegistry[addonKey] == true
     local buttonHandle
-    local warnText = (isPinned == false)
-        and "External (dynamic) - tidak bisa di-unload."
-        or "External - tidak bisa di-unload."
+
+    local warnText
+    if validationStatus == "unvalidated" then
+        warnText = "Newly discovered (unvalidated) - review before running."
+    elseif isPinned == false then
+        warnText = "External (dynamic) - tidak bisa di-unload."
+    else
+        warnText = "External - tidak bisa di-unload."
+    end
 
     buttonHandle = self._ui:AddElement(sectionObj, {
         Type = "Button",
@@ -2508,8 +4884,28 @@ function Loader:_registerScriptButton(opts)
         end,
     }, ctx)
 
-    self._state:RecordLoaded(category, { name = title, tab = tabName })
+    self._state:RecordLoaded(category, { name = title, tab = tabName, id = opts.pluginId })
     self._logger:Info(title, "Registered script button in '" .. tabName .. "'.")
+end
+
+function Loader:_executeValidatedUrl(targetUrl, label, tabName)
+    if self._security then
+        local okUrl, urlErr = self._security:ValidateUrl(targetUrl)
+        if not okUrl then
+            self._security:Quarantine(label, urlErr or "Invalid URL")
+            self._logger:Error(label, "Blocked URL: " .. tostring(urlErr))
+            self._ui:Notify("Security", "Blocked invalid URL for " .. label, 4)
+            return false
+        end
+    end
+
+    local okGet, remoteSource = pcall(self._httpGet, targetUrl, 3)
+    if not okGet or type(remoteSource) ~= "string" then
+        self._logger:Error(label, "Unable to fetch script payload.")
+        self._ui:Notify(tabName, "Failed: " .. label, 3.5)
+        return false
+    end
+    return self:_executeRawCode(remoteSource, label)
 end
 
 function Loader:_mountQuickListItems(category, entry, items, defaultTab, defaultIcon, baseKey)
@@ -2520,7 +4916,7 @@ function Loader:_mountQuickListItems(category, entry, items, defaultTab, default
             self._state:RecordSkipped(category, tostring(item.title or "Script"), "Game mismatch")
         else
             local title = tostring(item.title or ("Script " .. tostring(idx)))
-            local groupName = tostring(item.group or entry.group or "Quick Addons")
+            local groupName = tostring(item.group or entry.group or "Utility")
             local itemKey = tostring(baseKey or entry.name or "list") .. "_" .. tostring(idx) .. "_" .. title
             local runFn
             if type(item.run) == "function" then
@@ -2538,13 +4934,7 @@ function Loader:_mountQuickListItems(category, entry, items, defaultTab, default
             elseif item.isUrl then
                 local targetUrl = item.payload
                 runFn = function()
-                    local okGet, remoteSource = pcall(self._httpGet, targetUrl, 3)
-                    if not okGet or type(remoteSource) ~= "string" then
-                        self._logger:Error(title, "Unable to fetch script payload.")
-                        self._ui:Notify(defaultTab, "Failed: " .. title, 3.5)
-                        return false
-                    end
-                    return self:_executeRawCode(remoteSource, title)
+                    return self:_executeValidatedUrl(targetUrl, title, defaultTab)
                 end
             else
                 local rawPayload = item.payload
@@ -2561,6 +4951,7 @@ function Loader:_mountQuickListItems(category, entry, items, defaultTab, default
                 title = title,
                 addonKey = itemKey,
                 isPinned = item.pinned,
+                validationStatus = entry.validationStatus,
                 runFn = runFn,
             })
             count = count + 1
@@ -2570,7 +4961,20 @@ function Loader:_mountQuickListItems(category, entry, items, defaultTab, default
 end
 
 function Loader:_fetchModule(category, entry, buildId)
+    local pluginId = tostring(entry.id or entry.path or entry.name)
     local fallbackLabel = tostring(entry.title or prettifyName(entry.name))
+
+    local disabledMap = self:_getDisabledMap()
+    if disabledMap[pluginId] == true then
+        self._state:RecordSkipped(category, fallbackLabel, "Disabled by user")
+        self._logger:Info(fallbackLabel, "Skipped user-disabled plugin.")
+        return nil
+    end
+
+    if self._security and self._security:IsQuarantined(pluginId) then
+        self._state:RecordQuarantined(category, fallbackLabel, "Quarantined")
+        return nil
+    end
 
     if entry.ids and #entry.ids > 0 and not matchesGameIds(entry.ids) then
         self._state:RecordSkipped(category, fallbackLabel, "Game mismatch")
@@ -2578,14 +4982,18 @@ function Loader:_fetchModule(category, entry, buildId)
         return nil
     end
 
-    local okFetch, source = pcall(self._fetchRaw, entry.path, buildId)
+    local okFetch, source = self:_fetchPluginSource(entry, buildId)
     if not okFetch or type(source) ~= "string" then
-        self._state:RecordFailed(category, fallbackLabel, "Load failed")
-        self._logger:Error(fallbackLabel, "Unable to read module source.")
+        if self._security and self._security:IsQuarantined(pluginId) then
+            self._state:RecordQuarantined(category, fallbackLabel, tostring(source))
+        else
+            self._state:RecordFailed(category, fallbackLabel, tostring(source))
+        end
+        self._logger:Error(fallbackLabel, tostring(source))
         return nil
     end
 
-    local meta, cleanBody = parseMetaAndBody(source)
+    local meta, cleanBody = self:_parseMetaAndBody(source)
     local label = tostring(meta.title or entry.title or prettifyName(entry.name))
     local combinedIds = mergeIdLists(entry.ids, meta.ids)
     if #combinedIds > 0 and not matchesGameIds(combinedIds) then
@@ -2596,7 +5004,7 @@ function Loader:_fetchModule(category, entry, buildId)
 
     local pathLower = string.lower(tostring(entry.path or ""))
     if pathLower:sub(-5) == ".list" then
-        if looksLikeModuleContract(cleanBody) then
+        if self:_looksLikeModuleContract(cleanBody) then
             local fn = loadstring(cleanBody, "@" .. label)
             if fn then
                 local okExec, res = xpcall(fn, debug.traceback)
@@ -2629,7 +5037,7 @@ function Loader:_fetchModule(category, entry, buildId)
         return nil
     end
 
-    local singleUrl = extractSingleUrl(cleanBody)
+    local singleUrl = self:_extractSingleUrl(source)
     if singleUrl then
         return {
             kind = "url",
@@ -2642,7 +5050,8 @@ function Loader:_fetchModule(category, entry, buildId)
         }
     end
 
-    if not looksLikeModuleContract(cleanBody) then
+    local isUnvalidated = tostring(entry.validationStatus or "") == "unvalidated"
+    if isUnvalidated or not self:_looksLikeModuleContract(cleanBody) then
         return {
             kind = "raw_script",
             category = category,
@@ -2650,11 +5059,12 @@ function Loader:_fetchModule(category, entry, buildId)
             meta = meta,
             label = label,
             source = cleanBody,
+            isUnvalidated = isUnvalidated,
             order = meta.order or 70,
         }
     end
 
-    local fn, compileErr = loadstring(source, "@" .. label)
+    local fn, compileErr = loadstring(cleanBody, "@" .. label)
     if not fn then
         self._state:RecordFailed(category, label, compileErr)
         self._logger:Error(label, "Compile error: " .. tostring(compileErr))
@@ -2697,7 +5107,7 @@ function Loader:_mountModule(item)
     local meta = item.meta or {}
     local label = item.label
     local groupName = meta.group or entry.group
-    local inferredTab, inferredIcon = inferTabAndIcon(label, groupName)
+    local inferredTab, inferredIcon = inferTabAndIcon(label, groupName, meta.category or entry.category)
     local defaultTab = meta.tab or (category == "games" and ("Game: " .. getGameName()) or inferredTab)
     local defaultIcon = meta.icon or (category == "games" and "gamepad-2" or inferredIcon)
 
@@ -2705,17 +5115,16 @@ function Loader:_mountModule(item)
         self:_mountQuickListItems(category, entry, item.items, defaultTab, defaultIcon, entry.name)
         return
     end
-
     if item.kind == "quick_list_text" then
-        local parsed = parseQuickListText(item.source, groupName or "Scripts")
+        local parsed = self:_parseQuickList(item.source, groupName or "Scripts")
         self:_mountQuickListItems(category, entry, parsed, defaultTab, defaultIcon, entry.name)
         return
     end
-
     if item.kind == "url" then
         local targetUrl = item.url
         self:_registerScriptButton({
             category = category,
+            pluginId = entry.id,
             tabName = defaultTab,
             tabIcon = defaultIcon,
             groupName = groupName or (category == "games" and "Game Scripts" or "Scripts"),
@@ -2723,31 +5132,51 @@ function Loader:_mountModule(item)
             desc = meta.desc,
             addonKey = category .. "_" .. tostring(entry.name or label),
             isPinned = entry.pinned,
+            validationStatus = entry.validationStatus,
             runFn = function()
-                local okGet, remoteSource = pcall(self._httpGet, targetUrl, 3)
-                if not okGet or type(remoteSource) ~= "string" then
-                    self._logger:Error(label, "Unable to fetch script payload.")
-                    self._ui:Notify(defaultTab, "Failed: " .. label, 3.5)
-                    return false
-                end
-                return self:_executeRawCode(remoteSource, label)
+                return self:_executeValidatedUrl(targetUrl, label, defaultTab)
             end,
         })
         return
     end
-
     if item.kind == "raw_script" then
         local rawSrc = item.source
         self:_registerScriptButton({
             category = category,
+            pluginId = entry.id,
             tabName = defaultTab,
             tabIcon = defaultIcon,
             groupName = groupName or (category == "games" and "Game Scripts" or "Scripts"),
             title = label,
-            desc = meta.desc,
+            desc = item.isUnvalidated and "Unvalidated (confirm to run)" or meta.desc,
             addonKey = category .. "_" .. tostring(entry.name or label),
             isPinned = entry.pinned,
+            validationStatus = item.isUnvalidated and "unvalidated" or entry.validationStatus,
             runFn = function()
+                if self:_looksLikeModuleContract(rawSrc) then
+                    local fn, cErr = loadstring(rawSrc, "@" .. label)
+                    if not fn then
+                        self._logger:Error(label, "Compile error: " .. tostring(cErr))
+                        self._ui:Notify("Script Error", label .. ": compile error", 4)
+                        return false
+                    end
+                    local okRun, mod = xpcall(fn, debug.traceback)
+                    if not okRun then
+                        self._logger:Error(label, "Runtime error: " .. tostring(mod))
+                        return false
+                    end
+                    if type(mod) == "table" and (mod.Elements or mod.Name) then
+                        return self:_renderModuleTable(category, entry, mod, defaultTab, defaultIcon, meta)
+                    elseif type(mod) == "function" then
+                        local ctx = self:_createContext(label, self._maid:CreateChildMaid())
+                        local okFn, fnErr = xpcall(function() mod(ctx) end, debug.traceback)
+                        if not okFn then
+                            self._logger:Error(label, "Runtime error: " .. tostring(fnErr))
+                            return false
+                        end
+                        return true
+                    end
+                end
                 return self:_executeRawCode(rawSrc, label)
             end,
         })
@@ -2771,7 +5200,7 @@ function Loader:_mountModule(item)
             end,
         }, ctx)
 
-        self._state:RecordLoaded(category, { name = label, tab = defaultTab })
+        self._state:RecordLoaded(category, { name = label, tab = defaultTab, id = entry.id })
         self._logger:Info(label, "Registered quick action.")
         return
     end
@@ -2786,23 +5215,37 @@ function Loader:_mountModule(item)
 end
 
 function Loader:_loadExternal(entry, buildId)
+    local pluginId = tostring(entry.id or entry.path or entry.name)
     local fallbackTitle = tostring(entry.title or prettifyName(entry.name))
     local addonKey = string.lower(tostring(entry.name or fallbackTitle)):gsub("[^%w_]+", "_")
 
+    local disabledMap = self:_getDisabledMap()
+    if disabledMap[pluginId] == true then
+        self._state:RecordSkipped("external", fallbackTitle, "Disabled by user")
+        return
+    end
+    if self._security and self._security:IsQuarantined(pluginId) then
+        self._state:RecordQuarantined("external", fallbackTitle, "Quarantined")
+        return
+    end
     if entry.ids and #entry.ids > 0 and not matchesGameIds(entry.ids) then
         self._state:RecordSkipped("external", fallbackTitle, "Game mismatch")
         self._logger:Info(fallbackTitle, "Skipped addon (PlaceId/GameId mismatch).")
         return
     end
 
-    local okFetch, source = pcall(self._fetchRaw, entry.path, buildId)
+    local okFetch, source = self:_fetchPluginSource(entry, buildId)
     if not okFetch or type(source) ~= "string" then
-        self._state:RecordFailed("external", fallbackTitle, "Load failed")
-        self._logger:Error(fallbackTitle, "Unable to load addon source.")
+        if self._security and self._security:IsQuarantined(pluginId) then
+            self._state:RecordQuarantined("external", fallbackTitle, tostring(source))
+        else
+            self._state:RecordFailed("external", fallbackTitle, tostring(source))
+        end
+        self._logger:Error(fallbackTitle, tostring(source))
         return
     end
 
-    local meta, cleanBody = parseMetaAndBody(source)
+    local meta, cleanBody = self:_parseMetaAndBody(source)
     local title = tostring(meta.title or entry.title or prettifyName(entry.name))
     local combinedIds = mergeIdLists(entry.ids, meta.ids)
     if #combinedIds > 0 and not matchesGameIds(combinedIds) then
@@ -2821,7 +5264,7 @@ function Loader:_loadExternal(entry, buildId)
 
     local pathLower = string.lower(tostring(entry.path or ""))
     if pathLower:sub(-5) == ".list" then
-        if looksLikeModuleContract(cleanBody) then
+        if self:_looksLikeModuleContract(cleanBody) then
             local fn = loadstring(cleanBody, "@" .. title)
             if fn then
                 local okExec, res = xpcall(fn, debug.traceback)
@@ -2831,7 +5274,7 @@ function Loader:_loadExternal(entry, buildId)
                 end
             end
         end
-        local parsed = parseQuickListText(source, groupName)
+        local parsed = self:_parseQuickList(source, groupName)
         self:_mountQuickListItems("external", entry, parsed, tabName, tabIcon, addonKey)
         return
     end
@@ -2840,10 +5283,11 @@ function Loader:_loadExternal(entry, buildId)
         return
     end
 
-    local singleUrl = extractSingleUrl(cleanBody)
+    local singleUrl = self:_extractSingleUrl(source)
     if singleUrl then
         self:_registerScriptButton({
             category = "external",
+            pluginId = entry.id,
             tabName = tabName,
             tabIcon = tabIcon,
             groupName = groupName,
@@ -2851,39 +5295,32 @@ function Loader:_loadExternal(entry, buildId)
             desc = meta.desc,
             addonKey = addonKey,
             isPinned = isPinned,
+            validationStatus = entry.validationStatus,
             runFn = function()
-                local okGet, remoteSource = pcall(self._httpGet, singleUrl, 3)
-                if not okGet or type(remoteSource) ~= "string" then
-                    self._logger:Error(title, "Unable to fetch addon payload.")
-                    self._ui:Notify(tabName, "Failed: " .. title, 3.5)
-                    return false
-                end
-                return self:_executeRawCode(remoteSource, title)
+                return self:_executeValidatedUrl(singleUrl, title, tabName)
             end,
         })
         return
     end
 
-    if looksLikeModuleContract(cleanBody) then
-        local fn, compileErr = loadstring(source, "@" .. title)
+    local isUnvalidated = tostring(entry.validationStatus or "") == "unvalidated"
+    if (not isUnvalidated) and self:_looksLikeModuleContract(cleanBody) then
+        local fn, compileErr = loadstring(cleanBody, "@" .. title)
         if not fn then
             self._state:RecordFailed("external", title, compileErr)
             self._logger:Error(title, "Compile error: " .. tostring(compileErr))
             return
         end
-
         local okExec, result = xpcall(fn, debug.traceback)
         if not okExec then
             self._state:RecordFailed("external", title, result)
             self._logger:Error(title, "Runtime error: " .. tostring(result))
             return
         end
-
         if type(result) == "table" and result.__sofwan_quick_list then
             self:_mountQuickListItems("external", entry, result.items or {}, tabName, tabIcon, addonKey)
             return
         end
-
         if type(result) == "table" and (result.Elements or result.Name) then
             self:_renderModuleTable("external", entry, result, tabName, tabIcon, meta)
             return
@@ -2892,6 +5329,7 @@ function Loader:_loadExternal(entry, buildId)
 
     self:_registerScriptButton({
         category = "external",
+        pluginId = entry.id,
         tabName = tabName,
         tabIcon = tabIcon,
         groupName = groupName,
@@ -2899,51 +5337,336 @@ function Loader:_loadExternal(entry, buildId)
         desc = meta.desc,
         addonKey = addonKey,
         isPinned = isPinned,
+        validationStatus = entry.validationStatus,
         runFn = function()
             return self:_executeRawCode(cleanBody, title)
         end,
     })
 end
 
+function Loader:_filterCatalog()
+    local q = string.lower(trim(self._catalogState.query or ""))
+    local cat = tostring(self._catalogState.category or "All")
+    local compatOnly = self._catalogState.compatibleOnly == true
+    local favOnly = self._catalogState.favoritesOnly == true
+    local favs = self:_getFavoritesMap()
+    local results = {}
+
+    for _, item in ipairs(self._catalogItems) do
+        local keep = true
+        if cat ~= "All" and tostring(item.category or "Other") ~= cat then
+            keep = false
+        end
+        if keep and compatOnly then
+            local ids = mergeIdLists(item.placeIds, item.gameIds)
+            if #ids > 0 and not matchesGameIds(ids) then
+                keep = false
+            end
+        end
+        if keep and favOnly and favs[item.id] ~= true then
+            keep = false
+        end
+        if keep and q ~= "" then
+            local hay = string.lower(
+                tostring(item.name or "")
+                .. " " .. tostring(item.id or "")
+                .. " " .. tostring(item.category or "")
+                .. " " .. tostring(item.game or "")
+                .. " " .. tostring(item.author or "")
+                .. " " .. table.concat(item.tags or {}, " ")
+            )
+            if not hay:find(q, 1, true) then
+                keep = false
+            end
+        end
+        if keep then
+            table.insert(results, item)
+        end
+    end
+    return results
+end
+
+function Loader:_refreshCatalogUI()
+    if not self._catalogRefs.results then
+        return
+    end
+    local matched = self:_filterCatalog()
+    local favs = self:_getFavoritesMap()
+    local disabled = self:_getDisabledMap()
+
+    if #matched == 0 then
+        self._catalogRefs.results:SetDesc("No matching plugins.")
+    else
+        local lines = {}
+        local limit = math.min(#matched, 15)
+        for i = 1, limit do
+            local p = matched[i]
+            local star = favs[p.id] and "[*] " or ""
+            local off = disabled[p.id] and " [OFF]" or ""
+            table.insert(
+                lines,
+                string.format(
+                    "%s%s v%s | %s | %s%s",
+                    star,
+                    tostring(p.name or p.id),
+                    tostring(p.version or "1.0.0"),
+                    tostring(p.category or "Utility"),
+                    tostring(p.game or "Universal"),
+                    off
+                )
+            )
+        end
+        if #matched > limit then
+            table.insert(lines, string.format("... +%d more", #matched - limit))
+        end
+        self._catalogRefs.results:SetDesc(table.concat(lines, "\n"))
+    end
+
+    if self._catalogRefs.details then
+        local sel = nil
+        local selId = self._catalogState.selectedId
+        for _, p in ipairs(self._catalogItems) do
+            if p.id == selId then
+                sel = p
+                break
+            end
+        end
+        if not sel then
+            sel = matched[1]
+            self._catalogState.selectedId = sel and sel.id or nil
+        end
+        if sel then
+            local statusStr = disabled[sel.id] and "Disabled" or tostring(sel.validationStatus or "published")
+            local favStr = favs[sel.id] and "Yes" or "No"
+            local depsStr = (type(sel.dependencies) == "table" and #sel.dependencies > 0)
+                and table.concat(sel.dependencies, ", ")
+                or "None"
+            self._catalogRefs.details:SetDesc(string.format(
+                "%s (v%s) by %s\nCategory: %s | Game: %s | Status: %s\nFavorite: %s | Deps: %s",
+                tostring(sel.name or sel.id),
+                tostring(sel.version or "1.0.0"),
+                tostring(sel.author or "Sofwan.GG"),
+                tostring(sel.category or "Utility"),
+                tostring(sel.game or "Universal"),
+                statusStr,
+                favStr,
+                depsStr
+            ))
+        else
+            self._catalogRefs.details:SetDesc("Select a plugin to view details.")
+        end
+    end
+end
+
+function Loader:BuildCatalogTab()
+    local tab = self._ui:GetOrCreateTab("Catalog", "layout-grid")
+    local filterSec = self._ui:GetOrCreateSection(tab, "Browse")
+    local listSec = self._ui:GetOrCreateSection(tab, "Plugins")
+    local detailSec = self._ui:GetOrCreateSection(tab, "Details")
+    local catCtx = self:_createContext("Catalog", self._maid)
+
+    self._ui:AddElement(filterSec, {
+        Type = "Input",
+        Id = "catalog_search",
+        Title = "Search",
+        Placeholder = "Name, category, game, tag...",
+        Save = false,
+        Callback = function(text)
+            self._catalogState.query = tostring(text or "")
+            self:_refreshCatalogUI()
+        end,
+    }, catCtx)
+
+    self._ui:AddElement(filterSec, {
+        Type = "Dropdown",
+        Id = "catalog_category",
+        Title = "Category",
+        Options = { "All", "Admin", "Farming", "Combat", "Utility", "Movement", "Teleport", "Interface", "Performance", "Universal", "Other" },
+        Default = "All",
+        Save = false,
+        Callback = function(val)
+            self._catalogState.category = tostring(val or "All")
+            self:_refreshCatalogUI()
+        end,
+    }, catCtx)
+
+    self._ui:AddElement(filterSec, {
+        Type = "Toggle",
+        Id = "catalog_compat_only",
+        Title = "Compatible Only",
+        Default = false,
+        Save = false,
+        Callback = function(enabled)
+            self._catalogState.compatibleOnly = enabled == true
+            self:_refreshCatalogUI()
+        end,
+    }, catCtx)
+
+    self._ui:AddElement(filterSec, {
+        Type = "Toggle",
+        Id = "catalog_fav_only",
+        Title = "Favorites Only",
+        Default = false,
+        Save = false,
+        Callback = function(enabled)
+            self._catalogState.favoritesOnly = enabled == true
+            self:_refreshCatalogUI()
+        end,
+    }, catCtx)
+
+    self._catalogRefs.results = self._ui:AddElement(listSec, {
+        Type = "Paragraph",
+        Id = "catalog_results",
+        Title = string.format("Catalog (%d)", #self._catalogItems),
+        Content = "Loading...",
+    }, catCtx)
+
+    local idOptions = {}
+    for _, item in ipairs(self._catalogItems) do
+        table.insert(idOptions, tostring(item.id))
+    end
+    if #idOptions > 0 then
+        self._catalogState.selectedId = idOptions[1]
+        self._ui:AddElement(detailSec, {
+            Type = "Dropdown",
+            Id = "catalog_select_plugin",
+            Title = "Plugin",
+            Options = idOptions,
+            Default = idOptions[1],
+            Save = false,
+            Callback = function(val)
+                self._catalogState.selectedId = tostring(val or "")
+                self:_refreshCatalogUI()
+            end,
+        }, catCtx)
+    end
+
+    self._catalogRefs.details = self._ui:AddElement(detailSec, {
+        Type = "Paragraph",
+        Id = "catalog_details",
+        Title = "Plugin Info",
+        Content = "Select a plugin to view details.",
+    }, catCtx)
+
+    self._ui:AddElement(detailSec, {
+        Type = "Button",
+        Id = "catalog_toggle_fav",
+        Title = "Toggle Favorite",
+        Icon = "star",
+        Save = false,
+        Callback = function()
+            local sid = self._catalogState.selectedId
+            if not sid then return end
+            local isFav = self:_toggleFavorite(sid)
+            self:_refreshCatalogUI()
+            self._ui:Notify("Catalog", sid .. (isFav and " favorited." or " unfavorited."), 2)
+        end,
+    }, catCtx)
+
+    self._ui:AddElement(detailSec, {
+        Type = "Button",
+        Id = "catalog_toggle_enable",
+        Title = "Enable / Disable Plugin",
+        Icon = "power",
+        Save = false,
+        Callback = function()
+            local sid = self._catalogState.selectedId
+            if not sid then return end
+            local disabledMap = self:_getDisabledMap()
+            local nextDisabled = not (disabledMap[sid] == true)
+            self:_setPluginDisabled(sid, nextDisabled)
+            self:_refreshCatalogUI()
+            self._ui:Notify("Catalog", sid .. (nextDisabled and " disabled (Reload to apply)." or " enabled (Reload to apply)."), 3)
+        end,
+    }, catCtx)
+
+    self:_refreshCatalogUI()
+end
+
 function Loader:_refreshDiagnosticsLabels()
     if not self._diagRefs.summary then
         return
     end
-
     local stats = self._state:GetStats()
     local counts = self._logger:GetCounts()
+    local cacheInfo = ""
+    if self._cache then
+        local cs = self._cache:GetStats()
+        cacheInfo = string.format(" | Cache %d (%s)", cs.cachedPlugins, cs.diskSupported and "Disk" or "Mem")
+    end
     local summaryText = string.format(
-        "%dU | %dG | %dA | %d Skip | %d Fail\n%d logs (%d err)",
+        "%dU | %dG | %dA | %d Skip | %d Quar | %d Fail\n%d logs (%d err)%s",
         stats.universal,
         stats.games,
         stats.external,
         stats.skipped,
+        stats.quarantined or 0,
         stats.failed,
         counts.TOTAL,
-        counts.ERROR
+        counts.ERROR,
+        cacheInfo
     )
     self._diagRefs.summary:SetDesc(summaryText)
 
-    local recentErrors = self._logger:GetRecentErrors(6)
-    if #recentErrors == 0 then
+    local lines = {}
+    if self._security then
+        for _, q in ipairs(self._security:GetQuarantined()) do
+            table.insert(lines, string.format("[QUAR] %s: %s", q.id, q.reason))
+        end
+    end
+    for _, err in ipairs(self._logger:GetRecentErrors(6)) do
+        table.insert(lines, string.format("[%s] %s: %s", err.time, err.source, err.message))
+    end
+    if #lines == 0 then
         self._diagRefs.errors:SetDesc("All healthy")
     else
-        local lines = {}
-        for _, err in ipairs(recentErrors) do
-            table.insert(lines, string.format("[%s] %s: %s", err.time, err.source, err.message))
-        end
         self._diagRefs.errors:SetDesc(table.concat(lines, "\n"))
     end
 end
 
 function Loader:BuildSystemTabs()
+    self:BuildCatalogTab()
+
     local settingsTab = self._ui:GetOrCreateTab("Settings", "settings")
     local fwSection = self._ui:GetOrCreateSection(settingsTab, "System")
     local infoSection = self._ui:GetOrCreateSection(settingsTab, "Runtime")
     local sysCtx = self:_createContext("Settings", self._maid)
 
+    if self._updater then
+        self._ui:AddElement(fwSection, {
+            Type = "Dropdown",
+            Id = "settings_release_channel",
+            Title = "Channel",
+            Options = self._updater:GetChannels(),
+            Default = self._updater:GetChannel(),
+            Save = false,
+            Callback = function(ch)
+                self._updater:SetChannel(ch)
+                self._state:SetChannel(ch)
+                self._ui:Notify("Updater", "Channel set to " .. tostring(ch), 2.5)
+            end,
+        }, sysCtx)
+
+        self._ui:AddElement(fwSection, {
+            Type = "Button",
+            Id = "settings_check_updates",
+            Title = "Check Updates",
+            Icon = "download",
+            Save = false,
+            Callback = function()
+                local preview, err = self._updater:CheckUpdates()
+                if not preview then
+                    self._ui:Notify("Updater", tostring(err or "Unable to check updates"), 3.5)
+                    return
+                end
+                self._ui:Notify("Updater", self._updater:FormatPreview(preview), 5)
+            end,
+        }, sysCtx)
+    end
+
     self._ui:AddElement(fwSection, {
         Type = "Button",
+        Id = "settings_reload",
         Title = "Reload / Update",
         Icon = "refresh-cw",
         Save = false,
@@ -2955,8 +5678,41 @@ function Loader:BuildSystemTabs()
         end,
     }, sysCtx)
 
+    if self._updater then
+        self._ui:AddElement(fwSection, {
+            Type = "Button",
+            Id = "settings_rollback",
+            Title = "Rollback",
+            Icon = "history",
+            Save = false,
+            Callback = function()
+                if not self._updater:HasRollback() then
+                    self._ui:Notify("Updater", "No previous snapshot available.", 2.5)
+                    return
+                end
+                local ok, err = self._updater:Rollback()
+                self._ui:Notify("Updater", ok and "Rolled back." or ("Rollback failed: " .. tostring(err)), 3)
+            end,
+        }, sysCtx)
+    end
+
+    if self._cache then
+        self._ui:AddElement(fwSection, {
+            Type = "Button",
+            Id = "settings_clear_cache",
+            Title = "Clear Cache",
+            Icon = "trash",
+            Save = false,
+            Callback = function()
+                self._cache:ClearAll()
+                self._ui:Notify("Cache", "Cleared.", 2)
+            end,
+        }, sysCtx)
+    end
+
     self._ui:AddElement(fwSection, {
         Type = "Button",
+        Id = "settings_save_config",
         Title = "Save Config",
         Icon = "save",
         Save = false,
@@ -2968,6 +5724,7 @@ function Loader:BuildSystemTabs()
 
     self._ui:AddElement(fwSection, {
         Type = "Button",
+        Id = "settings_reset_config",
         Title = "Reset Config",
         Icon = "rotate-ccw",
         Save = false,
@@ -2988,6 +5745,7 @@ function Loader:BuildSystemTabs()
 
     self._ui:AddElement(fwSection, {
         Type = "Button",
+        Id = "settings_unload",
         Title = "Unload",
         Icon = "power",
         Save = false,
@@ -3008,23 +5766,29 @@ function Loader:BuildSystemTabs()
     }, sysCtx)
 
     local persistenceMode = self._config:IsPersistent() and "Local" or "Memory"
+    local cacheMode = (self._cache and self._cache:IsDiskSupported()) and "Disk" or "Memory"
 
     self._ui:AddElement(infoSection, {
         Type = "Paragraph",
+        Id = "settings_runtime_info",
         Title = "Sofwan.gg",
         Content = string.format(
-            "Build %s (%s) | %s\nPlace %s | Game %s | %s",
+            "v%s (%s) | Build %s (%s) | %s\nPlace %s | Game %s | Config %s | Cache %s",
+            self._state:GetVersion(),
+            self._state:GetChannel(),
             self._state:GetBuildId(),
             self._sourceMode,
             self._logger.GetExecutorName(),
             tostring(game.PlaceId),
             tostring(game.GameId),
-            persistenceMode
+            persistenceMode,
+            cacheMode
         ),
     }, sysCtx)
 
     self._ui:AddElement(infoSection, {
         Type = "Button",
+        Id = "settings_copy_ids",
         Title = "Copy PlaceId / GameId",
         Icon = "copy",
         Save = false,
@@ -3048,18 +5812,21 @@ function Loader:BuildSystemTabs()
 
     self._diagRefs.summary = self._ui:AddElement(summarySec, {
         Type = "Paragraph",
+        Id = "diag_overview",
         Title = "Overview",
         Content = "Loading...",
     }, diagCtx)
 
     self._diagRefs.errors = self._ui:AddElement(errorsSec, {
         Type = "Paragraph",
+        Id = "diag_feed",
         Title = "Feed",
         Content = "All healthy",
     }, diagCtx)
 
     self._ui:AddElement(actionsSec, {
         Type = "Button",
+        Id = "diag_copy_report",
         Title = "Salin Laporan",
         Icon = "copy",
         Save = false,
@@ -3073,6 +5840,7 @@ function Loader:BuildSystemTabs()
 
     self._ui:AddElement(actionsSec, {
         Type = "Button",
+        Id = "diag_clear_log",
         Title = "Clear Log",
         Icon = "trash-2",
         Save = false,
@@ -3093,9 +5861,7 @@ function Loader:BuildSystemTabs()
         if entry.level == "ERROR" or entry.level == "WARN" then
             refreshing = true
             task.defer(function()
-                pcall(function()
-                    self:_refreshDiagnosticsLabels()
-                end)
+                pcall(function() self:_refreshDiagnosticsLabels() end)
                 refreshing = false
             end)
         end
@@ -3131,7 +5897,6 @@ function Loader:LoadAll()
             self:BuildSystemTabs()
             return false
         end
-
         local okDecode, decoded = pcall(function()
             return HttpService:JSONDecode(rawIndex)
         end)
@@ -3149,36 +5914,102 @@ function Loader:LoadAll()
     end
 
     local buildId = tostring(indexData.build_id or nonce) .. "-" .. tostring(math.random(100, 999))
-    self._state:SetBuildId(tostring(indexData.build_id or "1.0.0"))
+    self._state:SetBuildId(tostring(indexData.build_id or "2.0.0"))
+    self._state:SetVersion(tostring(indexData.version or "2.0.0"))
+    if indexData.channel then
+        self._state:SetChannel(tostring(indexData.channel))
+    end
+
+    for _, q in ipairs(indexData.quarantined or {}) do
+        local qid = tostring(q.id or q.name or "plugin")
+        local reason = (type(q.validationErrors) == "table" and table.concat(q.validationErrors, "; "))
+            or tostring(q.reason or "Validation failed")
+        if self._security then
+            self._security:Quarantine(qid, reason)
+        end
+        self._state:RecordQuarantined("registry", tostring(q.name or qid), reason)
+    end
+
+    local catalog = {}
+    if type(indexData.plugins) == "table" and #indexData.plugins > 0 then
+        for _, p in ipairs(indexData.plugins) do
+            table.insert(catalog, p)
+        end
+    else
+        for _, bucket in ipairs({ "universal", "games", "external" }) do
+            for _, entry in ipairs(indexData[bucket] or {}) do
+                table.insert(catalog, {
+                    id = entry.id or (bucket .. "." .. tostring(entry.name)),
+                    name = entry.title or prettifyName(entry.name),
+                    category = entry.category or "Utility",
+                    version = entry.version or "1.0.0",
+                    author = "Sofwan.GG",
+                    game = "Universal",
+                    placeIds = entry.ids or {},
+                    gameIds = {},
+                    dependencies = entry.dependencies or {},
+                    validationStatus = entry.validationStatus or "published",
+                    sourceBucket = bucket,
+                })
+            end
+        end
+    end
+    self._catalogItems = catalog
+    self._state:SetCatalog(catalog)
+
+    local allModRecords = {}
+    local bucketById = {}
+    for _, entry in ipairs(indexData.universal or {}) do
+        local recId = tostring(entry.id or ("universal." .. tostring(entry.name)))
+        entry.id = recId
+        bucketById[recId] = "universal"
+        table.insert(allModRecords, entry)
+    end
+    for _, entry in ipairs(indexData.games or {}) do
+        local recId = tostring(entry.id or ("games." .. tostring(entry.name)))
+        entry.id = recId
+        bucketById[recId] = "games"
+        table.insert(allModRecords, entry)
+    end
+
+    local resolvedEntries = allModRecords
+    if self._dependency and #allModRecords > 0 then
+        local depRes = self._dependency:Resolve(allModRecords)
+        for pid, errs in pairs(depRes.errors or {}) do
+            local reason = table.concat(errs, "; ")
+            if self._security then
+                self._security:Quarantine(pid, reason)
+            end
+            self._state:RecordQuarantined(bucketById[pid] or "module", pid, reason)
+            self._logger:Error(pid, "Quarantined (dependency): " .. reason)
+        end
+        resolvedEntries = depRes.ordered
+    end
 
     local loadedItems = {}
-    for _, entry in ipairs(indexData.universal or {}) do
-        local item = self:_fetchModule("universal", entry, buildId)
+    for _, entry in ipairs(resolvedEntries) do
+        local cat = bucketById[entry.id] or "universal"
+        local item = self:_fetchModule(cat, entry, buildId)
         if item then
             table.insert(loadedItems, item)
         end
     end
-
-    for _, entry in ipairs(indexData.games or {}) do
-        local item = self:_fetchModule("games", entry, buildId)
-        if item then
-            table.insert(loadedItems, item)
-        end
-    end
-
-    table.sort(loadedItems, function(a, b)
-        if a.order ~= b.order then
-            return a.order < b.order
-        end
-        return a.label < b.label
-    end)
 
     for _, item in ipairs(loadedItems) do
         self:_mountModule(item)
     end
 
     for _, entry in ipairs(indexData.external or {}) do
+        entry.id = entry.id or ("external." .. tostring(entry.name))
         self:_loadExternal(entry, buildId)
+    end
+
+    if self._cache then
+        local activeIds = {}
+        for _, p in ipairs(catalog) do
+            if p.id then table.insert(activeIds, p.id) end
+        end
+        self._cache:Prune(activeIds)
     end
 
     self:BuildSystemTabs()
@@ -3837,12 +6668,22 @@ if not _fn then error(_err) end
 return _fn()
 ]=]
     local env = (type(getgenv) == 'function' and getgenv()) or _G
-    local CORE_PATHS = { "core/maid.lua", "core/logger.lua", "core/state.lua", "core/config.lua", "core/ui_adapter.lua", "core/loader.lua" }
+    local CORE_PATHS = { "core/maid.lua", "core/logger.lua", "core/state.lua", "core/config.lua", "core/security.lua", "core/cache.lua", "core/analyzer.lua", "core/discovery.lua", "core/dependency.lua", "core/updater.lua", "core/ui_adapter.lua", "core/loader.lua" }
     local UPDATE_URL_BYTES = { 104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 115, 111, 102, 119, 97, 110, 97, 108, 102, 97, 114, 105, 122, 47, 83, 111, 102, 119, 97, 110, 46, 71, 71, 47, 109, 97, 105, 110, 47, 100, 105, 115, 116, 47, 83, 111, 102, 119, 97, 110, 46, 103, 103, 46, 108, 117, 97 }
     local function decodeBytes(bytes)
         local chars = table.create(#bytes)
         for i, code in ipairs(bytes) do chars[i] = string.char(code) end
         return table.concat(chars)
+    end
+    local function getReqFn()
+        if type(request) == 'function' then return request end
+        if type(http_request) == 'function' then return http_request end
+        if type(env.request) == 'function' then return env.request end
+        if type(env.http_request) == 'function' then return env.http_request end
+        if type(syn) == 'table' and type(syn.request) == 'function' then return syn.request end
+        if type(fluxus) == 'table' and type(fluxus.request) == 'function' then return fluxus.request end
+        if type(http) == 'table' and type(http.request) == 'function' then return http.request end
+        return nil
     end
     local function httpGetOnce(url)
         local ok1, res1 = pcall(function() return game:HttpGet(url, true) end)
@@ -3851,12 +6692,7 @@ return _fn()
         if ok2 and type(res2) == 'string' and #res2 > 0 and res2 ~= '404: Not Found' then return true, res2 end
         local ok3, res3 = pcall(function() return game:HttpGetAsync(url) end)
         if ok3 and type(res3) == 'string' and #res3 > 0 and res3 ~= '404: Not Found' then return true, res3 end
-        local reqFn = (type(request) == 'function' and request)
-            or (type(http_request) == 'function' and http_request)
-            or (type(env.request) == 'function' and env.request)
-            or (type(env.http_request) == 'function' and env.http_request)
-            or (type(syn) == 'table' and type(syn.request) == 'function' and syn.request)
-            or (type(http) == 'table' and type(http.request) == 'function' and http.request)
+        local reqFn = getReqFn()
         if reqFn then
             local ok4, resp = pcall(reqFn, { Url = url, Method = 'GET' })
             if ok4 and type(resp) == 'table' then
@@ -3942,6 +6778,7 @@ return _fn()
             task.wait(0.15)
         end
         local function execCore(path)
+            if not compiled[path] then return nil end
             local ok, mod = xpcall(compiled[path], debug.traceback)
             if not ok then
                 error('Core execution error: ' .. tostring(mod))
@@ -3953,12 +6790,24 @@ return _fn()
             local Logger = execCore('core/logger.lua')
             local State = execCore('core/state.lua')
             local Config = execCore('core/config.lua')
+            local Security = execCore('core/security.lua')
+            local Cache = execCore('core/cache.lua')
+            local Analyzer = execCore('core/analyzer.lua')
+            local Discovery = execCore('core/discovery.lua')
+            local Dependency = execCore('core/dependency.lua')
+            local Updater = execCore('core/updater.lua')
             local UIAdapter = execCore('core/ui_adapter.lua')
             local Loader = execCore('core/loader.lua')
             local rootMaid = Maid.new()
             local logger = Logger.new()
             local state = State.new()
             local config = Config.new(logger)
+            local security = Security and Security.new({ Logger = logger }) or nil
+            local cache = Cache and Cache.new({ Logger = logger, Security = security }) or nil
+            local analyzer = Analyzer and Analyzer.new({ Logger = logger }) or nil
+            local discovery = Discovery and Discovery.new({ Logger = logger, Cache = cache, Analyzer = analyzer }) or nil
+            local dependency = Dependency and Dependency.new({ Logger = logger }) or nil
+            local updater = Updater and Updater.new({ Logger = logger, Config = config, Security = security, Cache = cache, CurrentIndex = BUNDLE_INDEX }) or nil
             local ui = UIAdapter.new({ Logger = logger, Config = config, HttpGet = httpGetWithRetry })
             local instance = {}
             local isReloading = false
@@ -3974,10 +6823,16 @@ return _fn()
             instance.Logger = logger
             instance.State = state
             instance.Config = config
+            instance.Security = security
+            instance.Cache = cache
+            instance.Analyzer = analyzer
+            instance.Discovery = discovery
+            instance.Dependency = dependency
+            instance.Updater = updater
             instance.UI = ui
             env.__MODULAR_UI_INSTANCE = instance
             _G.__MODULAR_UI_INSTANCE = instance
-            ui:CreateWindow({ Title = 'Sofwan.gg', Folder = 'SofwanGG', Transparent = true, Acrylic = true, HideSearchBar = false, Size = UDim2.fromOffset(580, 420) })
+            ui:CreateWindow({ Title = 'Sofwan.gg', Folder = 'SofwanGG', Transparent = true, Acrylic = true, HideSearchBar = false, Size = UDim2.fromOffset(600, 440) })
             local loader = Loader.new({
                 FetchRaw = fetchRaw,
                 FetchIndex = fetchIndex,
@@ -3987,6 +6842,12 @@ return _fn()
                 Logger = logger,
                 State = state,
                 Config = config,
+                Security = security,
+                Cache = cache,
+                Analyzer = analyzer,
+                Discovery = discovery,
+                Dependency = dependency,
+                Updater = updater,
                 UI = ui,
                 UnloadCallback = cleanupInstance,
                 ReloadCallback = function()
@@ -4021,6 +6882,7 @@ return _fn()
             local totalLoaded = stats.universal + stats.games + stats.external
             local summary = string.format('Ready (Bundle) | %d loaded', totalLoaded)
             if stats.failed > 0 then summary = summary .. string.format(' | %d failed', stats.failed) end
+            if stats.quarantined > 0 then summary = summary .. string.format(' | %d quarantined', stats.quarantined) end
             ui:Notify('Sofwan.gg', summary, 3)
         end, debug.traceback)
         if not okBoot then

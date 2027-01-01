@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "2.0.0",
+  "version": "2.0.0",
+  "build_id": "1-local",
+  "updatedAt": "2027-01-01T18:44:22Z",
+  "totalPlugins": 8,
+  "quarantinedCount": 0,
+  "items": [
+    {
+      "id": "external.ak_admin",
+      "name": "AK Admin",
+      "description": "",
+      "category": "Admin",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "external_url",
+      "source": "features/external/ak_admin.txt",
+      "sourceBucket": "external",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "tags": [
+        "admin",
+        "external",
+        "external_url"
+      ],
+      "enabled": true,
+      "pinned": false,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Admin"
+      ],
+      "suspiciousPatterns": [
+        "unpinned_external_url"
+      ],
+      "uiSchema": [],
+      "sha256": "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "external.infinite_yield",
+      "name": "Infinite Yield",
+      "description": "",
+      "category": "Admin",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "external_url",
+      "source": "features/external/infinite_yield.txt",
+      "sourceBucket": "external",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "tags": [
+        "admin",
+        "external",
+        "external_url"
+      ],
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Admin"
+      ],
+      "suspiciousPatterns": [],
+      "uiSchema": [],
+      "sha256": "5cc3256b1f17df814bf67ce118cf0229b07aa2090a4711775dc29f80ccdc37af",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "external.quick_list",
+      "name": "Quick List",
+      "description": "",
+      "category": "Interface",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "quick_list",
+      "source": "features/external/quick_list.list",
+      "sourceBucket": "external",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [],
+      "permissions": [
+        "external_exec"
+      ],
+      "tags": [
+        "external",
+        "interface",
+        "quick_list"
+      ],
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "confidence": 0.75,
+      "evidence": [
+        "ext:.list",
+        "keyword:ui"
+      ],
+      "suspiciousPatterns": [],
+      "uiSchema": [],
+      "sha256": "f0a81b65577650b03cc0639cf7e4bed51fbf2bdacfc934c5c56a2e0978987ebf",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "external.speed_hub_x",
+      "name": "Speed Hub X",
+      "description": "",
+      "category": "Utility",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "external_url",
+      "source": "features/external/speed_hub_x.txt",
+      "sourceBucket": "external",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "tags": [
+        "external",
+        "external_url",
+        "utility"
+      ],
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Hubs"
+      ],
+      "suspiciousPatterns": [],
+      "uiSchema": [],
+      "sha256": "9cada01280c8090c0296c34c6efdafe577139795ef640bec103cd1bb2555c037",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "external.talentless",
+      "name": "Talentless",
+      "description": "",
+      "category": "Utility",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "external_url",
+      "source": "features/external/talentless.txt",
+      "sourceBucket": "external",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [],
+      "permissions": [
+        "external_exec",
+        "http"
+      ],
+      "tags": [
+        "external",
+        "external_url",
+        "utility"
+      ],
+      "enabled": true,
+      "pinned": false,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "body:single_url",
+        "metadata:@group=Utility"
+      ],
+      "suspiciousPatterns": [
+        "unpinned_external_url"
+      ],
+      "uiSchema": [],
+      "sha256": "2303b2aad523fc65badaac20bf570f599030f4a5d2d8e34ed8dab870249131ba",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "universal.day_lock",
+      "name": "Day & Lighting Lock",
+      "description": "",
+      "category": "Interface",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "universal",
+      "source": "features/universal/day_lock.lua",
+      "sourceBucket": "universal",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [],
+      "tags": [
+        "interface",
+        "universal"
+      ],
+      "enabled": false,
+      "pinned": true,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "contract+folder:universal",
+        "lua:Tab=Visuals"
+      ],
+      "suspiciousPatterns": [],
+      "uiSchema": [
+        {
+          "title": "Day Lock",
+          "type": "Toggle",
+          "id": "day_lock_enabled"
+        },
+        {
+          "title": "Clock Time",
+          "type": "Slider",
+          "id": "day_lock_clock_time"
+        },
+        {
+          "title": "Lighting & Fog",
+          "type": "Toggle",
+          "id": "day_lock_adjust_look"
+        },
+        {
+          "title": "Brightness",
+          "type": "Slider",
+          "id": "day_lock_brightness"
+        },
+        {
+          "title": "Fog End",
+          "type": "Slider",
+          "id": "day_lock_fog_end"
+        }
+      ],
+      "sha256": "a48acc3652ddaa12058f80a5f35f1056a67dcb02a1b465cc874bec2955d1d0af",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "universal.movement_hub",
+      "name": "Movement Hub",
+      "description": "",
+      "category": "Movement",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "universal",
+      "source": "features/universal/movement_hub.lua",
+      "sourceBucket": "universal",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [
+        "metahook"
+      ],
+      "tags": [
+        "movement",
+        "universal"
+      ],
+      "enabled": false,
+      "pinned": true,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "contract+folder:universal",
+        "lua:Tab=Movement"
+      ],
+      "suspiciousPatterns": [],
+      "uiSchema": [
+        {
+          "title": "WalkSpeed",
+          "type": "Toggle",
+          "id": "walkspeed_enabled"
+        },
+        {
+          "title": "Speed",
+          "type": "Slider",
+          "id": "walkspeed_value"
+        },
+        {
+          "title": "Compat Mode",
+          "type": "Toggle",
+          "id": "walkspeed_force_compat"
+        },
+        {
+          "title": "Infinite Jump",
+          "type": "Toggle",
+          "id": "infinite_jump"
+        },
+        {
+          "title": "Anti-AFK",
+          "type": "Toggle",
+          "id": "anti_afk"
+        }
+      ],
+      "sha256": "807e1cc4c13b9ab3eccc0d3198681ffb587d3c89fa8061845c30ad463f79bf0e",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    },
+    {
+      "id": "universal.noclip",
+      "name": "Noclip System",
+      "description": "",
+      "category": "Movement",
+      "version": "1.0.0",
+      "author": "Sofwan.GG",
+      "type": "universal",
+      "source": "features/universal/noclip.lua",
+      "sourceBucket": "universal",
+      "game": "Universal",
+      "placeIds": [],
+      "gameIds": [],
+      "compatibility": "Universal",
+      "dependencies": [
+        "Core.UI"
+      ],
+      "permissions": [],
+      "tags": [
+        "movement",
+        "universal"
+      ],
+      "enabled": true,
+      "pinned": true,
+      "validationStatus": "published",
+      "confidence": 0.9,
+      "evidence": [
+        "contract+folder:universal",
+        "lua:Tab=Movement"
+      ],
+      "suspiciousPatterns": [],
+      "uiSchema": [],
+      "sha256": "c893a05ba2224fd1c0b3bf2f7bdf00bf7cb1878dc6d728f1af6808ec694a506b",
+      "updatedAt": "2027-01-01T18:44:22Z"
+    }
+  ]
+}

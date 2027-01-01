@@ -25,7 +25,18 @@ end
 
 local function inferElementType(elementDef)
     if elementDef.Type and tostring(elementDef.Type) ~= "" then
-        return tostring(elementDef.Type)
+        local rawType = tostring(elementDef.Type)
+        local low = string.lower(rawType)
+        if low == "textbox" or low == "textinput" then
+            return "Input"
+        end
+        if low == "colorpicker" or low == "color" then
+            return "ColorPicker"
+        end
+        return rawType
+    end
+    if typeof(elementDef.Default) == "Color3" then
+        return "ColorPicker"
     end
     if type(elementDef.Options) == "table" or type(elementDef.Values) == "table" then
         return "Dropdown"
@@ -261,6 +272,7 @@ function UIAdapter.new(deps)
         _window = nil,
         _tabs = {},
         _sections = setmetatable({}, { __mode = "k" }),
+        _mountedKeys = {},
         _dialogOpen = false,
         _dialogOpenedAt = 0,
         _motionConns = {},
@@ -623,8 +635,12 @@ function UIAdapter:_resolveLockState(elementDef)
 end
 
 function UIAdapter:AddElement(sectionObj, elementDef, ctx)
-    assert(sectionObj ~= nil, "UIAdapter:AddElement requires sectionObj")
-    assert(type(elementDef) == "table", "UIAdapter:AddElement requires elementDef table")
+    if sectionObj == nil or type(elementDef) ~= "table" then
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Skipped invalid UI element definition.")
+        end
+        return nil
+    end
 
     ctx = ctx or {}
     local moduleName = tostring(ctx.ModuleName or "Module")
@@ -635,6 +651,24 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
     local configKey = saveEnabled and self._config.MakeKey(moduleName, elementDef) or nil
     local sourceLabel = moduleName .. ":" .. title
     local isLocked, lockReason = self:_resolveLockState(elementDef)
+
+    local explicitMountId = elementDef.Flag or elementDef.Id
+    local mountKey = (explicitMountId and tostring(explicitMountId) ~= "")
+        and (moduleName .. "::" .. tostring(explicitMountId))
+        or nil
+    if mountKey and elementDef.AllowDuplicate ~= true and self._mountedKeys[mountKey] then
+        if self._logger then
+            self._logger:Warn("ui_adapter", "Prevented duplicate mount for '" .. mountKey .. "'.")
+        end
+        return self._mountedKeys[mountKey]
+    end
+
+    local function registerMounted(handle)
+        if mountKey and handle ~= nil then
+            self._mountedKeys[mountKey] = handle
+        end
+        return handle
+    end
 
     if isLocked and lockReason and not desc then
         desc = lockReason
@@ -690,11 +724,17 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Slider" then
         local minVal = tonumber(elementDef.Min) or 0
         local maxVal = tonumber(elementDef.Max) or 100
+        if maxVal <= minVal then
+            maxVal = minVal + 1
+        end
         local stepVal = tonumber(elementDef.Step) or 1
+        if stepVal <= 0 then
+            stepVal = 1
+        end
         local savedVal = (not isLocked) and tonumber(self:_readSavedValue(moduleName, elementDef, configKey)) or nil
         local defaultVal = savedVal or tonumber(elementDef.Default) or minVal
         defaultVal = math.clamp(defaultVal, minVal, maxVal)
@@ -739,7 +779,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Button" then
         local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
         local control = sectionObj:Button({
@@ -756,7 +796,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
                 self:_safeInvoke(sourceLabel, elementDef.Callback, elementCtx)
             end,
         })
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Dropdown" then
         local options = cloneArray(elementDef.Options or elementDef.Values or {})
         local isMulti = elementDef.Multi == true
@@ -793,7 +833,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Input" then
         local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialText = tostring(if savedVal ~= nil then savedVal else (elementDef.Default or ""))
@@ -836,7 +876,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end)
         end
 
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
     elseif elType == "Keybind" then
         local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
         local initialKey = savedVal or elementDef.Default or "F"
@@ -861,7 +901,44 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
                 self:_safeInvoke(sourceLabel, elementDef.Callback, keyName, elementCtx)
             end,
         })
-        return wrapControlHandle(control)
+        return registerMounted(wrapControlHandle(control))
+    elseif elType == "ColorPicker" then
+        local savedVal = (not isLocked) and self:_readSavedValue(moduleName, elementDef, configKey) or nil
+        local initialColor = (typeof(savedVal) == "Color3") and savedVal
+            or (typeof(elementDef.Default) == "Color3" and elementDef.Default)
+            or Color3.fromRGB(10, 132, 255)
+        local elementCtx = self:_buildElementCtx(ctx, ctx.Maid)
+
+        if type(sectionObj.Colorpicker) == "function" then
+            local okCp, control = pcall(function()
+                return sectionObj:Colorpicker({
+                    Title = title,
+                    Desc = desc,
+                    Default = initialColor,
+                    Transparency = elementDef.Transparency,
+                    Locked = isLocked,
+                    LockedTitle = lockReason,
+                    Callback = function(color)
+                        if isLocked then
+                            return
+                        end
+                        if saveEnabled and typeof(color) == "Color3" then
+                            self._config:Set(configKey, color)
+                        end
+                        self:_safeInvoke(sourceLabel, elementDef.Callback, color, elementCtx)
+                    end,
+                })
+            end)
+            if okCp and control then
+                return registerMounted(wrapControlHandle(control))
+            end
+        end
+
+        local fallback = sectionObj:Paragraph({
+            Title = title,
+            Desc = desc or "Color picker unavailable",
+        })
+        return registerMounted(wrapControlHandle(fallback))
     elseif elType == "Label" or elType == "Paragraph" then
         local contentText = tostring(elementDef.Content or elementDef.Desc or "")
         local para = sectionObj:Paragraph({
@@ -869,7 +946,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             Desc = contentText,
         })
 
-        return {
+        return registerMounted({
             _raw = para,
             SetTitle = function(_, newTitle)
                 if para and type(para.SetTitle) == "function" then
@@ -891,13 +968,13 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end,
             Lock = function() end,
             Unlock = function() end,
-        }
+        })
     end
 
     if self._logger then
         self._logger:Warn(sourceLabel, "Unsupported control type '" .. elType .. "', rendering button fallback.")
     end
-    return wrapControlHandle(sectionObj:Button({
+    return registerMounted(wrapControlHandle(sectionObj:Button({
         Title = title,
         Desc = desc or "Run action",
         Locked = isLocked,
@@ -909,7 +986,7 @@ function UIAdapter:AddElement(sectionObj, elementDef, ctx)
             end
             self:_safeInvoke(sourceLabel, elementDef.Callback, self:_buildElementCtx(ctx, ctx.Maid))
         end,
-    }))
+    })))
 end
 
 function UIAdapter:Notify(title, content, duration)
@@ -970,6 +1047,7 @@ function UIAdapter:Destroy()
 
     self._tabs = {}
     self._sections = setmetatable({}, { __mode = "k" })
+    self._mountedKeys = {}
 end
 
 return UIAdapter

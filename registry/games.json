@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2027-01-01T18:44:22Z",
+  "universalPlugins": [
+    "external.ak_admin",
+    "external.infinite_yield",
+    "external.quick_list",
+    "external.speed_hub_x",
+    "external.talentless",
+    "universal.day_lock",
+    "universal.movement_hub",
+    "universal.noclip"
+  ],
+  "placeIds": {},
+  "gameIds": {}
+}
