@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "2.0.0",
-  "version": "2.0.0",
-  "build_id": "2-bc0a99d",
-  "updatedAt": "2027-01-01T19:12:10Z",
+  "schemaVersion": "2.1.0",
+  "version": "2.1.0",
+  "build_id": "1-local",
+  "updatedAt": "2027-01-02T10:12:57Z",
   "totalPlugins": 8,
   "quarantinedCount": 0,
   "items": [
@@ -44,7 +44,7 @@
       "uiSchema": [],
       "autoUi": null,
       "sha256": "9f881bf1889549e0bb441addddb282758215659daf3ca15e994809c49d69dd8f",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.infinite_yield",
@@ -82,7 +82,7 @@
       "uiSchema": [],
       "autoUi": null,
       "sha256": "5cc3256b1f17df814bf67ce118cf0229b07aa2090a4711775dc29f80ccdc37af",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.quick_list",
@@ -119,7 +119,7 @@
       "uiSchema": [],
       "autoUi": null,
       "sha256": "f0a81b65577650b03cc0639cf7e4bed51fbf2bdacfc934c5c56a2e0978987ebf",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.speed_hub_x",
@@ -157,7 +157,7 @@
       "uiSchema": [],
       "autoUi": null,
       "sha256": "9cada01280c8090c0296c34c6efdafe577139795ef640bec103cd1bb2555c037",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.talentless",
@@ -197,7 +197,7 @@
       "uiSchema": [],
       "autoUi": null,
       "sha256": "2303b2aad523fc65badaac20bf570f599030f4a5d2d8e34ed8dab870249131ba",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "universal.day_lock",
@@ -259,7 +259,7 @@
       ],
       "autoUi": null,
       "sha256": "a48acc3652ddaa12058f80a5f35f1056a67dcb02a1b465cc874bec2955d1d0af",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "universal.movement_hub",
@@ -323,7 +323,7 @@
       ],
       "autoUi": null,
       "sha256": "807e1cc4c13b9ab3eccc0d3198681ffb587d3c89fa8061845c30ad463f79bf0e",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "universal.noclip",
@@ -359,7 +359,7 @@
       "uiSchema": [],
       "autoUi": null,
       "sha256": "c893a05ba2224fd1c0b3bf2f7bdf00bf7cb1878dc6d728f1af6808ec694a506b",
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
-  "schemaVersion": "2.0.0",
-  "version": "2.0.0",
-  "build_id": "2-bc0a99d",
-  "commit": "bc0a99d51f29917054f5e43b0a9c467da16d94b6",
+  "schemaVersion": "2.1.0",
+  "version": "2.1.0",
+  "build_id": "1-local",
+  "commit": "local",
   "channel": "stable",
-  "updatedAt": "2027-01-01T19:12:10Z",
-  "updated_at": "2027-01-01T19:12:10Z",
+  "updatedAt": "2027-01-02T10:12:57Z",
+  "updated_at": "2027-01-02T10:12:57Z",
   "core": [
     {
       "id": "Core.Maid",
@@ -64,11 +64,123 @@
       "scope": "core"
     },
     {
+      "id": "Core.Intelligence.Lexer",
+      "path": "core/intelligence/parser/lexer.lua",
+      "version": "2.0.0",
+      "sha256": "7d233583fc9f8bd649c5e6421be0137f31ca616faf5f0f16f901bdd6b3b2e084",
+      "blobSha": "9ad87280a96f54121a14e172f8a23a9a0a458e8e",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.AstParser",
+      "path": "core/intelligence/parser/ast_parser.lua",
+      "version": "2.0.0",
+      "sha256": "f4ec578b3804a4dd281401e3d7811f415345cd05679fca7e5ae5d4d3e952c5fb",
+      "blobSha": "ee004a54a0b4cb618b8897cbab94d10f45cb154d",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.RobloxApiData",
+      "path": "core/intelligence/roblox/api_data.lua",
+      "version": "2.0.0",
+      "sha256": "1f3a0e91a4ade0ceaa6e1ab5c5e26eb23b96f80a6a5c617ff0d899e1414204b8",
+      "blobSha": "f348f3f970ad873df24f7573ba6f2a6951e6d3f3",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.RobloxKB",
+      "path": "core/intelligence/roblox/knowledge.lua",
+      "version": "2.0.0",
+      "sha256": "17f7d46f21cb4e3dce10dd116d580129a32867a6666f32aefb09d992df533092",
+      "blobSha": "1f4197d75e7dd7306f6df5c181a6d2c9176f1cd3",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.Scope",
+      "path": "core/intelligence/analysis/scope.lua",
+      "version": "2.0.0",
+      "sha256": "19ee39e947b2dd04c94951b6020e44e2a38aa56f4a64dddc2faf833c0a87eac9",
+      "blobSha": "fc02270da18b4258eea1965ab774fec8bf9696a4",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.DataFlow",
+      "path": "core/intelligence/analysis/dataflow.lua",
+      "version": "2.0.0",
+      "sha256": "fb96588d684352e98908a8a6add63a04a5d2ed786f8544dd32a132755eae6f74",
+      "blobSha": "ea84ef920495890eccdf4b97a2ad1e0f7afb7a4b",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.ControlFlow",
+      "path": "core/intelligence/analysis/controlflow.lua",
+      "version": "2.0.0",
+      "sha256": "ea05b60e50c984aacee51c686e170a1484e3b3cb9c2099c6c673bb11c03db3a3",
+      "blobSha": "e4a0a7b1f9ff7fbf924d76ed724b96a1cb59b4c2",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.CallGraph",
+      "path": "core/intelligence/analysis/callgraph.lua",
+      "version": "2.0.0",
+      "sha256": "5cf2e6e31b3eff8115e2587b775cf53a0baed18433936fd1350f015fa53c8320",
+      "blobSha": "4d9359d29e372ee4b1134d157cf09587f2e05545",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.SideEffects",
+      "path": "core/intelligence/analysis/sideeffects.lua",
+      "version": "2.0.0",
+      "sha256": "f4cb7a8d340941cbea3830c7f4073d16adb62f69defe9b3384c4d14c05d6fe7e",
+      "blobSha": "c9e8508e22a3c956b324d243d6fb8ce26abd6668",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.Behavior",
+      "path": "core/intelligence/analysis/behavior.lua",
+      "version": "2.0.0",
+      "sha256": "6b6ab71a431ad3f9de82ec23656a51a6793830ae6e91d8506019b8fb5ad9a22d",
+      "blobSha": "7b3be31f1bf069f28c95f94e066bd883649450b7",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.Confidence",
+      "path": "core/intelligence/analysis/confidence.lua",
+      "version": "2.0.0",
+      "sha256": "6dcb05311c575d64789e1f75b07ef62627c22214884bb5da7453884a86823657",
+      "blobSha": "d32a138a54771f231f8bf6eec8c09f8b20bc3c7d",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.Mapper",
+      "path": "core/intelligence/analysis/mapper.lua",
+      "version": "2.0.0",
+      "sha256": "dd9e05799020d1884745774c7550c9c4b3d6b1fe1346ab1f1580cdb5454b758b",
+      "blobSha": "a77e1ba5d31a2d4b284642683fb32a71dea27c06",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence",
+      "path": "core/intelligence/init.lua",
+      "version": "2.0.0",
+      "sha256": "6e3d5f660f0490653d6e823af2a709b3a97c9b09f783f452e8f17ad2301422a6",
+      "blobSha": "a09523eca1753df078ac061a520aca19406b34f4",
+      "scope": "core"
+    },
+    {
+      "id": "Core.Intelligence.MultiModule",
+      "path": "core/intelligence/analysis/multimodule.lua",
+      "version": "2.0.0",
+      "sha256": "f3ac3062e81f5c968f3fe4a61769cdcf23c326f0a4de30c14a8d72f05e8c4500",
+      "blobSha": "74bd07ba5de92a8b4c568073d043d6a6ecb6cc83",
+      "scope": "core"
+    },
+    {
       "id": "Core.SmartAnalyzer",
       "path": "core/smart_analyzer.lua",
       "version": "2.0.0",
-      "sha256": "ebb6cb1ea985a9e9c0ff9dc3afaca0769dc1447d054b36ea1ab094b612eca3be",
-      "blobSha": "24551439b0ff1248c68d5d9ac0d058639b6b3fe2",
+      "sha256": "8d6b77a51d230c7af7b00eba526ffc576b15175cf9c28b90fc0122d69a72691c",
+      "blobSha": "ee7964c117104ce6a697663d67d61e6036ce2f8a",
       "scope": "core"
     },
     {
@@ -83,8 +195,8 @@
       "id": "Core.Dependency",
       "path": "core/dependency.lua",
       "version": "2.0.0",
-      "sha256": "2a7b4385b1a546a37afbef41a54bab0bf907cfdb4501520b4bf3d5eac335bd25",
-      "blobSha": "0662dda74ca6671012514df33d98d346eedbfa3b",
+      "sha256": "abe9b2deeb8f87b7648e8466a78bc88bbb9512f083e762320f7dcfdb168df256",
+      "blobSha": "18c78dd91514ad591a4d54b006646c4a75b79800",
       "scope": "core"
     },
     {
@@ -104,6 +216,62 @@
       "scope": "ui"
     },
     {
+      "id": "Core.UIGenerator.Binding",
+      "path": "core/ui_generator/binding_engine.lua",
+      "version": "2.0.0",
+      "sha256": "9aa2d9407522c426b0b54952ea030c990f7f15ec1bfd38b493651c79c74dfce6",
+      "blobSha": "e390030c28c21110a410389a59ac6a74155671a4",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.UIGenerator.Callback",
+      "path": "core/ui_generator/callback_factory.lua",
+      "version": "2.0.0",
+      "sha256": "09a2cec6e8856f09e2a6d240adefb7bd9e356c4ff911b2bdff213b9efeddbf9b",
+      "blobSha": "95a3540a6156fffc611fc105cf8e5119def2067a",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.UIGenerator.Layout",
+      "path": "core/ui_generator/layout_engine.lua",
+      "version": "2.0.0",
+      "sha256": "eb2737ac6b0416581a66c72cd13efae8fade78b33921546f5695b99d28b6ee10",
+      "blobSha": "d6c50bc8eb3ea7160edf74dc4b49b3e3c50e4b44",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.UIGenerator.ControlFactory",
+      "path": "core/ui_generator/control_factory.lua",
+      "version": "2.0.0",
+      "sha256": "df85691bf95a58f46f6c3737a208a2706596f5699f1e35f2345f2dbfd51a63c9",
+      "blobSha": "e03c4541ea9765339366631d5998b7da6d80b95f",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.UIGenerator.Preview",
+      "path": "core/ui_generator/preview.lua",
+      "version": "2.0.0",
+      "sha256": "d48e4f9903bc066081afacec064e3cbc51db69b0e7cfb0c9a395fa2b0e931c90",
+      "blobSha": "bde0494d0932f106adfa72efc8e2d4a526a1bf50",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.UIGenerator.Exporter",
+      "path": "core/ui_generator/exporter.lua",
+      "version": "2.0.0",
+      "sha256": "136e2b3780b5098f4ab4441e8e4a6c155d08aaee8531cb62410f6ce7164a9d92",
+      "blobSha": "3c0704c5db856dfebec0c9ef2de8b89275ecdc62",
+      "scope": "ui"
+    },
+    {
+      "id": "Core.UIGenerator.Studio",
+      "path": "core/ui_generator/editor.lua",
+      "version": "2.0.0",
+      "sha256": "cfd3e3ca95c9268569fe02554cafad1b024fb99d727dcf8ec10c1a7b046cb15f",
+      "blobSha": "1f4e060b917f31154dffc84ed9530cb3608b0318",
+      "scope": "ui"
+    },
+    {
       "id": "Core.AutoUI",
       "path": "core/auto_ui.lua",
       "version": "2.0.0",
@@ -115,8 +283,8 @@
       "id": "Core.Loader",
       "path": "core/loader.lua",
       "version": "2.0.0",
-      "sha256": "1c2efa0f30f7cd0b7ef5b34833a1686ecdbc0ecfd5c5450a07568701fd445142",
-      "blobSha": "e64286318050a67ef5e98acd1f5c61639d90d901",
+      "sha256": "1d68034fd174ebcb5b2e11fe8caecadec8dce8ff057439e83f30a9c5290fb644",
+      "blobSha": "9ce4dca1ba498dacb10b68caa1f6483d2984d0f5",
       "scope": "core"
     }
   ],
@@ -166,7 +334,7 @@
       "order": 50,
       "uiSchema": [],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.infinite_yield",
@@ -211,7 +379,7 @@
       "order": 50,
       "uiSchema": [],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.quick_list",
@@ -255,7 +423,7 @@
       "order": 50,
       "uiSchema": [],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.speed_hub_x",
@@ -300,7 +468,7 @@
       "order": 50,
       "uiSchema": [],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "external.talentless",
@@ -347,7 +515,7 @@
       "order": 50,
       "uiSchema": [],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "universal.day_lock",
@@ -416,7 +584,7 @@
         }
       ],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "universal.movement_hub",
@@ -487,7 +655,7 @@
         }
       ],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     },
     {
       "id": "universal.noclip",
@@ -530,7 +698,7 @@
       "order": 20,
       "uiSchema": [],
       "autoUi": null,
-      "updatedAt": "2027-01-01T19:12:10Z"
+      "updatedAt": "2027-01-02T10:12:57Z"
     }
   ],
   "quarantined": [],
@@ -676,15 +844,36 @@
     "core/auto_ui.lua": "6d3047ca3efb4c1834a9f1535727feda3db60cb0",
     "core/cache.lua": "0360bf5de9589456b2cb826c093b2294f86d0c95",
     "core/config.lua": "2860db5962b4825ac9990eb8832c2a1d58e6a9ce",
-    "core/dependency.lua": "0662dda74ca6671012514df33d98d346eedbfa3b",
+    "core/dependency.lua": "18c78dd91514ad591a4d54b006646c4a75b79800",
     "core/discovery.lua": "c43e73965ddf44ec97efe32c43d6938436b3109e",
-    "core/loader.lua": "e64286318050a67ef5e98acd1f5c61639d90d901",
+    "core/intelligence/analysis/behavior.lua": "7b3be31f1bf069f28c95f94e066bd883649450b7",
+    "core/intelligence/analysis/callgraph.lua": "4d9359d29e372ee4b1134d157cf09587f2e05545",
+    "core/intelligence/analysis/confidence.lua": "d32a138a54771f231f8bf6eec8c09f8b20bc3c7d",
+    "core/intelligence/analysis/controlflow.lua": "e4a0a7b1f9ff7fbf924d76ed724b96a1cb59b4c2",
+    "core/intelligence/analysis/dataflow.lua": "ea84ef920495890eccdf4b97a2ad1e0f7afb7a4b",
+    "core/intelligence/analysis/mapper.lua": "a77e1ba5d31a2d4b284642683fb32a71dea27c06",
+    "core/intelligence/analysis/multimodule.lua": "74bd07ba5de92a8b4c568073d043d6a6ecb6cc83",
+    "core/intelligence/analysis/scope.lua": "fc02270da18b4258eea1965ab774fec8bf9696a4",
+    "core/intelligence/analysis/sideeffects.lua": "c9e8508e22a3c956b324d243d6fb8ce26abd6668",
+    "core/intelligence/init.lua": "a09523eca1753df078ac061a520aca19406b34f4",
+    "core/intelligence/parser/ast_parser.lua": "ee004a54a0b4cb618b8897cbab94d10f45cb154d",
+    "core/intelligence/parser/lexer.lua": "9ad87280a96f54121a14e172f8a23a9a0a458e8e",
+    "core/intelligence/roblox/api_data.lua": "f348f3f970ad873df24f7573ba6f2a6951e6d3f3",
+    "core/intelligence/roblox/knowledge.lua": "1f4197d75e7dd7306f6df5c181a6d2c9176f1cd3",
+    "core/loader.lua": "9ce4dca1ba498dacb10b68caa1f6483d2984d0f5",
     "core/logger.lua": "ac8b8336bfd5df725385bd6d7dbce86ae4557460",
     "core/maid.lua": "74eec5e1b611124a316e09cdb729150b341d39bb",
     "core/security.lua": "c6511d6ec20c6ee652fd8056c1940675e0949b5f",
-    "core/smart_analyzer.lua": "24551439b0ff1248c68d5d9ac0d058639b6b3fe2",
+    "core/smart_analyzer.lua": "ee7964c117104ce6a697663d67d61e6036ce2f8a",
     "core/state.lua": "d7546a1a525a2bf6ad8a531c6625c72109720e30",
     "core/ui_adapter.lua": "4fb960081816f744da826c186f5bea7faaef6528",
+    "core/ui_generator/binding_engine.lua": "e390030c28c21110a410389a59ac6a74155671a4",
+    "core/ui_generator/callback_factory.lua": "95a3540a6156fffc611fc105cf8e5119def2067a",
+    "core/ui_generator/control_factory.lua": "e03c4541ea9765339366631d5998b7da6d80b95f",
+    "core/ui_generator/editor.lua": "1f4e060b917f31154dffc84ed9530cb3608b0318",
+    "core/ui_generator/exporter.lua": "3c0704c5db856dfebec0c9ef2de8b89275ecdc62",
+    "core/ui_generator/layout_engine.lua": "d6c50bc8eb3ea7160edf74dc4b49b3e3c50e4b44",
+    "core/ui_generator/preview.lua": "bde0494d0932f106adfa72efc8e2d4a526a1bf50",
     "core/updater.lua": "65a06c70867416903f3db60d0a4e4565728ff53a",
     "features/external/ak_admin.txt": "aa767716c8be10546f6d6384b4e35d9bd13e00d2",
     "features/external/infinite_yield.txt": "ce76d38d8bfd46f9493701b143eb2d8a7b7584ef",

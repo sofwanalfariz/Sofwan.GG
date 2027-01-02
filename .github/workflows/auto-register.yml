@@ -7,6 +7,7 @@ on:
     paths:
       - "features/**"
       - "schemas/**"
+      - "knowledge/**"
       - "core/**"
       - "main.lua"
       - "tools/**"
@@ -42,7 +43,7 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/luau"
           curl -fsSL "https://github.com/luau-lang/luau/releases/download/${LUAU_VERSION}/luau-ubuntu.zip" -o "${RUNNER_TEMP}/luau.zip"
           unzip -q "${RUNNER_TEMP}/luau.zip" -d "${RUNNER_TEMP}/luau"
-          chmod +x "${RUNNER_TEMP}/luau/luau-compile" "${RUNNER_TEMP}/luau/luau"
+          chmod +x "${RUNNER_TEMP}/luau/luau-compile" "${RUNNER_TEMP}/luau/luau" "${RUNNER_TEMP}/luau/luau-ast" || true
           echo "${RUNNER_TEMP}/luau" >> "${GITHUB_PATH}"
 
       - name: Build registries, manifest.json, and Zero-Leak dist bundle
@@ -55,11 +56,13 @@ jobs:
             --run-number "${GITHUB_RUN_NUMBER}" --sha "${GITHUB_SHA}"
           luau-compile --binary dist/Sofwan.gg.lua >/dev/null
 
-      - name: Run Python and Luau regression tests
+      - name: Run Python, Luau regression, and 2.1 Intelligence tests
         run: |
           set -euo pipefail
+          python3 tools/build_roblox_kb.py --offline --check
           python3 -m unittest discover -s tests -p "test_*.py" -v
           python3 tests/run_luau_tests.py
+          python3 tests/run_intelligence_tests.py
 
       - name: Commit and push updated registry/, manifest.json, and dist/
         run: |

@@ -35,8 +35,13 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/luau"
           curl -fsSL "https://github.com/luau-lang/luau/releases/download/${LUAU_VERSION}/luau-ubuntu.zip" -o "${RUNNER_TEMP}/luau.zip"
           unzip -q "${RUNNER_TEMP}/luau.zip" -d "${RUNNER_TEMP}/luau"
-          chmod +x "${RUNNER_TEMP}/luau/luau-compile" "${RUNNER_TEMP}/luau/luau"
+          chmod +x "${RUNNER_TEMP}/luau/luau-compile" "${RUNNER_TEMP}/luau/luau" "${RUNNER_TEMP}/luau/luau-ast" || true
           echo "${RUNNER_TEMP}/luau" >> "${GITHUB_PATH}"
+
+      - name: Verify authoritative Roblox API Knowledge Base consistency
+        run: |
+          set -euo pipefail
+          python3 tools/build_roblox_kb.py --offline --check
 
       - name: Validate schemas, Luau syntax, dependencies, security, and Zero-Leak
         env:
@@ -56,3 +61,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/run_luau_tests.py
+
+      - name: Run Universal Script Intelligence test suite & benchmark gates
+        run: |
+          set -euo pipefail
+          python3 tests/run_intelligence_tests.py

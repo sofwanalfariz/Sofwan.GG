@@ -496,7 +496,15 @@ function SmartAnalyzer.new(deps)
     deps = type(deps) == "table" and deps or {}
     return setmetatable({
         _logger = deps.Logger,
+        _intelligence = deps.IntelligenceEngine,
     }, SmartAnalyzer)
+end
+
+function SmartAnalyzer:AnalyzeDeep(rawSource, opts)
+    if self._intelligence and type(self._intelligence.Analyze) == "function" then
+        return self._intelligence:Analyze(rawSource, opts)
+    end
+    return nil
 end
 
 -- Stage 1: Logic Detection (pure static, NEVER executes code)
@@ -925,8 +933,106 @@ function SmartAnalyzer:MapControls(logic)
 end
 
 -- Stage 3: Full Analysis Package (never executes source)
+-- When 2.1 IntelligenceEngine is injected, runs AST + Scope + DataFlow + ControlFlow
+-- + CallGraph + SideEffects + RobloxKB and adapts mappings into the 2.0 AutoUI schema
+-- while also attaching `intelligenceReport` for full 2.1 consumers.
 function SmartAnalyzer:Analyze(rawSource)
     local logic = self:DetectLogic(rawSource)
+
+    if self._intelligence and type(self._intelligence.Analyze) == "function" then
+        local okDeep, report = pcall(function()
+            return self._intelligence:Analyze(rawSource)
+        end)
+        if okDeep and type(report) == "table" and type(report.mappings) == "table" and #report.mappings > 0 then
+            local adapted = {}
+            local hasUncertain = false
+            local sumConf = 0
+            for _, m in ipairs(report.mappings) do
+                if m.control ~= "Custom" and m.policyTier ~= "no_auto_binding" then
+                    local cfg = type(m.config) == "table" and m.config or {}
+                    local b = type(m.binding) == "table" and m.binding or {}
+                    local confNorm = math.floor(((tonumber(m.confidence) or 50) / 100) * 100 + 0.5) / 100
+                    local isUncertain = (m.policyTier ~= "auto_generate")
+                    if isUncertain then hasUncertain = true end
+                    sumConf = sumConf + confNorm
+
+                    local evList = {}
+                    for _, ev in ipairs(m.evidence or {}) do
+                        table.insert(evList, tostring(ev.detail or ev.kind))
+                    end
+
+                    local compatKind = "variable"
+                    if b.kind == "setter_call" then compatKind = "function_param"
+                    elseif b.kind == "action_call" or b.kind == "toggle_call" then compatKind = "function_call"
+                    elseif b.kind == "start_stop_pair" then compatKind = "start_stop_pair"
+                    elseif b.kind == "property_target" then compatKind = "property"
+                    end
+
+                    table.insert(adapted, {
+                        id = m.id,
+                        title = m.title,
+                        type = m.control,
+                        group = m.group,
+                        min = cfg.min,
+                        max = cfg.max,
+                        step = cfg.step,
+                        options = cfg.options,
+                        numeric = cfg.numeric,
+                        default = cfg.default,
+                        confidence = confNorm,
+                        policyTier = m.policyTier,
+                        uncertain = isUncertain,
+                        evidence = evList,
+                        explanation = m.explanation,
+                        binding = {
+                            kind = compatKind,
+                            funcName = b.funcName,
+                            stopFuncName = b.stopFuncName,
+                            varName = b.fieldRef or b.varName,
+                            targetClass = b.targetClass,
+                            property = b.targetProperty,
+                        },
+                    })
+                end
+            end
+
+            if #adapted > 0 then
+                local avgConf = math.floor((sumConf / #adapted) * 100 + 0.5) / 100
+                local topLocals, seenLoc, configTables, seenTbl, fnNames, seenFn = {}, {}, {}, {}, {}, {}
+                for _, v in ipairs(logic.variables) do
+                    if v.isLocal and not v.table and not seenLoc[v.name] then
+                        seenLoc[v.name] = true; table.insert(topLocals, v.name)
+                    elseif v.table and not seenTbl[v.table] then
+                        seenTbl[v.table] = true; table.insert(configTables, v.table)
+                    end
+                end
+                for _, f in ipairs(logic.functions) do
+                    if not f.name:find(".", 1, true) and not f.name:find(":", 1, true) and not seenFn[f.name] then
+                        seenFn[f.name] = true; table.insert(fnNames, f.name)
+                    end
+                end
+                return {
+                    controls = adapted,
+                    hasUncertain = hasUncertain,
+                    confidence = avgConf,
+                    hasTopLevelReturn = logic.hasTopLevelReturn,
+                    intelligenceReport = report,
+                    summary = {
+                        variables = #logic.variables,
+                        functions = #logic.functions,
+                        propertySinks = #logic.propertySinks,
+                        behaviors = report.summary and report.summary.totalBehaviors or #adapted,
+                    },
+                    bindings = {
+                        topLevelLocals = topLocals,
+                        configTables = configTables,
+                        functions = fnNames,
+                    },
+                }
+            end
+        end
+    end
+
     local controls = self:MapControls(logic)
 
     local hasUncertain = false

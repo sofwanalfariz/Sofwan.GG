@@ -16,6 +16,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from scanner import CORE_FILES as SCANNER_CORE_FILES  # noqa: E402
 
 
 def find_luau_binary() -> str:
@@ -42,20 +44,7 @@ def build_test_script() -> str:
         "manifest.json",
         "registry/manifest.json",
         "dist/Sofwan.gg.lua",
-        "core/maid.lua",
-        "core/logger.lua",
-        "core/state.lua",
-        "core/config.lua",
-        "core/security.lua",
-        "core/cache.lua",
-        "core/analyzer.lua",
-        "core/smart_analyzer.lua",
-        "core/discovery.lua",
-        "core/dependency.lua",
-        "core/updater.lua",
-        "core/ui_adapter.lua",
-        "core/auto_ui.lua",
-        "core/loader.lua",
+    ] + [rel for _, rel, _ in SCANNER_CORE_FILES] + [
         "features/universal/day_lock.lua",
         "features/universal/movement_hub.lua",
         "features/universal/noclip.lua",

@@ -1,22 +1,29 @@
-# Sofwan.GG 2.0 — Implementation Status
+# Sofwan.GG 2.1 — Implementation Status
 
-**Working Branch:** `feat/sofwangg-2.0` (PR targeting `main`)  
-**Status:** Complete (All Phases Implemented & Verified)
+**Active Working Branch:** `feat/sofwangg-2.1` (PR targeting `main`)  
+**Previous Live Baseline:** `main` @ `7a148a6` (Sofwan.GG 2.0)  
+**Status:** Complete — All 9 Phases of Sofwan.GG 2.1 Implemented, Verified, and Regressed
+
+---
+
+## Sofwan.GG 2.1 — Universal Script Intelligence Platform
+
+| Phase | Component | Status | Key Artifacts & Verification |
+| --- | --- | --- | --- |
+| Phase 1 | Foundation (Luau Lexer, AST Parser, Scope Analyzer, `luau-ast` Parity) | Completed | `core/intelligence/parser/{lexer,ast_parser}.lua`, `core/intelligence/analysis/scope.lua`, `tools/intelligence/luau_ast_bridge.py` (15/15 official `luau-ast` parity + real repo modules) |
+| Phase 2 | Semantic Intelligence (DataFlow, ControlFlow, CallGraph, SideEffects) | Completed | `core/intelligence/analysis/{dataflow,controlflow,callgraph,sideeffects}.lua` (multi-hop obfuscated chain tracing, table-field & return propagation, guards, start/stop/toggle pairs, recursion, transitive side effects) |
+| Phase 3 | Authoritative Versioned Roblox Knowledge Base | Completed | `tools/build_roblox_kb.py`, `knowledge/roblox_api.json`, `core/intelligence/roblox/{api_data,knowledge}.lua` (Roblox API `0.751.0.7511608`: 94 classes, 26 services, 838 properties, 535 methods, 200 events, offline fallback, Zero-Leak verified) |
+| Phase 4 | Universal Behavior Detection (11 Categories) | Completed | `core/intelligence/analysis/behavior.lua` (all 11 categories, obfuscated-identifier semantic recovery, 0 FP on unused constants/dead booleans, deprecated API detection) |
+| Phase 5 | Smart Control Mapping, Confidence Engine & Orchestrator | Completed | `core/intelligence/analysis/{confidence,mapper}.lua`, `core/intelligence/init.lua` (all 9 UI control types, 4 confidence policy tiers, SHA-256 bounded LRU cache, cancellation & partial analysis diagnostics) |
+| Phase 6 | Smart UI Generation Engine | Completed | `core/ui_generator/{binding_engine,callback_factory,layout_engine,control_factory}.lua` (conflict detection, deduplication, approval-gated sandbox bridge, WindUI `SofwanGlass` rendering) |
+| Phase 7 | Interactive Smart UI Studio | Completed | `core/ui_generator/{preview,exporter,editor}.lua` (non-executing live preview, relationship graphs, evidence viewer, manual overrides/reordering, `luau-compile`-verified SUPF 2.1 export, **UI Studio** tab) |
+| Phase 8 | Advanced Multi-Module Intelligence | Completed | `core/intelligence/analysis/multimodule.lua` (static `require` resolution, export detection, cross-module calls, shared state, cycle detection, missing-module partial analysis, duplicate behavior detection) |
+| Phase 9 | Integration, Labeled Benchmarks, Zero-Leak Build & CI | Completed | `core/smart_analyzer.lua` (2.1 adapter), `core/loader.lua`, `core/dependency.lua`, `main.lua`, `tools/{scanner,validator,builder}.py`, `tests/fixtures/intelligence_benchmark.json`, `tests/{test_intelligence,run_intelligence_tests}.py`, `.github/workflows/{validate,auto-register}.yml`, `docs/INTELLIGENCE_ARCHITECTURE.md` |
+
+---
+
+## Sofwan.GG 2.0 Baseline (Preserved & 100% Backward Compatible)
 
 | Phase | Component | Status | Key Artifacts |
 | --- | --- | --- | --- |
-| Phase 0 | Repository Audit & Migration Docs | Completed | `docs/ARCHITECTURE_AUDIT.md`, `docs/MIGRATION_PLAN.md`, `docs/IMPLEMENTATION_STATUS.md` |
-| Phase 1 | SUPF Standard & JSON Schemas | Completed | `schemas/plugin.schema.json`, `schemas/registry.schema.json` |
-| Phase 2 | Smart Auto Discovery | Completed | `core/discovery.lua` (Live API + ETag `304` + diffing + manifest/cache fallback) |
-| Phase 3 | Intelligent Static Analyzer | Completed | `tools/analyzer.py`, `core/analyzer.lua` (deterministic classification + confidence/evidence) |
-| Phase 4 | Automatic Registry Generator | Completed | `tools/scanner.py`, `tools/validator.py`, `tools/builder.py`, `registry/*.json` (6 files) |
-| Phase 5 | Zero-Boilerplate Registration | Completed | Drop-in `features/**` + `features/external/quick_list.list` + `tools/build_dist.py` compat |
-| Phase 6 | Dependency Manager | Completed | `core/dependency.lua` (semver ranges, missing check, cycle detection, topological order) |
-| Phase 7 | Smart UI Generator | Completed | `core/ui_adapter.lua` (`Textbox`, `ColorPicker`, duplicate mount guard, error isolation) |
-| Phase 8 | Smart Update Engine | Completed | `core/updater.lua` (`stable`/`beta`/`dev`, scoped preview, SHA-256 check, rollback) |
-| Phase 9 | Local Cache Manager | Completed | `core/cache.lua` (capability detection, atomic write, corruption eviction, pruning) |
-| Phase 10 | Security & Trust Model | Completed | `core/security.lua` (pure-Luau SHA-256, URL/metadata checks, quarantine, consent) |
-| Phase 11 | GitHub Actions Automation | Completed | `.github/workflows/validate.yml`, `auto-register.yml`, `release.yml` (SHA-pinned) |
-| Phase 12 | Marketplace-Ready Catalog | Completed | `core/loader.lua` (**Catalog** tab: search, category/game filters, favorites, enable/disable) |
-| Phase 13 | Developer Docs & Automated Tests | Completed | `docs/QUICK_START.md`, `PLUGIN_DEVELOPMENT.md`, `PLUGIN_SCHEMA.md`, `TROUBLESHOOTING.md`, `tests/test_toolchain.py` (16 tests), `tests/run_luau_tests.py` (12 suites) |
-| Extension | Smart Script Analyzer, Auto UI Generator & Manual UI Editor | Completed | `tools/script_analyzer.py`, `core/smart_analyzer.lua`, `core/auto_ui.lua` (3-stage static analysis, safe non-execution, closure bridge, persistent Manual UI Editor tab) |
+| Phase 0–13 | Modular Serverless Ecosystem | Preserved | `schemas/*.json`, `registry/*.json`, `core/{maid,logger,state,config,security,cache,analyzer,discovery,dependency,updater,ui_adapter,auto_ui,loader}.lua`, `tests/{test_toolchain,run_luau_tests}.py` (20 Python tests + 12 Luau runtime suites all passing) |
