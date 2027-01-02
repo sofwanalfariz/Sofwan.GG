@@ -303,6 +303,10 @@ function Loader.new(deps)
         _updater = deps.Updater,
         _ui = ui,
         _autoUI = deps.AutoUI,
+        _intelligence = deps.Intelligence,
+        _multiModule = deps.MultiModule,
+        _uiStudio = deps.UIStudio,
+        _controlFactory = deps.ControlFactory,
         _reloadCallback = deps.ReloadCallback,
         _unloadCallback = deps.UnloadCallback,
         _aborted = false,
@@ -1706,6 +1710,12 @@ function Loader:BuildSystemTabs()
     self._maid:GiveTask(function()
         self._logger:SetOnLog(nil)
     end)
+
+    if self._uiStudio and type(self._uiStudio.MountTab) == "function" then
+        pcall(function()
+            self._uiStudio:MountTab(self._ui, self:_createContext("UIStudio", self._maid), { TabName = "UI Studio" })
+        end)
+    end
 end
 
 function Loader:LoadAll()

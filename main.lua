@@ -13,11 +13,32 @@ local CORE_FILES = {
     "core/security.lua",
     "core/cache.lua",
     "core/analyzer.lua",
+    "core/intelligence/parser/lexer.lua",
+    "core/intelligence/parser/ast_parser.lua",
+    "core/intelligence/roblox/api_data.lua",
+    "core/intelligence/roblox/knowledge.lua",
+    "core/intelligence/analysis/scope.lua",
+    "core/intelligence/analysis/dataflow.lua",
+    "core/intelligence/analysis/controlflow.lua",
+    "core/intelligence/analysis/callgraph.lua",
+    "core/intelligence/analysis/sideeffects.lua",
+    "core/intelligence/analysis/behavior.lua",
+    "core/intelligence/analysis/confidence.lua",
+    "core/intelligence/analysis/mapper.lua",
+    "core/intelligence/init.lua",
+    "core/intelligence/analysis/multimodule.lua",
     "core/smart_analyzer.lua",
     "core/discovery.lua",
     "core/dependency.lua",
     "core/updater.lua",
     "core/ui_adapter.lua",
+    "core/ui_generator/binding_engine.lua",
+    "core/ui_generator/callback_factory.lua",
+    "core/ui_generator/layout_engine.lua",
+    "core/ui_generator/control_factory.lua",
+    "core/ui_generator/preview.lua",
+    "core/ui_generator/exporter.lua",
+    "core/ui_generator/editor.lua",
     "core/auto_ui.lua",
     "core/loader.lua",
 }
@@ -157,7 +178,7 @@ local function httpGetDetailed(url, headers)
                 Url = url,
                 Method = "GET",
                 Headers = {
-                    ["User-Agent"] = "SofwanGG/2.0",
+                    ["User-Agent"] = "SofwanGG/2.1",
                     ["Accept"] = "*/*",
                 },
             })
@@ -572,11 +593,32 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
     local Security = execCore("core/security.lua")
     local Cache = execCore("core/cache.lua")
     local Analyzer = execCore("core/analyzer.lua")
+    local Lexer = execCore("core/intelligence/parser/lexer.lua")
+    local AstParser = execCore("core/intelligence/parser/ast_parser.lua")
+    local RobloxApiData = execCore("core/intelligence/roblox/api_data.lua")
+    local RobloxKnowledge = execCore("core/intelligence/roblox/knowledge.lua")
+    local ScopeAnalyzer = execCore("core/intelligence/analysis/scope.lua")
+    local DataFlow = execCore("core/intelligence/analysis/dataflow.lua")
+    local ControlFlow = execCore("core/intelligence/analysis/controlflow.lua")
+    local CallGraph = execCore("core/intelligence/analysis/callgraph.lua")
+    local SideEffects = execCore("core/intelligence/analysis/sideeffects.lua")
+    local BehaviorDetector = execCore("core/intelligence/analysis/behavior.lua")
+    local ConfidenceEngine = execCore("core/intelligence/analysis/confidence.lua")
+    local ControlMapper = execCore("core/intelligence/analysis/mapper.lua")
+    local IntelligenceEngine = execCore("core/intelligence/init.lua")
+    local MultiModuleAnalyzer = execCore("core/intelligence/analysis/multimodule.lua")
     local SmartAnalyzer = execCore("core/smart_analyzer.lua")
     local Discovery = execCore("core/discovery.lua")
     local Dependency = execCore("core/dependency.lua")
     local Updater = execCore("core/updater.lua")
     local UIAdapter = execCore("core/ui_adapter.lua")
+    local BindingEngine = execCore("core/ui_generator/binding_engine.lua")
+    local CallbackFactory = execCore("core/ui_generator/callback_factory.lua")
+    local LayoutEngine = execCore("core/ui_generator/layout_engine.lua")
+    local ControlFactory = execCore("core/ui_generator/control_factory.lua")
+    local PreviewEngine = execCore("core/ui_generator/preview.lua")
+    local PluginExporter = execCore("core/ui_generator/exporter.lua")
+    local SmartUIStudio = execCore("core/ui_generator/editor.lua")
     local AutoUI = execCore("core/auto_ui.lua")
     local Loader = execCore("core/loader.lua")
 
@@ -587,7 +629,23 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
     local security = Security.new({ Logger = logger })
     local localCache = Cache.new({ Logger = logger, Security = security })
     local analyzer = Analyzer.new({ Logger = logger })
-    local smartAnalyzer = SmartAnalyzer.new({ Logger = logger })
+    local robloxKB = RobloxKnowledge and RobloxKnowledge.new({ ApiData = RobloxApiData }) or nil
+    local intelligence = IntelligenceEngine and IntelligenceEngine.new({
+        Lexer = Lexer,
+        AstParser = AstParser,
+        ScopeAnalyzer = ScopeAnalyzer,
+        DataFlow = DataFlow,
+        ControlFlow = ControlFlow,
+        CallGraph = CallGraph,
+        SideEffects = SideEffects,
+        BehaviorDetector = BehaviorDetector,
+        ConfidenceEngine = ConfidenceEngine,
+        ControlMapper = ControlMapper,
+        RobloxKB = robloxKB,
+        Security = security,
+    }) or nil
+    local multiModule = (MultiModuleAnalyzer and intelligence) and MultiModuleAnalyzer.new({ IntelligenceEngine = intelligence }) or nil
+    local smartAnalyzer = SmartAnalyzer.new({ Logger = logger, IntelligenceEngine = intelligence })
     local discovery = Discovery.new({
         Logger = logger,
         Cache = localCache,
@@ -652,6 +710,28 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
         HttpGet = httpGetWithRetry,
     })
 
+    local bindingEngine = BindingEngine and BindingEngine.new({ Security = security, RobloxKB = robloxKB }) or nil
+    local callbackFactory = CallbackFactory and CallbackFactory.new({ Logger = logger, UI = ui }) or nil
+    local layoutEngine = LayoutEngine and LayoutEngine.new() or nil
+    local controlFactory = ControlFactory and ControlFactory.new({
+        UI = ui,
+        BindingEngine = bindingEngine,
+        CallbackFactory = callbackFactory,
+        LayoutEngine = layoutEngine,
+        Logger = logger,
+    }) or nil
+    local previewEngine = PreviewEngine and PreviewEngine.new({ LayoutEngine = layoutEngine, BindingEngine = bindingEngine }) or nil
+    local pluginExporter = PluginExporter and PluginExporter.new({ LayoutEngine = layoutEngine }) or nil
+    local uiStudio = (SmartUIStudio and intelligence) and SmartUIStudio.new({
+        IntelligenceEngine = intelligence,
+        BindingEngine = bindingEngine,
+        LayoutEngine = layoutEngine,
+        Preview = previewEngine,
+        Exporter = pluginExporter,
+        UI = ui,
+        Logger = logger,
+    }) or nil
+
     local autoUI = AutoUI.new({
         Logger = logger,
         Config = config,
@@ -673,11 +753,16 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
     instance.Security = security
     instance.Cache = localCache
     instance.Analyzer = analyzer
+    instance.RobloxKB = robloxKB
+    instance.Intelligence = intelligence
+    instance.MultiModule = multiModule
     instance.SmartAnalyzer = smartAnalyzer
     instance.Discovery = discovery
     instance.Dependency = dependency
     instance.Updater = updater
     instance.UI = ui
+    instance.ControlFactory = controlFactory
+    instance.UIStudio = uiStudio
     instance.AutoUI = autoUI
 
     env.__MODULAR_UI_INSTANCE = instance
@@ -710,6 +795,10 @@ local function bootFromCache(cache, rootBaseUrl, previousSnapshot, bootGen)
         Updater = updater,
         UI = ui,
         AutoUI = autoUI,
+        Intelligence = intelligence,
+        MultiModule = multiModule,
+        ControlFactory = controlFactory,
+        UIStudio = uiStudio,
         UnloadCallback = cleanupInstance,
         ReloadCallback = function()
             if isReloading then

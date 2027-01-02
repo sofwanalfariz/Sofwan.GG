@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "2.1.0",
+  "description": "Labeled ground-truth fixture corpus for Sofwan.GG 2.1 Universal Script Intelligence benchmarks",
+  "validFixtures": [
+    {
+      "id": "obfuscated_multihop_walkspeed",
+      "category": "semantic_roblox",
+      "source": "local Players = game:GetService(\"Players\")\nlocal function g0()\n    local c = Players.LocalPlayer.Character\n    return c:FindFirstChildOfClass(\"Humanoid\")\nend\nlocal a1 = 85\nlocal b2 = a1\nlocal function f2(p2)\n    local h = g0()\n    h.WalkSpeed = math.clamp(p2, 16, 250)\nend\nlocal function f1(p1)\n    f2(p1)\nend\nf1(b2)\n",
+      "expected": [
+        { "control": "Slider", "targetClass": "Humanoid", "targetProperty": "WalkSpeed", "minTier": "auto_generate" }
+      ],
+      "negativeCount": 2
+    },
+    {
+      "id": "camera_fov_setter",
+      "category": "roblox_camera",
+      "source": "local cam = workspace.CurrentCamera\nlocal fov = 95\nlocal function SetFov(v)\n    cam.FieldOfView = math.clamp(v, 30, 120)\nend\nSetFov(fov)\n",
+      "expected": [
+        { "control": "Slider", "targetClass": "Camera", "targetProperty": "FieldOfView", "minTier": "auto_generate" }
+      ],
+      "negativeCount": 1
+    },
+    {
+      "id": "lighting_color_and_brightness",
+      "category": "roblox_lighting",
+      "source": "local Lighting = game:GetService(\"Lighting\")\nlocal tint = Color3.fromRGB(120, 200, 255)\nLighting.Ambient = tint\nlocal bright = 3\nlocal function ApplyBright(v)\n    Lighting.Brightness = math.clamp(v, 0, 10)\nend\nApplyBright(bright)\n",
+      "expected": [
+        { "control": "ColorPicker", "targetClass": "Lighting", "targetProperty": "Ambient" },
+        { "control": "Slider", "targetClass": "Lighting", "targetProperty": "Brightness" }
+      ],
+      "negativeCount": 0
+    },
+    {
+      "id": "start_stop_pair_toggle",
+      "category": "controlflow_callgraph",
+      "source": "local RunService = game:GetService(\"RunService\")\nlocal active = false\nlocal conn = nil\nlocal function StartLoop()\n    active = true\n    conn = RunService.Heartbeat:Connect(function()\n        if not active then return end\n    end)\nend\nlocal function StopLoop()\n    active = false\n    if conn then conn:Disconnect() end\nend\n",
+      "expected": [
+        { "control": "Toggle", "varName": "active", "funcName": "StartLoop", "stopFuncName": "StopLoop" }
+      ],
+      "negativeCount": 2
+    },
+    {
+      "id": "finite_dropdown_mode",
+      "category": "controlflow_options",
+      "source": "local aimPriority = \"Closest\"\nlocal function SetAimPriority(m)\n    aimPriority = m\nend\nlocal function SelectTarget()\n    if aimPriority == \"Closest\" then return 1\n    elseif aimPriority == \"LowestHP\" then return 2\n    elseif aimPriority == \"HighestHP\" then return 3 end\nend\n",
+      "expected": [
+        { "control": "Dropdown", "varName": "aimPriority", "funcName": "SetAimPriority", "optionsCount": 3 }
+      ],
+      "negativeCount": 1
+    },
+    {
+      "id": "keybind_input_handler",
+      "category": "event_keybind",
+      "source": "local UIS = game:GetService(\"UserInputService\")\nlocal flyKey = Enum.KeyCode.F\nlocal isFlying = false\nUIS.InputBegan:Connect(function(input)\n    if input.KeyCode == flyKey then\n        isFlying = not isFlying\n    end\nend)\n",
+      "expected": [
+        { "control": "Keybind", "varName": "flyKey" },
+        { "control": "Toggle", "varName": "isFlying" }
+      ],
+      "negativeCount": 0
+    },
+    {
+      "id": "oneshot_action_button",
+      "category": "action",
+      "source": "local Lighting = game:GetService(\"Lighting\")\nlocal function ResetDaylight()\n    Lighting.ClockTime = 14\n    Lighting.Brightness = 2\nend\n",
+      "expected": [
+        { "control": "Button", "funcName": "ResetDaylight" }
+      ],
+      "negativeCount": 0
+    },
+    {
+      "id": "string_and_unbounded_numeric_inputs",
+      "category": "inputs",
+      "source": "local lbl = Instance.new(\"TextLabel\")\nlocal banner = \"Welcome\"\nlbl.Text = banner\nlocal Cfg = { RetryDelay = 4 }\nlocal function CalcWait()\n    return Cfg.RetryDelay * 2\nend\n",
+      "expected": [
+        { "control": "Input", "targetClass": "TextLabel", "targetProperty": "Text" },
+        { "control": "Input", "fieldRef": "Cfg.RetryDelay" }
+      ],
+      "negativeCount": 1
+    },
+    {
+      "id": "readonly_status_and_monitor",
+      "category": "monitoring",
+      "source": "local RunService = game:GetService(\"RunService\")\nlocal Players = game:GetService(\"Players\")\nlocal lastHp = 100\nRunService.Heartbeat:Connect(function()\n    local c = Players.LocalPlayer.Character\n    local h = c and c:FindFirstChildOfClass(\"Humanoid\")\n    if h then lastHp = h.Health end\nend)\nlocal function GetLastHp()\n    return lastHp\nend\n",
+      "expected": [
+        { "control": "Paragraph", "funcName": "GetLastHp" },
+        { "control": "Paragraph" }
+      ],
+      "negativeCount": 1
+    },
+    {
+      "id": "custom_state_machine_and_multiparam",
+      "category": "custom_domain",
+      "source": "local state = \"Idle\"\nlocal counter = 0\nlocal function Advance()\n    if state == \"Idle\" then\n        state = \"Warmup\"\n        counter = counter + 1\n    elseif state == \"Warmup\" then\n        state = \"Active\"\n        counter = counter + 1\n    elseif state == \"Active\" then\n        state = \"Idle\"\n    end\nend\nlocal Lighting = game:GetService(\"Lighting\")\nlocal function SetMood(b, ct)\n    Lighting.Brightness = b\n    Lighting.ClockTime = ct\nend\n",
+      "expected": [
+        { "control": "Custom", "varName": "state" },
+        { "control": "Custom", "funcName": "SetMood" }
+      ],
+      "negativeCount": 0
+    },
+    {
+      "id": "pure_constants_negative_control",
+      "category": "anti_false_positive",
+      "source": "local enabled = true\nlocal speed = 50\nlocal PI = 3.14159\nlocal MAX_RETRY = 3\nlocal MODE = \"StaticOnly\"\nlocal function add(x, y)\n    return x + y\nend\n",
+      "expected": [],
+      "negativeCount": 6
+    },
+    {
+      "id": "dynamic_untrusted_blocked",
+      "category": "security_ambiguity",
+      "source": "local tableMap = {}\nlocal function ExecDyn(payload)\n    loadstring(payload)()\nend\nlocal function Dispatch(k)\n    tableMap[k]()\nend\n",
+      "expected": [
+        { "control": "Custom", "maxConfidence": 35, "policyTier": "no_auto_binding" }
+      ],
+      "expectDynamicFlag": true,
+      "negativeCount": 2
+    },
+    {
+      "id": "luau_typed_annotations_and_if_expr",
+      "category": "luau_extensions",
+      "source": "export type MoveCfg = { Speed: number, Enabled: boolean }\nlocal Players = game:GetService(\"Players\")\nlocal speedNum: number = 42\nlocal function ApplyTyped(v: number): ()\n    local h = Players.LocalPlayer.Character:FindFirstChildOfClass(\"Humanoid\")\n    local clamped: number = if v > 200 then 200 else math.clamp(v, 16, 200)\n    h.WalkSpeed = clamped :: number\nend\nApplyTyped(speedNum)\n",
+      "expected": [
+        { "control": "Slider", "targetClass": "Humanoid", "targetProperty": "WalkSpeed" }
+      ],
+      "negativeCount": 1
+    },
+    {
+      "id": "table_field_jump_power",
+      "category": "table_propagation",
+      "source": "local Params = { JumpAmt = 110 }\nlocal function PushJump(v)\n    game.Players.LocalPlayer.Character.Humanoid.JumpPower = v\nend\nPushJump(Params.JumpAmt)\n",
+      "expected": [
+        { "control": "Slider", "targetClass": "Humanoid", "targetProperty": "JumpPower" }
+      ],
+      "negativeCount": 0
+    },
+    {
+      "id": "deprecated_api_fixture",
+      "category": "roblox_deprecation",
+      "source": "local bv = Instance.new(\"BodyVelocity\")\nbv:Remove()\n",
+      "expected": [],
+      "expectDeprecatedCount": 2,
+      "negativeCount": 1
+    }
+  ],
+  "malformedFixtures": [
+    { "id": "missing_rhs", "source": "local x = \n" },
+    { "id": "unclosed_function", "source": "local function foo(a, b)\n    return a + b\n" },
+    { "id": "unterminated_string", "source": "local s = \"unterminated\n" }
+  ]
+}

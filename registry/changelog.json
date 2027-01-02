@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "2.0.0",
-  "updatedAt": "2027-01-01T19:12:10Z",
-  "latestBuild": "2-bc0a99d",
+  "schemaVersion": "2.1.0",
+  "updatedAt": "2027-01-02T10:12:57Z",
+  "latestBuild": "1-local",
   "entries": [
     {
       "build_id": "1-local",
