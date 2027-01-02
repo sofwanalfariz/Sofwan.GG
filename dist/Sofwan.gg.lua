@@ -2,7 +2,7 @@ do
     local BUNDLE_INDEX = {
         schemaVersion = "2.1.0",
         version = "2.1.0",
-        build_id = "1-local",
+        build_id = "3-4e9549a",
         channel = "stable",
         source_mode = "Bundle",
         core = {
